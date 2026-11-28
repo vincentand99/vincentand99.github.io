@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.vincentand99.stack",
+        "sha256_cert_fingerprints": ["7E:DC:97:B2:12:93:D3:99:4F:20:81:9A:C4:72:06:97:7E:84:1E:F8:C3:38:31:98:BB:41:87:89:F8:90:5A:D3"]
+      }
+    }]
