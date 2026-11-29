@@ -270,6 +270,8 @@ a{color:var(--tr)}
 .sl.tot{font:800 17px Unbounded,sans-serif;color:#fff;border-top:1px dashed rgba(var(--fg),.2);margin-top:6px;padding-top:10px}
 .sp-pp{margin-top:10px;display:grid;gap:6px}
 .sp-pp div{display:flex;justify-content:space-between;gap:10px;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 12px;font-weight:700}
+.calc.nope{animation:nope .3s}
+@keyframes nope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .calcp{display:block;font-size:12px;color:var(--cyan);font-weight:700;margin-top:2px;min-height:0}
 .paper{position:relative;border-radius:22px;padding:18px;background:linear-gradient(180deg,#f7f8fc,#eef1f8);color:#11131a;box-shadow:0 20px 50px -20px rgba(0,0,0,.8)}
 .paper::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:16px;background:radial-gradient(circle at 8px 0,transparent 8px,#eef1f8 8.5px) repeat-x;background-size:16px 16px}
@@ -447,6 +449,10 @@ body.standalone #openInst,body.standalone #instBanner{display:none!important}
 body.standalone .wrap{padding-top:calc(16px + env(safe-area-inset-top))}
 body.standalone .tabs{bottom:calc(12px + env(safe-area-inset-bottom))}
 .conn{padding-top:calc(24px + env(safe-area-inset-top))}
+.balcalc{margin:2px 0 8px;font-size:13.5px;color:var(--mute)}
+.balcalc .bc{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.balcalc .bc b{color:var(--ink);white-space:nowrap}
+.balcalc .bc.tot{border-bottom:0;padding-top:8px}.balcalc .bc.tot span{color:var(--ink);font-weight:700}.balcalc .bc.tot b{color:var(--cyan);font-size:16px}
 </style>
 </head>
 <body>
@@ -649,9 +655,11 @@ body.standalone .tabs{bottom:calc(12px + env(safe-area-inset-bottom))}
     <div class="f"><label for="aName">Name</label><input id="aName" placeholder="e.g. BCA, GoPay, Cash" autocomplete="off"></div>
     <div class="two">
       <div class="f"><label for="aKind">Type</label><select id="aKind"><option>Cash</option><option>Bank</option><option>E-wallet</option><option>Card</option><option>Savings</option><option>Investment</option></select></div>
-      <div class="f"><label for="aOpen">Starting balance</label><input id="aOpen" class="calc" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      <div class="f"><label>I know the…</label><div class="seg two-seg" id="aMode"><button type="button" data-am="now" class="on">Balance now</button><button type="button" data-am="start">Start balance</button></div></div>
     </div>
-    <p class="help">Starting balance = what was in this account before your first transaction in Stack. Check your bank or e-wallet app once and type it here.</p>
+    <div class="f" id="aNowWrap"><label for="aNow">Balance right now</label><input id="aNow" class="calc amt" inputmode="decimal" autocomplete="off" placeholder="What your bank or e-wallet app shows today"></div>
+    <div class="f hide" id="aOpenWrap"><label for="aOpen">Starting balance</label><input id="aOpen" class="calc" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+    <div class="balcalc" id="aCalc"></div>
     <p class="note warn hide" id="aWarn"></p>
     <div class="frow"><button type="button" class="btn danger" id="aDel">Delete</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn pri" id="aSave">Save</button></div>
   </div>
@@ -1366,13 +1374,26 @@ $('#rvSave').addEventListener('click',function(){var list=reviewItems.filter(fun
 
 /* ---------- accounts ---------- */
 var editAcct=null,acctDelArm=false;
+/* Balance right now -> starting balance: start = now - everything logged for this account up to today */
+var acctMode='now';
+function acctMove(id){var td=today(),m=0,n=0,first='';if(!id)return {m:0,n:0,first:''};S.txs.forEach(function(t){if(typeof t.date!=='string'||t.date>td)return;var v=val(t),hit=false;
+  if(t.acct===id){if(t.type==='in'){m+=v;hit=true}else if(t.type==='out'||t.type==='transfer'){m-=v;hit=true}else if(t.type==='credit'&&t.kind==='Loan'){m+=v;hit=true}}
+  if(t.type==='transfer'&&t.toAcct===id){m+=v;hit=true}if(hit){n++;if(!first||t.date<first)first=t.date}});return {m:m,n:n,first:first}}
+function setAcctMode(m){acctMode=m;$$('#aMode button').forEach(function(b){b.classList.toggle('on',b.dataset.am===m)});$('#aNowWrap').classList.toggle('hide',m!=='now');$('#aOpenWrap').classList.toggle('hide',m==='now');acctCalc()}
+function acctCalc(){var mv=acctMove(editAcct?editAcct.id:''),el=$('#aCalc'),fd=mv.first?dayName(mv.first):'';
+  if(acctMode==='now'){var raw=$('#aNow').value.trim();if(!raw){el.innerHTML=mv.n?'<span>Type what your app shows today. Stack works out the rest from your '+mv.n+' logged transaction'+(mv.n>1?'s':'')+'.</span>':'';return}
+    var now=parseAmt(raw),st=now-mv.m;el.innerHTML=mv.n?'<div class="bc"><span>Balance right now</span><b class="money">'+esc(fmt(now))+'</b></div><div class="bc"><span>'+(mv.m>=0?'Minus':'Plus')+' '+mv.n+' logged transaction'+(mv.n>1?'s':'')+' since '+esc(fd)+'</span><b class="money">'+(mv.m>=0?'−':'+')+esc(fmt(Math.abs(mv.m)))+'</b></div><div class="bc tot"><span>Starting balance (before '+esc(fd)+')</span><b class="money">'+esc(fmt(st))+'</b></div>'
+      :'<div class="bc tot"><span>No transactions yet, so the starting balance is the same</span><b class="money">'+esc(fmt(now))+'</b></div>'}
+  else{var op=parseAmt($('#aOpen').value);el.innerHTML=mv.n?'<div class="bc tot"><span>Balance right now will be</span><b class="money">'+esc(fmt(op+mv.m))+'</b></div>':''}}
+$('#aMode').addEventListener('click',function(e){var b=e.target.closest('[data-am]');if(b)setAcctMode(b.dataset.am)});
+$('#aNow').addEventListener('input',acctCalc);$('#aOpen').addEventListener('input',acctCalc);
 function openAcct(id){var a=id==='new'?null:acctById(id);editAcct=a;acctDelArm=false;$('#aTitle').textContent=a?'Edit account':'New account';
-  $('#aName').value=a?a.name:'';$('#aKind').value=a?a.kind:'Bank';$('#aOpen').value=a&&a.opening?fmtNum(a.opening):'';$('#aDel').classList.toggle('hide',!a);$('#aDel').textContent='Delete';$('#aWarn').classList.add('hide');
+  $('#aName').value=a?a.name:'';$('#aKind').value=a?a.kind:'Bank';$('#aOpen').value=a&&a.opening?fmtNum(a.opening):'';var nb=a?(+a.opening||0)+acctMove(a.id).m:0;$('#aNow').value=a?fmtNum(Math.round(nb*100)/100):'';$('#aNow')._ok=$('#aNow').value;setAcctMode('now');$('#aDel').classList.toggle('hide',!a);$('#aDel').textContent='Delete';$('#aWarn').classList.add('hide');
   openSheet('#accBg');setTimeout(function(){$('#aName').focus()},60)}
 $('#aSave').addEventListener('click',function(){var name=$('#aName').value.trim().slice(0,40);if(!name){toast('Give it a name');return}
-  var op=parseAmt($('#aOpen').value);
+  var op=acctMode==='now'?parseAmt($('#aNow').value)-acctMove(editAcct?editAcct.id:'').m:parseAmt($('#aOpen').value);op=Math.round(op*100)/100;
   var a={id:editAcct?editAcct.id:newId('a'),name:name,kind:$('#aKind').value,opening:op,order:editAcct?editAcct.order:(S.accounts.length+1)};
-  var i=S.accounts.indexOf(editAcct);if(i>=0)S.accounts[i]=a;else S.accounts.push(a);saveLocal();closeSheets();render();write('saveAccount',a);toast('Account saved')});
+  var i=S.accounts.indexOf(editAcct);if(i>=0)S.accounts[i]=a;else S.accounts.push(a);saveLocal();closeSheets();render();write('saveAccount',a);toast(acctMode==='now'?name+' balance set to '+fmt(op+acctMove(a.id).m)+' ✓':'Account saved')});
 $('#aDel').addEventListener('click',function(){var a=editAcct;if(!a)return;var used=S.txs.filter(function(t){return t.acct===a.id||t.toAcct===a.id}).length;
   if(!acctDelArm){acctDelArm=true;$('#aDel').textContent='Tap again to delete';if(used){$('#aWarn').textContent=used+' transactions use this account. They stay, but will show "Removed account".';$('#aWarn').classList.remove('hide')}return}
   S.accounts=S.accounts.filter(function(x){return x.id!==a.id});saveLocal();closeSheets();render();write('deleteAccount',a.id);toast('Account deleted')});
@@ -1470,7 +1491,16 @@ function liveFmt(el){var c=el.id==='fAmt'?$('#fCur').value:base(),v=el.value,p=e
   if(hasOp(v)){var r=calc(v,c);if(!p){p=document.createElement('span');p.className='calcp';el.insertAdjacentElement('afterend',p)}p.textContent=r?'= '+fmt(r,c):'';return}
   if(p)p.textContent='';
   if(noDec(c)&&/^-?[\d.]*$/.test(v)){var neg=/^-/.test(v),d=v.replace(/\D/g,'');el.value=d?(neg?'-':'')+Number(d).toLocaleString('id-ID'):(neg?'-':'')}}
-document.addEventListener('input',function(e){if(e.target.classList&&e.target.classList.contains('calc'))liveFmt(e.target)});
+/* Amount boxes only accept money: digits, separators, + - * / x : ( ) and the shortcuts k, rb (thousand), jt, m (million). */
+function cleanAmt(v){var t=String(v||'').replace(/rp|idr/gi,'').replace(/[^0-9.,+\-*\/×÷:()\sa-z]/gi,'').replace(/÷/g,'/');
+  t=t.replace(/[a-z]+/gi,function(w,pos,all){var l=w.toLowerCase(),end=pos+w.length===all.length,prev=all.slice(0,pos).replace(/\s+$/,'').slice(-1);if(!/[0-9)]/.test(prev))return '';if(/^(k|rb|jt|m|x)$/.test(l))return l;if(end&&/^(r|j)$/.test(l))return l;return ''});
+  return t.replace(/\s{2,}/g,' ').replace(/^\s+/,'').slice(0,40)}
+function guardAmt(el){var v=el.value,c=cleanAmt(v),ok=el._ok||'';if(c===v){el._ok=v;return}var pos=el.selectionStart;
+  if(pos&&v.length===ok.length+1&&v.slice(0,pos-1)+v.slice(pos)===ok){el.value=ok;try{el.setSelectionRange(pos-1,pos-1)}catch(x){}el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');return}
+  var cut=v.length-c.length;el.value=c;el._ok=c;
+  try{var np=Math.max(0,(pos||c.length)-cut);el.setSelectionRange(np,np)}catch(x){}el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope')}
+/* capture phase: amounts are cleaned and formatted BEFORE any other screen reads them */
+document.addEventListener('input',function(e){if(e.target.classList&&e.target.classList.contains('calc')){guardAmt(e.target);liveFmt(e.target);e.target._ok=e.target.value}},true);
 document.addEventListener('focusout',function(e){var el=e.target;if(!(el.classList&&el.classList.contains('calc'))||!hasOp(el.value))return;var c=el.id==='fAmt'?$('#fCur').value:base(),r=calc(el.value,c);
   if(r){el.value=noDec(c)?Math.round(r).toLocaleString('id-ID'):String(r);var p=el.parentNode.querySelector('.calcp');if(p)p.textContent='';el.dispatchEvent(new Event('input',{bubbles:true}))}});
 
