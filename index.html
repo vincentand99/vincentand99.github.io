@@ -1063,7 +1063,11 @@ function guessCat(s,type){s=String(s||'');
   return 'Other'}
 function learn(t){if(t.type!=='out'&&t.type!=='credit')return;if(t.src==='payment'||t.src==='recurring')return;if(!t.title||t.title===t.cat)return;
   var k=normKey(t.title);if(k.length<3)return;if(S.rules[k]===t.cat)return;S.rules[k]=t.cat;saveLocal();write('saveRule',k,t.cat)}
-function findDup(t,pool){pool=pool||S.txs;for(var i=0;i<pool.length;i++){var x=pool[i];if(x.id===t.id||x.type!==t.type)continue;if(Math.abs(val(x)-val(t))>0.5)continue;if(dayDiff(x.date,t.date)>1)continue;return x}return null}
+function textKey(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function sameText(a,b){a=textKey(a);b=textKey(b);if(!a||!b)return true;return a===b||a.indexOf(b)>=0||b.indexOf(a)>=0}
+/* A possible duplicate needs the same type, same amount, within a day, a matching name, and (when both have one) a matching note. */
+function findDup(t,pool){pool=pool||S.txs;for(var i=0;i<pool.length;i++){var x=pool[i];if(x.id===t.id||x.type!==t.type)continue;if(Math.abs(val(x)-val(t))>0.5)continue;if(dayDiff(x.date,t.date)>1)continue;
+  if(!sameText(x.title,t.title))continue;var na=textKey(x.note),nb=textKey(t.note);if(na&&nb&&!sameText(na,nb))continue;return x}return null}
 
 /* ---------- render ---------- */
 function render(){
@@ -1988,7 +1992,7 @@ function clipMark(h){try{var a=(localStorage.getItem(CLIP_K)||'').split(',').fil
 function clipLooks(s){return s&&s.length<=6000&&AMT_RE.test(s)&&/(rp|idr|transfer|bayar|pembayaran|payment|debit|kredit|saldo|masuk|top ?up|berhasil|sukses|qris|gopay|ovo|dana|shopeepay|bca|mandiri|bni|bri)/i.test(s)}
 function clipCheck(text,manual){var s=String(text||'').trim();if(!clipLooks(s)){if(manual)toast('No bank or e-wallet message found in your clipboard');return}
   var h=clipHash(s);if(!manual&&clipSeen(h))return;var items=splitChunks(s).map(regexParse).filter(Boolean);if(!items.length){if(manual)toast('Could not find an amount in your clipboard');return}
-  if(!manual){var dup=items.every(function(j){return findDup({id:'',type:j.type==='credit'?'credit':j.type,base:j.amount,amt:j.amount,fx:1,date:validDate(j.date)?j.date:today()})});if(dup){clipMark(h);return}}
+  if(!manual){var dup=items.every(function(j){return findDup({id:'',type:j.type==='credit'?'credit':j.type,base:j.amount,amt:j.amount,fx:1,date:validDate(j.date)?j.date:today(),title:j.title||''})});if(dup){clipMark(h);return}}
   clipItems={items:items,h:h};var f=items[0],tot=0;items.forEach(function(j){tot+=+j.amount||0});
   $('#clipBar').innerHTML='<span class="cb-ic">📋</span><span><b>'+(items.length>1?'Found '+items.length+' transactions in your clipboard':'Found '+esc(fmt(f.amount))+(f.title?' · '+esc(f.title):'')+' in your clipboard')+'</b><small>'+(items.length>1?esc(fmt(tot))+' in total · tap to review':'Tap to add it')+'</small></span><span class="cb-x" data-clipx aria-label="Dismiss">✕</span>';
   $('#clipBar').classList.remove('hide');if(manual)$('#clipBar').click()}
