@@ -489,7 +489,7 @@ body.standalone .tabs{bottom:calc(12px + env(safe-area-inset-bottom))}
     </div>
     <div class="actions">
       <button class="act hot" id="aQR"><span class="ico i1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 20h4v-3"/></svg></span><b>Scan QRIS</b><span>Point at the merchant QR, name and amount fill in</span></button>
-      <button class="act" id="aRc"><span class="ico i2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><b>Snap receipt</b><span>AI reads the total, shop and category</span></button>
+      <button class="act" id="aRc"><span class="ico i2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><b>Snap or screenshot</b><span>Photo or screenshot of a receipt or bank alert. Stack reads it</span></button>
       <button class="act" id="aPaste"><span class="ico i3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><b>Paste / import</b><span>Many notifications or a bank statement at once</span></button>
       <button class="act" id="aMan"><span class="ico i4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span><b>Quick add</b><span>Spend, earn, transfer or credit</span></button>
       <button class="act wide" id="aVoice"><span class="ico i5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></span><span class="vtx"><b>Say it</b><span>"kopi kenangan 25 ribu pakai gopay" · works in English too, or type it the same way</span></span></button>
@@ -565,7 +565,7 @@ body.standalone .tabs{bottom:calc(12px + env(safe-area-inset-bottom))}
   <button data-tab="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 01-10 0z"/><path d="M5 5H3v1a4 4 0 004 4M19 5h2v1a4 4 0 01-4 4M12 13v4M8 21h8M9 17h6v4H9z"/></svg><span>Goals</span></button>
 </nav>
 <input type="file" id="qrFile" accept="image/*" capture="environment" class="hide">
-<input type="file" id="rcFile" accept="image/*" capture="environment" class="hide">
+<input type="file" id="rcFile" accept="image/*" class="hide">
 <input type="file" id="rcpFile" accept="image/*" class="hide">
 
 <!-- Transaction form -->
@@ -1096,7 +1096,7 @@ function render(){
   for(i=0;i<days;i++)h+='<i class="'+(month+'-'+pad(i+1)===td?'today':(allow&&per[i]>allow?'over':''))+'" style="height:'+Math.max(4,per[i]/mx*100)+'%;animation-delay:'+(i*12)+'ms" title="Day '+(i+1)+': '+esc(fmt(per[i]))+'"></i>';
   $('#burn').innerHTML=h;
   renderFavs();renderRecap();renderGoals();renderSplits();renderSafe();renderTripBar();renderTrips();renderCal(mt);renderSubs();renderInsights();renderRoll();renderNW();
-  $('#aRc span:not(.ico)').textContent=S.ai?'AI reads the total, shop and category':'Snap the bill, then type the total';
+  $('#aRc span:not(.ico)').textContent=S.ai?'AI reads the total, shop and category':'Photo or screenshot of a receipt or bank alert. Stack reads it';
   renderAccounts();renderGame(mt,inc,out);renderCats(mt,prev,out,pm);renderCredits(open);renderTrend();renderRecs();renderList(mt);
 }
 
@@ -1317,12 +1317,15 @@ function fillRates(items){var need={};items.forEach(function(t){if(t.cur!==base(
 function handleItems(raw,src){var items=(raw||[]).map(function(j){return normItem(j,src)}).filter(function(t){return t.amt>0});
   return fillRates(items).then(function(items){busy(false);
     if(!items.length){toast('Could not find a transaction there');openForm({src:src});return}
-    if(items.length===1){openForm(items[0],(src==='receipt'?'Read by AI':'Read from your message')+'. Double-check, then save.');return}
+    if(items.length===1){openForm(items[0],(src==='receipt'?(S.ai?'Read by AI':'Read from your picture'):'Read from your message')+'. Double-check, then save.');return}
     openReview(items,src)})}
 function aiFail(e,src){busy(false);var m=errMsg(e);toast(m.indexOf('NO_KEY')>=0?'Add your free Gemini API key to turn on AI reading (see setup)':'AI could not read it: '+m.slice(0,80));if(src==='receipt')openForm({src:'receipt'})}
 function readImage(c){busy('AI is reading your receipt…');var data=c.toDataURL('image/jpeg',0.82).split(',')[1];
   run('aiRead',{prompt:aiPrompt('The image is a receipt, invoice, bank transfer proof or e-wallet payment screenshot.'),image:data,mime:'image/jpeg'}).then(function(text){var it=parseItems(text);if(!it)throw new Error('reply was unclear');return handleItems(it,'receipt')}).catch(function(e){aiFail(e,'receipt')})}
-function handleReceiptFile(file){if(!S.ai){busy('Checking the photo…');loadImg(file,1400).then(function(c){PEND_PHOTO=c.toDataURL('image/jpeg',0.8).split(',')[1];return decodeQR(c).then(function(raw){busy(false);if(raw)handleRaw(raw);else openForm({src:'receipt'},'Type the total from your receipt. Tip: 45k+12k works too.')})}).catch(function(){busy(false);openForm({src:'receipt'})});return}
+function handleReceiptFile(file){if(!S.ai){busy('Checking the picture…');loadImg(file,2000).then(function(c){var small=c;if(c.width>1400||c.height>1400){small=document.createElement('canvas');var k=1400/Math.max(c.width,c.height);small.width=Math.round(c.width*k);small.height=Math.round(c.height*k);small.getContext('2d').drawImage(c,0,0,small.width,small.height)}
+    PEND_PHOTO=small.toDataURL('image/jpeg',0.8).split(',')[1];return decodeQR(small).then(function(raw){if(raw){busy(false);handleRaw(raw);return}
+      return ocrRead(ocrPrep(c)).then(function(text){var items=ocrParse(text);if(!items.length){busy(false);openForm({src:'receipt'},'Could not find an amount in that picture. Type it in. Tip: 45k+12k works too.');return}return handleItems(items,'receipt')})
+        .catch(function(e){busy(false);openForm({src:'receipt'},'Could not read the text ('+errMsg(e).slice(0,70)+'). Type the total instead.')})})}).catch(function(){busy(false);toast('Could not open that image');openForm({src:'receipt'})});return}
   busy('Preparing photo…');loadImg(file,1600).then(function(c){PEND_PHOTO=c.toDataURL('image/jpeg',0.8).split(',')[1];readImage(c)}).catch(function(){busy(false);toast('Could not open that image')})}
 
 /* ---------- paste / import ---------- */
@@ -2241,6 +2244,44 @@ checkHash();window.addEventListener('hashchange',checkHash);
 
 (function(){var q='';try{q=new URLSearchParams(location.search).get('a')||''}catch(e){}if(!q)return;try{history.replaceState(null,'',location.pathname)}catch(e){}
   setTimeout(function(){if(pinMode||!$('#conn').classList.contains('hide'))return;if(q==='voice')openVoice();else if(q==='qr')$('#aQR').click();else if(q==='add')openForm({});else if(q==='stats')setTab('stats')},500)})();
+
+/* ---------- read text from photos & screenshots (Tesseract.js, runs on the phone) ---------- */
+var OCR_LIB='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',ocrW=null,ocrT=0;
+var OCR_KEY=/(total|jumlah|nominal|amount|bayar|pembayaran|payment|transfer|debit|kredit|purchase|transaksi|tagihan|qris|top ?up|berhasil|sukses|paid|spent|belanja|tarik)/i;
+var OCR_BIG=/(grand total|total bayar|total pembayaran|jumlah bayar|total payment|amount paid|total belanja|nominal|jumlah transfer|total tagihan)/i;
+var OCR_BAD=/(saldo|balance|sisa|limit|poin|points|reward|kurs|exchange|no\.? ?ref|reference|rekening|account no|nomor|no\. ?hp|phone|\bnpwp\b|kode)/i;
+var OCR_FEE=/(admin|biaya|fee|ppn|pajak|tax|service|diskon|discount|potongan|ongkir|delivery|kembalian|change|\btunai\b|\bcash\b|voucher|promo)/i;
+var OCR_VERB=/(debit|kredit|transfer|pembayaran|payment|qris|purchase|top ?up|masuk|diterima|received|keluar|tarik|belanja|transaksi)/i;
+var MON={jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,agt:8,aug:8,sep:9,okt:10,oct:10,nov:11,des:12,dec:12};
+function loadScript(u){return new Promise(function(res,rej){if(window.Tesseract)return res();var s=document.createElement('script');s.src=u;s.onload=function(){res()};s.onerror=function(){rej(new Error('could not download the text reader, check your internet'))};document.head.appendChild(s)})}
+function getOcr(){clearTimeout(ocrT);if(ocrW)return Promise.resolve(ocrW);busy('Getting the text reader ready (first time takes a bit longer)…');
+  return loadScript(OCR_LIB).then(function(){return Tesseract.createWorker('eng',1,{logger:function(m){if(m&&m.status==='recognizing text')busy('Reading the text… '+Math.round((m.progress||0)*100)+'%')}})}).then(function(w){ocrW=w;return w})}
+function ocrRead(c){return getOcr().then(function(w){busy('Reading the text…');return w.recognize(c)}).then(function(r){clearTimeout(ocrT);ocrT=setTimeout(function(){try{if(ocrW)ocrW.terminate()}catch(e){}ocrW=null},90000);return (r&&r.data&&r.data.text)||''})}
+/* bigger, grey and dark-on-light text reads much better */
+function ocrPrep(src){var w=src.width,h=src.height,k=w<1000?Math.min(2.5,1000/w):1,c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);try{var d=x.getImageData(0,0,c.width,c.height),p=d.data,sum=0,i;
+    for(i=0;i<p.length;i+=4){var g=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];p[i]=p[i+1]=p[i+2]=g;sum+=g}
+    if(sum/(p.length/4)<110)for(i=0;i<p.length;i+=4){p[i]=p[i+1]=p[i+2]=255-p[i]}x.putImageData(d,0,0)}catch(e){}return c}
+function ocrDate(s){var n=s.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/);if(n&&+n[2]<=12)return n[3]+'-'+pad(+n[2])+'-'+pad(+n[1]);var d=s.match(/(\d{1,2})\s+(jan|feb|mar|apr|mei|may|jun|jul|agu|agt|aug|sep|okt|oct|nov|des|dec)[a-z]*\.?,?\s+(\d{4})/i);if(d)return d[3]+'-'+pad(MON[d[2].toLowerCase()])+'-'+pad(+d[1]);return ''}
+function ocrTitle(lines){for(var i=0;i<Math.min(lines.length,8);i++){var l=lines[i].replace(/[^A-Za-z0-9 &'.\-]/g,' ').replace(/\s+/g,' ').trim();
+  if(l.length<3||l.length>34||!/[A-Za-z]{3}/.test(l)||(l.replace(/[^0-9]/g,'').length>l.length/3))continue;
+  if(/^(penerima|recipient|merchant|tujuan|kepada|nominal|biaya)\b/i.test(l))continue;if(/(notif|notification|mybca|m-banking|struk|receipt|invoice|tanggal|date|jam|time|terima kasih|thank|berhasil|sukses|success|detail|transaksi|transaction|now|baru saja|minutes? ago|menit)/i.test(l))continue;
+  return l.toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase()})}return ''}
+function ocrParse(raw){var text=String(raw||'').replace(/\r/g,'').replace(/[|]/g,' ').replace(/(\d)[ .,]?([0oO]{3})(?![0-9A-Za-z])/g,function(m,a,b){return a+'.'+b.replace(/[oO]/g,'0')}).replace(/(\d)[oO](?=\d)/g,'$10').replace(/(\d) (\d{3})\b/g,'$1.$2'),lines=text.split('\n').map(function(l){return l.trim()}).filter(Boolean),c=[];
+  lines.forEach(function(l,i){var re=new RegExp(AMT_RE.source,'gi'),m;while((m=re.exec(l))){var amt=toNum(m[1]||m[2]);if(!(amt>0)||amt>1e11)continue;var s=0,pv=lines[i-1]||'',near=l.slice(Math.max(0,m.index-28),m.index+m[0].length),bad=OCR_BAD.test(near);
+      if(/rp|idr/i.test(m[0]))s+=2;if(OCR_KEY.test(l))s+=4;if(OCR_BIG.test(near))s+=3;if(/sub ?total/i.test(near))s-=4;if(OCR_FEE.test(near))s-=3;if(bad)s-=8;if(/^\s*(grand )?total\b/i.test(l)&&!/sub ?total/i.test(l))s+=4;
+      if(pv&&!new RegExp(AMT_RE.source,'i').test(pv)){if(OCR_BIG.test(pv))s+=5;else if(/(total|jumlah|amount)/i.test(pv))s+=4;if(/^\s*(grand )?total\b/i.test(pv)&&!/sub ?total/i.test(pv))s+=4;if(/sub ?total/i.test(pv))s-=4;if(OCR_BAD.test(pv))s-=8;if(OCR_FEE.test(pv))s-=3}
+      c.push({amt:amt,s:s,i:i,l:l,bad:bad,at:m.index})}});
+  if(!c.length)return [];
+  var isReceipt=/(total|subtotal|jumlah bayar|struk|receipt)/i.test(text),notif=c.filter(function(x){return OCR_VERB.test(x.l.slice(0,x.at+1))&&!x.bad&&x.s>=4});
+  var seen={};notif=notif.filter(function(x){if(seen[x.i])return false;seen[x.i]=1;return true});
+  if(!isReceipt&&notif.length>=2)return notif.map(function(x){var pv=lines[x.i-1]||'',hdr=(pv&&!new RegExp(AMT_RE.source,'i').test(pv)&&/\b\d{1,2}[:.]\d{2}\b|\b(mybca|bca|gopay|ovo|dana|shopeepay|livin|brimo|jago|seabank|blu|linkaja)\b/i.test(pv))?pv.replace(/\b\d{1,2}[:.]\d{2}\b/g,'')+' · ':'';var ctx=hdr+x.l.replace(/\.?\s*(saldo|balance|sisa)\b.*$/i,'')+' '+(lines[x.i+1]&&!new RegExp(AMT_RE.source,'i').test(lines[x.i+1])&&!/\b\d{1,2}[:.]\d{2}\b|\b(mybca|bca|gopay|ovo|dana|shopeepay|livin|brimo|jago|seabank|blu|linkaja|now|baru saja)\b/i.test(lines[x.i+1])?lines[x.i+1]:'');var it=regexParse(ctx);if(it){it.amount=x.amt;if(!it.date)it.date=ocrDate(ctx)}return it}).filter(Boolean);
+  c.sort(function(a,b){return b.s-a.s||b.amt-a.amt});var best=c[0],it=regexParse(text)||{type:'out',currency:base(),title:'',date:'',wallet:'Bank',note:''};
+  it.amount=best.amt;if(!it.date)it.date=ocrDate(text);var lab=-1;lines.forEach(function(l,i){if(lab<0&&/^(penerima|recipient|merchant|nama merchant|nama penerima|tujuan|kepada|to|nama toko|toko|store)\s*:?\s*$/i.test(l))lab=i});
+  if(lab>=0&&lines[lab+1]&&/[A-Za-z]{3}/.test(lines[lab+1]))it.title=lines[lab+1].replace(/[^A-Za-z0-9 &'.\-]/g,' ').replace(/\s+/g,' ').trim().toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase()});
+  if(!it.title||it.title.length<3)it.title=ocrTitle(lines);
+  it.category=guessCat(it.title+' '+text,it.type==='credit'?'out':it.type);return [it]}
+
 /* ---------- wiring ---------- */
 $('#aQR').addEventListener('click',openScan);
 $('#aRc').addEventListener('click',function(){$('#rcFile').click()});
