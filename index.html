@@ -459,56 +459,112 @@ body.standalone .tabs{bottom:calc(12px + env(safe-area-inset-bottom))}
 .acc .lim{display:block;grid-column:2;height:4px;border-radius:4px;background:rgba(var(--fg),.1);margin-top:5px;overflow:hidden}.acc .lim i{display:block;height:100%;background:var(--cr)}
 .cred.card{border-color:rgba(255,192,69,.35)}
 .cic{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(var(--fg),.05);cursor:pointer}.cic small{color:var(--mute)}
+.top{align-items:flex-start;padding:2px 0 4px}
+.tl{min-width:0}.tr{display:flex;gap:6px;flex:none}
+.tl .hi{font:800 23px/1.15 Unbounded,sans-serif;letter-spacing:-.025em;background:linear-gradient(90deg,#fff 0%,#b9c6ff 55%,var(--cyan) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.light .tl .hi{background:linear-gradient(90deg,var(--ink) 0%,var(--brand) 60%,var(--cyan) 100%);-webkit-background-clip:text;background-clip:text}
+.tl .mnav{gap:4px;margin-top:6px;flex-wrap:nowrap}.tl .mnav b{min-width:0;font:600 12.5px Archivo,sans-serif;color:var(--mute)}
+.ic.sm{width:26px;height:26px;border-radius:9px;font-size:13px}.ic.sm svg{width:13px;height:13px}.ic:disabled{opacity:.3;cursor:default}
+.tl .status{font-size:11px;margin-top:5px}
+.zen{position:relative;padding:4px 0 8px}
+.zglow{position:absolute;left:-25%;top:-170px;width:115%;height:360px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--brandRGB),.38),rgba(124,77,219,.14) 62%,transparent);pointer-events:none;z-index:0;animation:zg 10s ease-in-out infinite alternate}
+@keyframes zg{to{transform:translate(9%,14px) scale(1.08)}}
+.zen>*{position:relative;z-index:1}.zen>.zglow{position:absolute;z-index:0}
+.ztop{display:flex;align-items:flex-end;gap:12px;margin-top:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ztop .zl{flex:1;min-width:0}.ztop .lbl{font-size:12px;color:var(--mute)}
+.zen .big{font:800 clamp(28px,8.4vw,40px)/1.08 Unbounded,sans-serif;margin:4px 0 0;text-shadow:none}
+.spark{width:84px;height:34px;flex:none;margin-bottom:6px}
+.spark path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s .15s cubic-bezier(.4,0,.2,1) forwards}.spark circle{opacity:0;animation:fadein .3s 1.2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fadein{to{opacity:1}}
+.zen .vs{margin-top:8px;background:rgba(46,230,160,.13);color:var(--in);border:0;font-size:12px;padding:3px 10px}
+.zen .vs.bad{background:rgba(255,95,109,.14);color:var(--out)}.zen .vs.neu{background:rgba(var(--fg),.07);color:var(--mute)}
+.zw{margin-top:14px}
+#zBudget{cursor:pointer}
+.zbar{height:7px;border-radius:7px;background:rgba(var(--fg),.08);overflow:hidden}
+.zbar i{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,var(--in),var(--brand),#c4a5ff);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.zbar i.warn{background:linear-gradient(90deg,var(--in),var(--cr))}.zbar i.over{background:linear-gradient(90deg,var(--cr),var(--out))}
+.zbt{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-top:7px;color:var(--mute)}
+#budgetTxt{color:var(--in);text-align:right}#budgetTxt.over{color:var(--out)}#budgetTxt.set{color:var(--brand)}
+.zgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.zgrid.off{display:none}
+.zt{border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;border:1px solid transparent;font:inherit;color:var(--ink);text-align:left;transition:transform .15s}
+button.zt{cursor:pointer}button.zt:active{transform:scale(.97)}
+.zt.wide{grid-column:1/-1}
+@media(min-width:900px){.zgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.zt.wide{grid-column:auto}}
+.zt b{font:700 16px Unbounded,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.zl2{font-size:11.5px;color:var(--mute);display:flex;align-items:center;gap:7px}
+.zi{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800}
+.tin{background:rgba(46,230,160,.08);border-color:rgba(46,230,160,.12)}.tin .zi{background:rgba(46,230,160,.18);color:var(--in)}
+.tout{background:rgba(255,95,109,.08);border-color:rgba(255,95,109,.12)}.tout .zi{background:rgba(255,95,109,.18);color:var(--out)}
+.tcr{background:rgba(255,192,69,.08);border-color:rgba(255,192,69,.13)}.tcr .zi{background:rgba(255,192,69,.2);color:var(--cr)}.tcr b{color:var(--cr)}
+.tsafe{background:rgba(196,165,255,.09);border-color:rgba(196,165,255,.14)}.tsafe .zi{background:rgba(196,165,255,.2);color:#c4a5ff}
+.tsafe.over{background:rgba(255,95,109,.1);border-color:rgba(255,95,109,.2)}.tsafe.over .zi{background:rgba(255,95,109,.2);color:var(--out)}.tsafe.over b{color:var(--out)}
+body.light .tsafe .zi{color:#7c4ddb}
+.zstreak{width:100%;margin-top:8px;display:flex;align-items:center;gap:10px;background:rgba(var(--fg),.04);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.zstreak svg{width:18px;height:18px;color:#ff9f45;flex:none}.zstreak small{margin-left:auto;color:var(--mute);white-space:nowrap}
+.zacts{display:flex;margin-top:18px}
+.zac{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;color:var(--mute);font:inherit;font-size:11.5px;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.zac .ico{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;transition:transform .15s}.zac:active .ico{transform:scale(.9)}
+.zac .ico svg{width:22px;height:22px}
+.zac.q .ico{background:rgba(91,140,255,.18);color:#6ea0ff}.zac.r .ico{background:rgba(255,138,155,.18);color:#ff8a9b}.zac.p .ico{background:rgba(183,155,255,.18);color:#b79bff}.zac.v .ico{background:rgba(95,224,200,.18);color:#2fc9ad}
+#wlist .accs{padding-top:0}#wlist .panel{margin-top:0}
+#wlist [data-w].off:not(.peek){display:none}
+#wlist [data-w].peek{animation:fadein .25s both;opacity:0}
+.hrow{display:flex;align-items:center;gap:6px;padding:9px 0;border-top:1px solid var(--line)}.hrow span{flex:1;min-width:0}.hrow.offr span{color:var(--mute)}
+.tgl{appearance:none;-webkit-appearance:none;width:42px!important;min-width:42px;height:24px!important;min-height:0!important;padding:0!important;border:0!important;box-sizing:border-box;border-radius:24px;background:rgba(var(--fg),.16);position:relative;cursor:pointer;transition:background .2s;margin:0 0 0 6px;flex:none}
+.tgl::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.tgl:checked{background:var(--brand)}.tgl:checked::after{transform:translateX(18px)}
+body.priv .zt b,body.priv #zSpent{filter:blur(8px);transition:filter .2s}
+body.boot #zSpent{color:transparent!important}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div><h1>Stack</h1><div class="status" id="status">Loading…</div></div>
-    <div class="mnav">
+    <div class="tl">
+      <div class="hi" id="hello">Hello</div>
+      <div class="mnav"><button class="ic sm" id="prevM" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button><b id="mLabel"></b><button class="ic sm" id="nextM" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div class="status" id="status">Loading…</div>
+    </div>
+    <div class="tr">
       <button class="ic" id="privBtn" aria-label="Hide amounts"></button>
-      <button class="chip blue" id="openInst">Install</button>
-      <button class="ic" id="prevM" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <b id="mLabel"></b>
-      <button class="ic" id="nextM" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="ic" id="editHome" data-sec="home" aria-label="Edit home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
       <button class="ic" id="openSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
     </div>
   </header>
 
   <div class="banner hide" id="instBanner"><span>Put Stack on your home screen so it opens like a real app.</span><button class="chip blue" id="bannerGo">How</button><button class="ic" id="bannerX" aria-label="Dismiss">✕</button></div>
 
-  <section class="hero" data-sec="home">
-    <div class="pcard">
-      <div class="pc-top">
-        <div><div class="lbl">Total balance</div><div class="big" id="bal">0</div><div class="vs" id="vs"></div></div>
-        <div class="ring" id="ring" aria-label="Monthly budget used"></div>
-      </div>
-      <div class="safe hide" id="safe"></div>
-      <div class="stats">
-        <div class="stat"><span class="lbl"><i style="background:rgba(46,230,160,.25);color:#7dffd0">↓</i>In this month</span><b id="sIn">0</b></div>
-        <div class="stat"><span class="lbl"><i style="background:rgba(255,95,109,.25);color:#ffb1b8">↑</i>Out this month</span><b id="sOut">0</b></div>
-        <div class="stat"><span class="lbl"><i style="background:rgba(255,192,69,.25);color:#ffd98a">!</i>Credit owed</span><b id="sOwe">0</b></div>
-      </div>
-      <div class="bt" id="budgetTxt"></div>
-      <div class="burn" id="burn" aria-label="Daily spending this month"></div>
-      <div class="lbl" style="font-size:11px;margin-top:4px">Daily spend this month · bright bar is today</div>
+  <section class="zen" data-sec="home">
+    <div class="zglow" aria-hidden="true"></div>
+    <div class="ztop" id="zTop">
+      <div class="zl"><div class="lbl">In your accounts</div><div class="big" id="bal">0</div></div>
+      <svg class="spark" id="spark" viewBox="0 0 84 34" aria-hidden="true"></svg>
     </div>
-    <div class="actions">
-      <button class="act hot" id="aQR"><span class="ico i1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 20h4v-3"/></svg></span><b>Scan QRIS</b><span>Point at the merchant QR, name and amount fill in</span></button>
-      <button class="act" id="aRc"><span class="ico i2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><b>Snap or screenshot</b><span>Photo or screenshot of a receipt or bank alert. Stack reads it</span></button>
-      <button class="act" id="aPaste"><span class="ico i3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><b>Paste / import</b><span>Many notifications or a bank statement at once</span></button>
-      <button class="act" id="aMan"><span class="ico i4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span><b>Quick add</b><span>Spend, earn, transfer or credit</span></button>
-      <button class="act wide" id="aVoice"><span class="ico i5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></span><span class="vtx"><b>Say it</b><span>"kopi kenangan 25 ribu pakai gopay" · works in English too, or type it the same way</span></span></button>
+    <div class="vs" id="vs"></div>
+    <div><button type="button" class="tripbar hide" id="tripBar"></button><button type="button" class="clipbar hide" id="clipBar"></button></div>
+    <div id="wlist">
+      <div class="zw" data-w="budget" id="zBudget"><div class="zbar"><i id="zBar"></i></div><div class="zbt"><span id="zSpent"></span><span id="budgetTxt"></span></div></div>
+      <div class="zgrid" id="zgrid">
+        <div class="zt tin" data-w="in"><span class="zl2"><i class="zi">↓</i>Coming in</span><b id="sIn">0</b></div>
+        <div class="zt tout" data-w="out"><span class="zl2"><i class="zi">↑</i>Going out</span><b id="sOut">0</b></div>
+        <button type="button" class="zt tcr" data-w="owed" id="zOwe"><span class="zl2"><i class="zi">!</i>Still owed</span><b id="sOwe">0</b></button>
+        <button type="button" class="zt tsafe" data-w="safe" id="safe"></button>
+      </div>
+      <button type="button" class="zstreak" data-w="streak" id="zStreak"></button>
+      <div class="zacts" data-w="acts">
+        <button class="zac q" id="aQR"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 20h4v-3"/></svg></span>Scan</button>
+        <button class="zac r" id="aRc"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span>Snap</button>
+        <button class="zac p" id="aPaste"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>Paste</button>
+        <button class="zac v" id="aVoice"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></span>Voice</button>
+      </div>
+      <div class="zw" data-w="accounts"><div class="accs" id="accs"></div></div>
+      <div class="zw" data-w="favs"><div class="favs" id="favs"></div></div>
+      <div class="zw" data-w="insights"><div class="insights hide" id="insights"></div></div>
+      <div class="zw" data-w="chart"><div class="burn" id="burn" aria-label="Daily spending this month"></div><div class="lbl" style="font-size:11px;margin-top:4px;color:var(--mute)">Daily spend this month · bright bar is today</div></div>
+      <div class="zw" data-w="recap"><section class="panel recap" id="recap"></section></div>
+      <div class="zw" data-w="game"><section class="panel game"><div><div class="lvl" id="lvl"></div><div id="streak"></div></div><div class="badges" id="badges"></div></section></div>
     </div>
   </section>
-
-  <div data-sec="home"><button type="button" class="tripbar hide" id="tripBar"></button><button type="button" class="clipbar hide" id="clipBar"></button></div>
-  <div class="favs" id="favs" data-sec="home"></div>
-  <div data-sec="home"><div class="insights hide" id="insights"></div></div>
-  <div class="accs" id="accs" data-sec="home"></div>
-  <section class="panel recap" id="recap" data-sec="home"></section>
-
-  <section class="panel game" data-sec="home"><div><div class="lvl" id="lvl"></div><div id="streak"></div></div><div class="badges" id="badges"></div></section>
 
   <section class="wrapbar" data-sec="stats"><div><b>Month Wrapped</b><small>Your month as a story-size image to share</small></div><div class="inrow" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="yearBtn" style="border-color:rgba(255,255,255,.5);color:#fff">Year in review</button><button type="button" class="btn ghost" id="wrapBtn" style="background:#fff;color:#1f35ff;border:0">Make my Wrapped</button></div></section>
 
@@ -708,11 +764,22 @@ body.standalone .tabs{bottom:calc(12px + env(safe-area-inset-bottom))}
   </div>
 </div>
 
+<!-- Edit home -->
+<div class="sbg" id="homeBg">
+  <div class="sheet">
+    <h2>Edit home<button type="button" class="ic" data-close aria-label="Close">✕</button></h2>
+    <p class="help" style="margin-top:-6px">Switch things on or off and move them up or down. It saves to your Sheet, so your phone and PC match.</p>
+    <div id="homeList"></div>
+    <div class="frow"><button type="button" class="btn ghost" id="homeReset">Reset</button><span style="flex:1"></span><button type="button" class="btn pri" data-close>Done</button></div>
+  </div>
+</div>
+
 <!-- Settings -->
 <div class="sbg" id="setBg">
   <div class="sheet">
     <h2>Settings<button type="button" class="ic" data-close aria-label="Close">✕</button></h2>
     <p class="help sv" id="sSavedTxt" style="margin-top:-6px">Changes save automatically.</p>
+    <button type="button" class="btn ghost" id="openInst" style="width:100%;margin:2px 0 12px">Install Stack as an app</button>
     <div class="two">
       <div class="f"><label for="sCur">Main currency</label><select id="sCur"></select></div>
       <div class="f"><label for="sBudget">Monthly spending budget</label><input id="sBudget" class="calc" inputmode="decimal" placeholder="e.g. 5.000.000"></div>
@@ -1055,7 +1122,7 @@ function applyPending(){outbox.forEach(function(j){var f=j.a[0],x=j.a[1],rm=func
 window.addEventListener('online',function(){flush()});
 function load(){document.body.classList.add('syncing');return run('getAll').then(function(d){
     S.txs=d.txs||[];S.accounts=(d.accounts||[]).sort(function(a,b){return (a.order||0)-(b.order||0)});S.recurring=d.recurring||[];S.rules=d.rules||{};
-    var st=d.settings||{};S.settings={cur:st.cur||'IDR',budget:+st.budget||0,catBudgets:(st.catBudgets&&typeof st.catBudgets==='object')?st.catBudgets:{},myName:String(st.myName||''),payInfo:String(st.payInfo||''),friends:Array.isArray(st.friends)?st.friends:[],cats:(st.cats&&typeof st.cats==='object')?st.cats:null,pinHash:String(st.pinHash||''),theme:st.theme||'',accent:st.accent||'',clip:!!st.clip,roll:st.roll!==false,cardInfo:(st.cardInfo&&typeof st.cardInfo==='object')?st.cardInfo:{},moved:(st.moved&&typeof st.moved==='object')?st.moved:{}};
+    var st=d.settings||{};S.settings={cur:st.cur||'IDR',budget:+st.budget||0,catBudgets:(st.catBudgets&&typeof st.catBudgets==='object')?st.catBudgets:{},myName:String(st.myName||''),payInfo:String(st.payInfo||''),friends:Array.isArray(st.friends)?st.friends:[],cats:(st.cats&&typeof st.cats==='object')?st.cats:null,pinHash:String(st.pinHash||''),theme:st.theme||'',accent:st.accent||'',clip:!!st.clip,roll:st.roll!==false,home:(st.home&&typeof st.home==='object')?st.home:null,cardInfo:(st.cardInfo&&typeof st.cardInfo==='object')?st.cardInfo:{},moved:(st.moved&&typeof st.moved==='object')?st.moved:{}};
     S.goals=d.goals||[];S.splits=d.splits||[];S.trips=d.trips||[];S.receipts=d.receipts||{};S.assets=d.assets||[];S.recapOn=!!d.recapOn;
     S.appUrl=d.appUrl||'';S.sheetUrl=d.sheetUrl||'';S.ai=!!d.ai;online=true;applyPending();syncCicilan();applyCats();syncPin();syncTheme();bootEnd();saveLocal();render();syncStatus();setTimeout(clipAuto,600);if(outbox.length)flush();
     if(d.recurringAdded)toast(d.recurringAdded+' monthly item(s) added automatically');
@@ -1107,11 +1174,11 @@ function render(){
   var open=openCredits(),owed=cardsOwed();open.forEach(function(c){owed+=val(c)-paidOf(c)});
   $('#mLabel').textContent=monthName(month);
   countUp($('#bal'),totalBal());$('#sIn').textContent=fmt(inc);$('#sOut').textContent=fmt(out);$('#sOwe').textContent=fmt(owed);
-  if(pout>0){var p=Math.round((out-pout)/pout*100);$('#vs').textContent=(p>0?'▲ ':p<0?'▼ ':'')+Math.abs(p)+'% spending vs '+monthShort(pm)}else $('#vs').textContent='First month of data, keep going';
+  if(pout>0){var p=Math.round((out-pout)/pout*100);$('#vs').textContent=(p>0?'▲ ':p<0?'▼ ':'')+Math.abs(p)+'% spending vs '+monthShort(pm);$('#vs').className='vs'+(p>0?' bad':p<0?'':' neu')}else{$('#vs').textContent='First month of data, keep going';$('#vs').className='vs neu'}
   var b=+S.settings.budget||0;
-  if(b){var pc=out/b;$('#ring').innerHTML=ringSvg(pc,Math.round(pc*100)+'%','budget used');$('#budgetTxt').textContent=out<=b?fmt(b-out)+' left to spend of '+fmt(b):fmt(out-b)+' over your '+fmt(b)+' budget'}
-  else{$('#ring').innerHTML=ringSvg(0,'—','no budget yet');$('#budgetTxt').textContent='Set a monthly budget in Settings to power up the ring'}
-  animRing();
+  var zb=$('#zBar'),bt=$('#budgetTxt');$('#zSpent').textContent=fmt(out)+' spent';
+  if(b){var pc=out/b;zb.className=pc>1?'over':pc>=0.8?'warn':'';bt.className=out>b?'over':'';bt.textContent=out<=b?fmt(b-out)+' left of '+fmt(b):fmt(out-b)+' over '+fmt(b);requestAnimationFrame(function(){requestAnimationFrame(function(){zb.style.width=Math.min(100,pc*100)+'%'})})}
+  else{zb.className='';zb.style.width='0';bt.className='set';bt.textContent='Set a budget ›'}
   var y=+month.slice(0,4),m=+month.slice(5,7),days=new Date(y,m,0).getDate(),per=[],i;
   for(i=0;i<days;i++)per.push(0);
   mt.forEach(function(t){if(t.type!=='out')return;var d=+t.date.slice(8)-1;if(d>=0&&d<days)per[d]+=val(t)});
@@ -1119,8 +1186,7 @@ function render(){
   for(i=0;i<days;i++)h+='<i class="'+(month+'-'+pad(i+1)===td?'today':(allow&&per[i]>allow?'over':''))+'" style="height:'+Math.max(4,per[i]/mx*100)+'%;animation-delay:'+(i*12)+'ms" title="Day '+(i+1)+': '+esc(fmt(per[i]))+'"></i>';
   $('#burn').innerHTML=h;
   renderFavs();renderRecap();renderGoals();renderSplits();renderSafe();renderTripBar();renderTrips();renderCal(mt);renderSubs();renderInsights();renderRoll();renderNW();
-  $('#aRc span:not(.ico)').textContent=S.ai?'AI reads the total, shop and category':'Photo or screenshot of a receipt or bank alert. Stack reads it';
-  renderAccounts();renderGame(mt,inc,out);renderCats(mt,prev,out,pm);renderCredits(open);renderTrend();renderRecs();renderList(mt);
+  renderAccounts();renderGame(mt,inc,out);renderZen();renderCats(mt,prev,out,pm);renderCredits(open);renderTrend();renderRecs();renderList(mt);
 }
 
 /* ---------- visual helpers ---------- */
@@ -1814,12 +1880,13 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-cata
   box.insertBefore(tmp.firstChild,last);inp.value='';saveAllSettings(null)});
 
 /* ---------- safe to spend today ---------- */
-function renderSafe(){var b=+S.settings.budget||0,el=$('#safe');if(!b){el.classList.add('hide');return}el.classList.remove('hide');
+function renderSafe(){var b=+S.settings.budget||0,el=$('#safe'),lb=function(i,t){return '<span class="zl2"><i class="zi">'+i+'</i>'+t+'</span>'};
+  if(!b){el.classList.remove('over');el._tip='Set a monthly budget in Settings and Stack works out how much you can spend each day.';el.innerHTML=lb('✓','Safe today')+'<b>—</b>';return}
   var td=today(),m=td.slice(0,7),dim=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(),left=dim-(+td.slice(8))+1,before=0,now=0;
   inMonth(m).forEach(function(t){if(t.type!=='out')return;var v=val(t);if(t.date===td)now+=v;else if(t.date<td)before+=v});
   var perDay=(b-before)/left,safe=Math.floor(perDay-now);el.classList.toggle('over',safe<0);
-  el.innerHTML=safe>=0?'<span class="lbl">Safe to spend today</span><b class="money">'+esc(fmt(safe))+'</b><small>'+esc(fmt(Math.max(0,Math.floor(perDay))))+' a day keeps you on budget for the last '+left+' day'+(left>1?'s':'')+' of the month</small>'
-    :'<span class="lbl">Over today\'s limit by</span><b class="money">'+esc(fmt(-safe))+'</b><small>Go lighter for the next few days to get back on track</small>'}
+  el._tip=safe>=0?fmt(Math.max(0,Math.floor(perDay)))+' a day keeps you on budget for the last '+left+' day'+(left>1?'s':'')+' of the month':'Go lighter for the next few days to get back on track';
+  el.innerHTML=safe>=0?lb('✓','Safe today')+'<b class="money">'+esc(fmt(safe))+'</b>':lb('!','Over today by')+'<b class="money">'+esc(fmt(-safe))+'</b>'}
 
 /* ---------- trips ---------- */
 var editTrip=null,tripDelArm=false,sumTrip=null;
@@ -2446,11 +2513,48 @@ function renderCardsPanel(){var cards=S.accounts.filter(isCard),plans=S.txs.filt
       ps.map(function(p){return '<div class="cic" data-id="'+esc(p.id)+'"><span>↻ '+esc(p.title)+'</span><small>'+esc(planText(p))+'</small></div>'}).join('')+'</div>'});
   return h}
 
+
+/* ---------- zen home: greeting, sparkline, widgets you can switch on/off ---------- */
+function hello(){var h=new Date().getHours();return h<4?'Hi, night owl':h<11?'Good morning':h<15?'Good afternoon':'Good evening'}
+function moneyAt(d){var b=0,nc={};S.accounts.forEach(function(a){if(!isCard(a)){nc[a.id]=1;b+=+a.opening||0}});
+  S.txs.forEach(function(t){if(typeof t.date!=='string'||t.date>d)return;var v=val(t);
+    if(t.type==='in'){if(nc[t.acct])b+=v}else if(t.type==='out'){if(nc[t.acct])b-=v}else if(t.type==='transfer'){if(nc[t.acct])b-=v;if(nc[t.toAcct])b+=v}else if(t.type==='credit'&&t.kind==='Loan'&&nc[t.acct])b+=v});return b}
+var sparkKey='';
+function renderSpark(){var el=$('#spark'),td=today(),y=+month.slice(0,4),m=+month.slice(5,7),end=month===td.slice(0,7)?td:(month>td.slice(0,7)?'':month+'-'+pad(new Date(y,m,0).getDate()));
+  if(!end||!S.txs.length){if(sparkKey!==''){el.innerHTML='';sparkKey=''}return}
+  var pts=[],i;for(i=0;i<15;i++)pts.push(moneyAt(addDays(end,-28+2*i)));var mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts),rg=mx-mn||1;
+  var d=pts.map(function(v,i){return (i?'L':'M')+(3+i*78/14).toFixed(1)+' '+(30-(v-mn)/rg*26).toFixed(1)}).join(' '),col=pts[14]>=pts[0]?'var(--in)':'var(--out)';
+  var k=d+col;if(k===sparkKey)return;sparkKey=k;var last=d.split(' ').slice(-2);
+  el.innerHTML='<path d="'+d+'" pathLength="1" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+last[0].replace('L','')+'" cy="'+last[1]+'" r="3" fill="'+col+'"/>'}
+var HOME_W=[['budget','Budget bar'],['in','Coming in'],['out','Going out'],['owed','Still owed'],['safe','Safe to spend today'],['streak','Streak'],['acts','Shortcuts (scan, snap, paste, voice)'],['accounts','Accounts'],['favs','Quick repeat'],['insights','Insights'],['chart','Daily spend chart'],['recap','This week recap'],['game','Level and badges']];
+var HOME_OFF=['accounts','favs','insights','chart','recap','game'],TILES=['in','out','owed','safe'],homeKey='';
+function homeCfg(){var h=S.settings.home||{},keys=HOME_W.map(function(x){return x[0]}),o=(Array.isArray(h.order)?h.order:[]).filter(function(k){return keys.indexOf(k)>=0});
+  keys.forEach(function(k){if(o.indexOf(k)<0)o.splice(Math.min(keys.indexOf(k),o.length),0,k)});return {order:o,off:Array.isArray(h.off)?h.off.filter(function(k){return keys.indexOf(k)>=0}):HOME_OFF.slice()}}
+function applyHome(){var c=homeCfg(),k=JSON.stringify(c);if(k===homeKey)return;homeKey=k;var L=$('#wlist'),g=$('#zgrid'),placed=false,vis=[];
+  c.order.forEach(function(w){var el=document.querySelector('#wlist [data-w="'+w+'"]');if(!el)return;var off=c.off.indexOf(w)>=0;el.classList.toggle('off',off);
+    if(TILES.indexOf(w)>=0){if(!placed){L.appendChild(g);placed=true}g.appendChild(el);el.classList.remove('wide');if(!off)vis.push(el)}else L.appendChild(el)});
+  g.classList.toggle('off',!vis.length);if(vis.length%2)vis[vis.length-1].classList.add('wide')}
+function renderZen(){$('#hello').textContent=hello();renderSpark();applyHome();
+  $('#zStreak').innerHTML=svgI('flame')+'<span>'+esc($('#streak').textContent||'Log something to start a streak')+'</span><small>'+(LVL?'Lv '+LVL.lvl+' ›':'')+'</small>'}
+function renderHomeEdit(){var c=homeCfg(),nm={};HOME_W.forEach(function(x){nm[x[0]]=x[1]});
+  $('#homeList').innerHTML=c.order.map(function(k,i){var on=c.off.indexOf(k)<0;return '<div class="hrow'+(on?'':' offr')+'" data-k="'+k+'"><span>'+esc(nm[k])+'</span><button type="button" class="ic sm" data-mv="-1" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button type="button" class="ic sm" data-mv="1" aria-label="Move down"'+(i<c.order.length-1?'':' disabled')+'>↓</button><input type="checkbox" class="tgl" aria-label="Show '+esc(nm[k])+'"'+(on?' checked':'')+'></div>'}).join('')}
+var homeT=null;function saveHome(c){S.settings.home={order:c.order,off:c.off};saveLocal();applyHome();clearTimeout(homeT);homeT=setTimeout(function(){write('saveSettings',{home:S.settings.home})},800)}
+$('#editHome').addEventListener('click',function(){renderHomeEdit();openSheet('#homeBg')});
+$('#homeList').addEventListener('click',function(e){var b=e.target.closest('[data-mv]');if(!b)return;var k=b.closest('.hrow').dataset.k,c=homeCfg(),i=c.order.indexOf(k),j=i+(+b.dataset.mv);if(j<0||j>=c.order.length)return;c.order.splice(i,1);c.order.splice(j,0,k);saveHome(c);renderHomeEdit()});
+$('#homeList').addEventListener('change',function(e){if(!e.target.classList.contains('tgl'))return;var r=e.target.closest('.hrow'),k=r.dataset.k,c=homeCfg(),i=c.off.indexOf(k);if(e.target.checked){if(i>=0)c.off.splice(i,1)}else if(i<0)c.off.push(k);r.classList.toggle('offr',!e.target.checked);saveHome(c)});
+$('#homeReset').addEventListener('click',function(){saveHome({order:HOME_W.map(function(x){return x[0]}),off:HOME_OFF.slice()});renderHomeEdit();toast('Home reset')});
+/* quick peeks: tap the balance for accounts, the streak for level and badges */
+function peek(w){var el=document.querySelector('#wlist [data-w="'+w+'"]');if(!el)return;if(el.classList.contains('off'))el.classList.toggle('peek');if(!el.classList.contains('off')||el.classList.contains('peek'))setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'nearest'})},30)}
+$('#zTop').addEventListener('click',function(){peek('accounts')});$('#zStreak').addEventListener('click',function(){peek('game')});
+$('#safe').addEventListener('click',function(){if(this._tip)toast(this._tip)});
+$('#zOwe').addEventListener('click',function(){setTab('stats');setTimeout(function(){var c=$('#credits');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},80)});
+$('#zBudget').addEventListener('click',function(){if(!(+S.settings.budget>0))$('#openSet').click()});
+
 /* ---------- wiring ---------- */
 $('#aQR').addEventListener('click',openScan);
 $('#aRc').addEventListener('click',function(){$('#rcFile').click()});
 $('#aPaste').addEventListener('click',function(){openSheet('#pasteBg');setTimeout(function(){$('#pText').focus()},60)});
-$('#aMan').addEventListener('click',function(){openForm()});$('#fab').addEventListener('click',function(){openForm()});
+$('#fab').addEventListener('click',function(){openForm()});
 $('#qrFile').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(f)handleQRFile(f)});
 $('#rcFile').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(f)handleReceiptFile(f)});
 $('#openSet').addEventListener('click',openSet);
