@@ -2519,7 +2519,7 @@ var INV_DELIV=/(ongkir|ongkos kirim|delivery|pengiriman|shipping|biaya kirim|ant
 var INV_SVC=/(service charge|servis|\bsc\b|service \d)/i;
 var INV_TAX=/(\bpb ?1\b|\bppn\b|pajak|\btax\b|\bvat\b)/i;
 var INV_ADMIN=/(admin|biaya layanan|service fee|biaya aplikasi|platform|packaging|kemasan|handling|penanganan|small order|biaya pemesanan|order fee|biaya jasa)/i;
-var INV_DISC=/(diskon|discount|promo|voucher|potongan|hemat|cashback|disc\b)/i;
+var INV_DISC=/(diskon|discount|promo|voucher|potongan|potong|hemat|cashback|disc\b|gratis|free\b|kupon|coupon|reward|poin\b|points?\b|subsidi|saving|redeem|\boff\b)/i;
 var INV_OTHER=/(\btip\b|parkir|parking|donasi|donation|asuransi|insurance)/i;
 var INV_SKIP=/(order|pesanan no|no\.? ?pesanan|invoice no|no\.? ?invoice|kasir|cashier|npwp|telp|phone|alamat|address|jl\.? |jalan|tanggal|date|jam|time|terima kasih|thank|struk|receipt|rincian|ringkasan|summary|qty|harga satuan|deskripsi|description|item\(s\)|\bitems?\b$)/i;
 function invAmts(l){var re=new RegExp(AMT_RE.source,'gi'),m,out=[];while((m=re.exec(l))){var v=toNum(m[1]||m[2]);if(v>0)out.push({v:v,i:m.index,len:m[0].length})}
@@ -2532,8 +2532,9 @@ function parseInvoice(raw){var text=String(raw||'').replace(/\r/g,'').replace(/[
     if(!a.length){if(stopped)continue;if(letters.length>=3&&!INV_SKIP.test(l)&&!INV_SUB.test(l)&&!INV_STOP.test(l)&&!/\d{1,2}[:.]\d{2}/.test(l))pend=l;continue}
     if(/\b\d{1,2}[:.]\d{2}\b/.test(l)&&!/rp|idr/i.test(l))continue;if(/^\s*\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4}\b/.test(l)||/\b\d{1,2}\s+(jan|feb|mar|apr|mei|may|jun|jul|agu|agt|aug|sep|okt|oct|nov|des|dec)[a-z]*\.?\s+\d{4}\b/i.test(l))continue;
     var v=last.v,head=l.slice(0,a[0].i),hl=head.replace(/rp|idr/ig,'').replace(/[^A-Za-z]/g,'').length,label=(head+' '+(hl<2?lines[i-1]||'':'')).trim(),lab=label||l,pc=head.match(/(\d{1,2}(?:[.,]\d+)?)\s*%/);
-    if(INV_SUB.test(lab)){r.sub=v;pend='';continue}
-    if(INV_DISC.test(lab)){r.disc+=v;pend='';continue}
+    var neg=/[-−–]\s*(?:rp\.?|idr)?\s*$/i.test(l.slice(0,last.i))||/\(\s*(?:rp\.?|idr)?\s*$/i.test(l.slice(0,last.i));
+    if(INV_SUB.test(lab)&&!neg){r.sub=v;pend='';continue}
+    if(INV_DISC.test(lab)||(neg&&!INV_STOP.test(lab))){r.disc+=v;pend='';continue}
     if(INV_DELIV.test(lab)){r.deliv+=v;pend='';continue}
     if(INV_TAX.test(head)||(!INV_SVC.test(head)&&INV_TAX.test(lab))){r.tax+=v;if(pc)r.taxP=+pc[1].replace(',','.');pend='';continue}
     if(INV_SVC.test(lab)){r.svc+=v;if(pc)r.svcP=+pc[1].replace(',','.');pend='';continue}
@@ -2546,6 +2547,7 @@ function parseInvoice(raw){var text=String(raw||'').replace(/\r/g,'').replace(/[
     if(qx&&a.length>=1){q=+qx[1];unit=toNum(qx[2]);name=l.slice(0,l.indexOf(qx[0].trim())).trim();if(a.length>=2&&Math.abs(a[a.length-1].v-q*unit)<2)v=a[a.length-1].v;else v=q*unit}
     else if((m=body.match(/^(\d{1,3})\s*[x×]\s+(.+)$/i))){q=+m[1];name=m[2]}
     else if((m=body.match(/^(.+?)\s+[x×]\s*(\d{1,3})\s*$/i))){q=+m[2];name=m[1]}
+    else if((m=body.match(/^(\d{1,2})\s+([A-Za-z].*)$/))&&+m[1]>0&&+m[1]<=20){q=+m[1];name=m[2]}
     else if(a.length>=2&&(m=body.match(/^(.*[A-Za-z].*?)\s+(\d{1,3})\s*$/))&&Math.abs(a[0].v*(+m[2])-v)<2){q=+m[2];name=m[1]}
     else if(a.length===1&&(m=body.match(/^(.*[A-Za-z].*?)\s+(\d{1,2})\s*$/))&&+m[2]>0){q=+m[2];name=m[1]}
     else if(a.length>=3){var qq=a[a.length-3].v;if(qq<100&&Math.abs(qq*a[a.length-2].v-v)<2){q=qq;name=body}else name=body}
@@ -2555,7 +2557,19 @@ function parseInvoice(raw){var text=String(raw||'').replace(/\r/g,'').replace(/[
     if(r.items.length&&!body.replace(/rp|idr|\d|[x×.,\s]/ig,'')&&!qx&&Math.abs(r.items[r.items.length-1].t-v)<2&&r.items[r.items.length-1].n===name){continue}
     r.items.push({n:name,q:Math.max(1,q),t:v});pend=''}
   r.date=ocrDate(text);var nums=text.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})\b/);if(!r.date&&nums){var yy=+nums[3]<100?2000+(+nums[3]):+nums[3];if(+nums[2]<=12)r.date=yy+'-'+pad(+nums[2])+'-'+pad(+nums[1])}
-  r.title=ocrTitle(lines);return r}
+  r.title=ocrTitle(lines);invFix(r);return r}
+function invFix(r){r.notes=[];if(!r.total)return r;
+  var F=['admin','deliv','other','svc','tax'],sumI=function(){return r.items.reduce(function(s,x){return s+x.t},0)},
+    calc=function(){return (r.sub||sumI())-r.disc+r.deliv+r.admin+r.other+r.tax+r.svc},ok=function(){return Math.abs(calc()-r.total)<=1},
+    drop1=function(v){var t=String(Math.round(v));return t.length>=4&&t[0]==='1'?+t.slice(1):null},nice=function(v){return 'Rp'+String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
+  if(ok())return r;
+  /* a discount read as an item: the sum is off by exactly that item (or twice it, when there's no subtotal) */
+  for(var i=0;i<r.items.length;i++){var it=r.items[i],off=calc()-r.total;if(Math.abs(off-(r.sub?it.t:2*it.t))<=1&&(!r.sub||Math.abs(sumI()-r.sub-it.t)<=1)){r.items.splice(i,1);r.disc+=it.t;r.notes.push('"'+it.n+'" is a discount, so it was taken off instead of added');if(ok())return r;break}}
+  /* an info icon read as an extra 1 in front of a fee: 11.000 instead of 1.000 */
+  for(var k=0;k<F.length;k++){var f=F[k],v=r[f],d=v?drop1(v):null;if(d===null)continue;r[f]=d;if(ok()){r.notes.push(f.replace('deliv','delivery')+' fee '+nice(v)+' looked misread, fixed to '+nice(d)+' to match the total');return r}r[f]=v}
+  if(r.disc){var dd=drop1(r.disc);if(dd!==null){var o=r.disc;r.disc=dd;if(ok()){r.notes.push('discount '+nice(o)+' looked misread, fixed to '+nice(dd));return r}r.disc=o}}
+  for(var j=0;j<r.items.length;j++){var x=r.items[j],dx=drop1(x.t);if(dx===null)continue;var ot=x.t;x.t=dx;if(ok()&&(!r.sub||Math.abs(sumI()-r.sub)<=1)){r.notes.push('"'+x.n+'" '+nice(ot)+' looked misread, fixed to '+nice(dx));return r}x.t=ot}
+  r.notes.push('The items and fees add up to '+nice(calc())+' but the invoice total is '+nice(r.total)+'. Please check them.');return r}
 /* ---------- split bill: upload an invoice (photo, screenshot or PDF) ---------- */
 var PDF_LIB='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PDF_WK='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 var INV_HELP='Photo, screenshot or PDF of the bill. Stack fills in the items and fees for you.';
@@ -2584,7 +2598,7 @@ function applyInvoice(r,canvas){if(!r.items.length&&!r.total&&!r.sub){toast('No 
   SP.tax=r.taxP?String(r.taxP):(r.tax&&afterD?String(Math.round(r.tax/(afterD+svcAmt)*10000)/100):'');
   if(!(SP.title||'').trim()&&r.title)SP.title=r.title;if(r.date&&validDate(r.date))SP.date=r.date;
   if(canvas){try{var k=Math.min(1,1400/Math.max(canvas.width,canvas.height)),c=document.createElement('canvas');c.width=Math.round(canvas.width*k);c.height=Math.round(canvas.height*k);c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);SP._photo=c.toDataURL('image/jpeg',0.8).split(',')[1]}catch(e){}}
-  fillSpForm();renderSpEditor();invUI();
+  fillSpForm();renderSpEditor();invUI();if(r.notes&&r.notes.length)setTimeout(function(){toast(r.notes[0].charAt(0).toUpperCase()+r.notes[0].slice(1))},900);
   var T=calcSplit(SP).T,msg=r.total?(Math.abs(T-r.total)<=Math.max(2,r.total*0.005)?'✓ Adds up to the invoice total '+fmt(r.total)+'. Now tap names under each item to set who shared it.':'⚠ Adds up to '+fmt(T)+' but the invoice says '+fmt(r.total)+'. Check for a missed or misread item.'):'Check the items, then tap names under each item to set who shared it.';
   $('#spInvTxt').textContent=msg;$('#spInvTxt').className='help '+(msg.charAt(0)==='✓'?'a-in':msg.charAt(0)==='⚠'?'a-cr':'');
   toast('Read '+r.items.length+' item'+(r.items.length===1?'':'s')+' from the invoice',function(){SP=before;fillSpForm();renderSpEditor();invUI()})}
