@@ -536,6 +536,8 @@ body.boot #zSpent{color:transparent!important}
 .uprow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.uprow.info{opacity:.72}
 .upd{width:40px;flex:none;text-align:center;background:rgba(var(--fg),.06);border-radius:10px;padding:4px 0}.upd b{display:block;font:800 15px Unbounded,sans-serif}.upd small{font-size:10.5px;color:var(--mute)}
 .upt{flex:1;min-width:0}.upt small{display:block;color:var(--mute);font-size:11.5px}
+.imode{display:flex;background:rgba(var(--fg),.07);border-radius:12px;padding:3px;margin-bottom:10px}.imode button{flex:1;border:0;background:none;color:var(--mute);font:600 13px Archivo,sans-serif;padding:8px;border-radius:9px;cursor:pointer}.imode button.on{background:var(--brand);color:#fff}
+.imgnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:8px}.imgnav b{min-width:9em;text-align:center}
 </style>
 </head>
 <body>
@@ -1004,6 +1006,8 @@ body.boot #zSpent{color:transparent!important}
 <div class="sbg" id="imgBg">
   <div class="sheet">
     <h2><span id="imgHead">Invoice image</span><button type="button" class="ic" data-close aria-label="Close">✕</button></h2>
+    <div class="imode hide" id="imgMode"><button type="button" data-im="one" class="on">One month</button><button type="button" data-im="all">All 12 months</button></div>
+    <div class="imgnav hide" id="imgNav"><button type="button" class="ic sm" id="imgPrevM" aria-label="Previous">‹</button><b id="imgNavL"></b><button type="button" class="ic sm" id="imgNextM" aria-label="Next">›</button></div>
     <label class="check hide" id="imgSafeWrap"><input type="checkbox" id="imgSafe"> Hide my income (share-safe)</label>
     <p class="help hide" id="imgSafeTxt" style="margin-top:-4px">Shows what you spent and saved, and categories as %. Your income and balance stay off the picture.</p>
     <img id="imgPrev" class="imgprev" alt="Image preview">
@@ -2106,7 +2110,7 @@ function drawWrapped(m,safe){var mt=inMonth(m),inc=sumType(mt,'in'),out=sumType(
   return cv}
 var IMG={blob:null,name:'',title:'',redraw:null,url:''};
 function wrapSafe(){try{return localStorage.getItem('stack-wrap-safe')!=='0'}catch(e){return true}}
-function showImage(blob,title,name,redraw){IMG.blob=blob;IMG.name=name;IMG.title=title;IMG.redraw=redraw||null;
+function showImage(blob,title,name,redraw,wrap){IMG.blob=blob;IMG.name=name;IMG.title=title;IMG.redraw=redraw||null;IMG.wrap=!!wrap;$('#imgNav').classList.toggle('hide',!wrap);$('#imgMode').classList.toggle('hide',!wrap);if(wrap)wrapNavUI();
   if(IMG.url)try{URL.revokeObjectURL(IMG.url)}catch(e){}IMG.url=URL.createObjectURL(blob);$('#imgPrev').src=IMG.url;$('#imgDl').href=IMG.url;$('#imgDl').setAttribute('download',name);$('#imgHead').textContent=title;
   $('#imgSafeWrap').classList.toggle('hide',!redraw);$('#imgSafeTxt').classList.toggle('hide',!redraw);$('#imgSafe').checked=wrapSafe();
   var f=null;try{f=new File([blob],name,{type:'image/png'})}catch(e){}$('#imgShare').classList.toggle('hide',!(f&&navigator.canShare&&navigator.canShare({files:[f]})));
@@ -2114,10 +2118,8 @@ function showImage(blob,title,name,redraw){IMG.blob=blob;IMG.name=name;IMG.title
 $('#imgShare').addEventListener('click',function(){var f=null;try{f=new File([IMG.blob],IMG.name,{type:'image/png'})}catch(e){}if(f&&navigator.share)navigator.share({files:[f],title:IMG.title}).catch(function(){})});
 $('#imgDl').addEventListener('click',function(){toast('Saved to your Downloads')});
 $('#imgSafe').addEventListener('change',function(){var on=$('#imgSafe').checked;try{localStorage.setItem('stack-wrap-safe',on?'1':'0')}catch(e){}if(!IMG.redraw)return;var cv;try{cv=IMG.redraw(on)}catch(e){toast('Could not redraw');return}
-  cv.toBlob(function(b){if(b)showImage(b,IMG.title,IMG.name,IMG.redraw)},'image/png')});
-$('#wrapBtn').addEventListener('click',function(){busy('Wrapping your month…');var go=function(){var cv;try{cv=drawWrapped(month,wrapSafe())}catch(e){busy(false);toast('Could not make the image');return}
-  var wm=month;cv.toBlob(function(b){busy(false);if(b){showImage(b,monthName(wm)+' Wrapped','stack-wrapped-'+wm+'.png',function(sf){return drawWrapped(wm,sf)});confetti()}else toast('Could not make the image')},'image/png')};
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go,go);else go()});
+  cv.toBlob(function(b){if(b)showImage(b,IMG.title,IMG.name,IMG.redraw,IMG.wrap)},'image/png')});
+$('#wrapBtn').addEventListener('click',function(){WR={m:month>curP()?curP():month,mode:'one'};wrapRender(true)});
 
 /* ---------- PIN lock ---------- */
 var pinOk=false,PIN_K='stack-pin',pinMode='',pinBuf='',pinFirst='',pinTries=0,pinWait=0,hiddenAt=0;
@@ -2781,6 +2783,47 @@ $('#sArch').addEventListener('click',function(){var b=$('#sArch');if(!b.dataset.
 $('#sBackup').addEventListener('change',function(){var on=$('#sBackup').checked;$('#sBackupTxt').textContent='Updating…';
   run('setAutoBackup',on).then(function(r){S.backupOn=!!r;saveLocal();$('#sBackup').checked=!!r;$('#sBackupTxt').textContent=r?'On. Every Sunday night a copy goes into the "Stack backups" folder in your Drive. The newest 8 are kept.':'Off.';toast(r?'Weekly backup is on':'Weekly backup is off')})
   .catch(function(e){$('#sBackup').checked=!on;$('#sBackupTxt').textContent='Could not change it: '+errMsg(e).slice(0,90)+'. Open the Sheet and choose Stack > Turn ON weekly auto backup once to approve Drive access.'})});
+
+
+/* ---------- Wrapped: flip through months, or all 12 months on one image ---------- */
+function yearKeys(y){var k0=addMonth(y+'-01',payday()>15?-1:0),L=[];for(var i=0;i<12;i++)L.push(addMonth(k0,i));return L}
+function drawMonthGrid(y,safe){var keys=yearKeys(y),cur=curP(),rows=keys.map(function(k){var mt=inMonth(k),inc=sumType(mt,'in'),out=sumType(mt,'out'),cats={};
+    mt.forEach(function(t){if(t.type==='out')cats[t.cat]=(cats[t.cat]||0)+val(t)});var top=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]})[0]||'';
+    return {k:k,inc:inc,out:out,sv:inc-out,top:top,has:mt.length>0,fut:k>cur}});
+  var W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d'),F='Unbounded, Archivo, Arial, sans-serif',B='Archivo, Arial, sans-serif',ac=accentCols();
+  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,ac[0]);g.addColorStop(0.5,'#1b1050');g.addColorStop(1,'#07080d');x.fillStyle=g;x.fillRect(0,0,W,H);
+  var rg=x.createRadialGradient(W*0.85,H*0.06,0,W*0.85,H*0.06,700);rg.addColorStop(0,'rgba(0,209,255,.35)');rg.addColorStop(1,'rgba(0,209,255,0)');x.fillStyle=rg;x.fillRect(0,0,W,H);
+  function rr(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
+  function fit(t,max,font){x.font=font;t=String(t);if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'}
+  var P=72,tin=0,tout=0,mxo=1,best=null;rows.forEach(function(r){tin+=r.inc;tout+=r.out;mxo=Math.max(mxo,r.out);if(r.has&&!r.fut&&(!best||r.sv>best.sv))best=r});
+  x.fillStyle='rgba(255,255,255,.75)';x.font='700 34px '+B;x.fillText('STACK · MONTH BY MONTH',P,130);
+  x.fillStyle='#fff';x.font='800 150px '+F;x.fillText(String(y),P,285);
+  x.fillStyle='rgba(255,255,255,.75)';x.font='600 32px '+B;x.fillText(fit(safe?'Spent '+fmt(tout)+'  ·  Saved '+fmt(tin-tout):'In '+fmt(tin)+'  ·  Out '+fmt(tout)+'  ·  Kept '+fmt(tin-tout),W-2*P,'600 32px '+B),P,350);
+  var gx=20,gy=22,tw=(W-2*P-2*gx)/3,th=318,y0=400;
+  rows.forEach(function(r,i){var c=i%3,rw=Math.floor(i/3),px=P+c*(tw+gx),py=y0+rw*(th+gy),isBest=best&&r.k===best.k,isNow=r.k===cur;
+    rr(px,py,tw,th,30);x.fillStyle=r.fut||!r.has?'rgba(255,255,255,.05)':'rgba(255,255,255,.11)';x.fill();
+    if(isBest||isNow){x.lineWidth=5;x.strokeStyle=isBest?'#ffc045':'rgba(255,255,255,.75)';x.stroke()}
+    var lx=px+26;x.fillStyle=r.fut?'rgba(255,255,255,.35)':'#fff';x.font='800 38px '+F;x.fillText(calShort(labelMonth(r.k)).slice(0,3),lx,py+62);
+    if(isBest||isNow){x.textAlign='right';x.font='700 24px '+B;x.fillStyle=isBest?'#ffc045':'rgba(255,255,255,.85)';x.fillText(isBest?'★ BEST':'NOW',px+tw-22,py+58);x.textAlign='left'}
+    if(r.fut||!r.has){x.fillStyle='rgba(255,255,255,.35)';x.font='600 26px '+B;x.fillText(r.fut?'Coming up':'No data',lx,py+130);return}
+    x.fillStyle='rgba(255,255,255,.65)';x.font='600 24px '+B;x.fillText('Spent',lx,py+112);
+    x.fillStyle='#fff';x.font='800 36px '+F;x.fillText(fit(shortAmt(r.out),tw-52,'800 36px '+F),lx,py+158);
+    rr(lx,py+178,tw-52,12,6);x.fillStyle='rgba(255,255,255,.12)';x.fill();rr(lx,py+178,Math.max(12,(tw-52)*r.out/mxo),12,6);x.fillStyle=r.out>=mxo?'#ff8a9b':'#00d1ff';x.fill();
+    x.fillStyle=r.sv>=0?'#7dffd0':'#ffb1b8';x.font='700 28px '+B;x.fillText(fit((r.sv>=0?'+':'−')+shortAmt(Math.abs(r.sv))+(r.sv>=0?' saved':' over'),tw-52,'700 28px '+B),lx,py+240);
+    if(r.top){x.fillStyle='rgba(255,255,255,.55)';x.font='600 23px '+B;x.fillText(fit('Top: '+r.top,tw-52,'600 23px '+B),lx,py+286)}});
+  x.fillStyle='rgba(255,255,255,.55)';x.font='600 30px '+B;x.fillText('Made with Stack',P,H-70);return cv}
+var WR={m:'',mode:'one'};
+function wrapRender(first){var safe=wrapSafe(),one=WR.mode==='one',yr=+labelMonth(WR.m).slice(0,4);busy(one?'Wrapping '+monthName(WR.m)+'…':'Wrapping '+yr+' month by month…');
+  var go=function(){var cv,rd=one?(function(m){return function(sf){return drawWrapped(m,sf)}})(WR.m):(function(y){return function(sf){return drawMonthGrid(y,sf)}})(yr);
+    try{cv=rd(safe)}catch(e){busy(false);toast('Could not make the image');return}
+    cv.toBlob(function(b){busy(false);if(!b){toast('Could not make the image');return}
+      showImage(b,one?monthName(WR.m)+' Wrapped':yr+' month by month',one?'stack-wrapped-'+WR.m+'.png':'stack-'+yr+'-months.png',rd,true);if(first)confetti()},'image/png')};
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go,go);else go()}
+function wrapNavUI(){var one=WR.mode==='one',cur=curP(),yr=+labelMonth(WR.m).slice(0,4);$('#imgNavL').textContent=one?monthName(WR.m):String(yr);
+  $('#imgNextM').disabled=one?WR.m>=cur:yr>=+labelMonth(cur).slice(0,4);$$('#imgMode button').forEach(function(b){b.classList.toggle('on',b.dataset.im===WR.mode)})}
+$('#imgPrevM').addEventListener('click',function(){WR.m=addMonth(WR.m,WR.mode==='one'?-1:-12);wrapRender()});
+$('#imgNextM').addEventListener('click',function(){var n=addMonth(WR.m,WR.mode==='one'?1:12);WR.m=n>curP()?curP():n;wrapRender()});
+$('#imgMode').addEventListener('click',function(e){var b=e.target.closest('[data-im]');if(!b||b.dataset.im===WR.mode)return;WR.mode=b.dataset.im;wrapRender()});
 
 /* ---------- zen home: greeting, sparkline, widgets you can switch on/off ---------- */
 function hello(){var h=new Date().getHours();return h<4?'Hi, night owl':h<11?'Good morning':h<15?'Good afternoon':'Good evening'}
