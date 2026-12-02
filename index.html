@@ -568,8 +568,9 @@ body.boot #zSpent{color:transparent!important}
 #list .day .dbig{background:rgba(255,192,69,.14);color:var(--cr);border-radius:999px;padding:3px 9px;font-weight:700}
 #list .tl{position:relative;padding-left:12px}#list .tl:before{content:"";position:absolute;left:3px;top:6px;bottom:6px;width:2px;border-radius:2px;background:rgba(var(--fg),.08)}
 #list .tx .badge{font-size:18px}
-section[data-sec="split"],section[data-sec="goals"]{position:relative}
-.spglow,.gglow{position:absolute;width:300px;height:260px;border-radius:50%;pointer-events:none;z-index:0}.spglow{left:-90px;top:-110px;background:radial-gradient(closest-side,rgba(232,85,109,.24),transparent)}.gglow{right:-90px;top:-110px;background:radial-gradient(closest-side,rgba(46,230,160,.18),transparent)}
+section[data-sec="split"],section[data-sec="goals"]{position:relative;overflow-x:clip}
+.wrap{overflow-x:clip}
+.spglow,.gglow{position:absolute;width:300px;height:260px;border-radius:50%;pointer-events:none;z-index:0}.spglow{left:-90px;top:-110px;background:radial-gradient(closest-side,rgba(232,85,109,.24),transparent)}.gglow{right:0;top:-110px;width:240px!important;background:radial-gradient(closest-side,rgba(46,230,160,.18),transparent)}
 section[data-sec="split"]>*:not(.spglow),section[data-sec="goals"]>*:not(.gglow){position:relative;z-index:1}
 .face{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-weight:800;font-size:12px;border:2px solid var(--bg);flex:none}.face.ov{margin-left:-9px}.face.paid{opacity:.45}.face.more{background:rgba(var(--fg),.12);color:var(--ink);width:26px;height:26px;font-size:10px;margin-left:-9px}
 .sphero{margin-top:12px;padding:16px;border-radius:20px;background:linear-gradient(135deg,rgba(232,85,109,.2),rgba(124,77,219,.16));border:1px solid rgba(var(--fg),.1)}.sphero>small{display:block;color:var(--mute);font-size:12px}.sphero>b{font:800 26px Unbounded,sans-serif}
