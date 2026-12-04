@@ -1022,7 +1022,6 @@ html,body{overscroll-behavior-y:contain}
     <h3 class="h3">How friends can pay you</h3>
     <p class="help" style="margin-top:0">Add your own banks or e-wallets. Ticked ones show on your split links, images and WhatsApp messages.</p>
     <div id="pmList"></div>
-    <datalist id="pmKinds"><option value="BCA"><option value="Mandiri"><option value="BNI"><option value="BRI"><option value="CIMB Niaga"><option value="Permata"><option value="Danamon"><option value="Jago"><option value="SeaBank"><option value="blu by BCA"><option value="Jenius"><option value="GoPay"><option value="OVO"><option value="DANA"><option value="ShopeePay"><option value="LinkAja"></datalist>
     <button type="button" class="btn ghost" id="pmAdd" style="width:100%">+ Add bank or e-wallet</button>
     <div class="f" style="margin-top:10px"><label for="sPay">Extra note for friends (optional)</label><textarea id="sPay" style="min-height:56px" placeholder="Please put your name in the transfer note"></textarea></div>
     <h3 class="h3">Split links</h3>
@@ -3156,10 +3155,14 @@ function ensureLive(rec){var d=spData(rec);if(d.pub&&d.tok)return rec;d=JSON.par
 function setSplitGroup(rec,gid){var d=JSON.parse(JSON.stringify(spData(rec)));d.group=gid||'';d.tok=d.tok||newTok();d.pub=pubOf(d);return saveSplitData(rec,d)}
 
 /* payment methods editor (Settings) */
-function pmRow(m){return '<div class="pmrow" data-pmid="'+esc(m.id)+'"><input class="pmk" list="pmKinds" placeholder="Bank or e-wallet" value="'+esc(m.kind||'')+'" aria-label="Bank or e-wallet" maxlength="30" autocomplete="off"><input class="pmn" placeholder="Account or phone number" value="'+esc(m.num||'')+'" aria-label="Account or phone number" maxlength="40" autocomplete="off"><input class="pmw" placeholder="Name on account (a.n.)" value="'+esc(m.name||'')+'" aria-label="Name on account" maxlength="40" autocomplete="off"><div class="pmend"><label><input type="checkbox" class="pmo"'+(m.on!==false?' checked':'')+'> Show</label><button type="button" class="ic sm" data-pmdel aria-label="Remove">✕</button></div></div>'}
+function pmAccts(){var o=[],seen={};(S.accounts||[]).forEach(function(a){if(['Bank','E-wallet','Savings','Card'].indexOf(a.kind)<0)return;var n=String(a.name||'').trim();if(n&&!seen[n.toLowerCase()]){seen[n.toLowerCase()]=1;o.push(n)}});return o}
+function pmKind(v){var L=pmAccts();if(v&&L.indexOf(v)<0)L.push(v);
+  return '<select class="pmk" aria-label="Bank or e-wallet"><option value="">Pick an account</option>'+L.map(function(n){return '<option'+(n===v?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'<option value="__other">Other…</option></select>'}
+function pmRow(m){return '<div class="pmrow" data-pmid="'+esc(m.id)+'">'+pmKind(m.kind||'')+'<input class="pmn" placeholder="Account or phone number" value="'+esc(m.num||'')+'" aria-label="Account or phone number" maxlength="40" autocomplete="off"><input class="pmw" placeholder="Name on account (a.n.)" value="'+esc(m.name||'')+'" aria-label="Name on account" maxlength="40" autocomplete="off"><div class="pmend"><label><input type="checkbox" class="pmo"'+(m.on!==false?' checked':'')+'> Show</label><button type="button" class="ic sm" data-pmdel aria-label="Remove">✕</button></div></div>'}
 function renderPM(){$('#pmList').innerHTML=(S.settings.payMethods||[]).map(pmRow).join('')}
-function readPM(){return $$('#pmList .pmrow').map(function(r){return {id:r.getAttribute('data-pmid'),kind:r.querySelector('.pmk').value.trim().slice(0,30),num:r.querySelector('.pmn').value.trim().slice(0,40),name:r.querySelector('.pmw').value.trim().slice(0,40),on:r.querySelector('.pmo').checked}}).filter(function(m){return m.kind||m.num})}
+function readPM(){return $$('#pmList .pmrow').map(function(r){return {id:r.getAttribute('data-pmid'),kind:(r.querySelector('.pmk').value==='__other'?'':r.querySelector('.pmk').value).trim().slice(0,30),num:r.querySelector('.pmn').value.trim().slice(0,40),name:r.querySelector('.pmw').value.trim().slice(0,40),on:r.querySelector('.pmo').checked}}).filter(function(m){return m.kind||m.num})}
 $('#pmAdd').addEventListener('click',function(){$('#pmList').insertAdjacentHTML('beforeend',pmRow({id:newId('m'),kind:'',num:'',name:S.settings.myName||'',on:true}));var r=$$('#pmList .pmrow');r[r.length-1].querySelector('.pmk').focus()});
+$('#pmList').addEventListener('change',function(e){var t=e.target;if(t.classList.contains('pmk')&&t.value==='__other'){var i=document.createElement('input');i.className='pmk';i.placeholder='Bank or e-wallet name';i.maxLength=30;i.setAttribute('aria-label','Bank or e-wallet');t.parentNode.replaceChild(i,t);i.focus();e.stopPropagation()}},true);
 $('#pmList').addEventListener('click',function(e){var b=e.target.closest('[data-pmdel]');if(!b)return;b.closest('.pmrow').remove();saveAllSettings(null)});
 $('#lkCopy').addEventListener('click',function(){var v=$('#lkUrl').value;if(/^https:/.test(v))copyText(v);else toast('Connect this device to your Sheet first')});
 
