@@ -93,7 +93,7 @@ h1{font:800 22px/1.2 Unbounded,Archivo,sans-serif;margin:0;letter-spacing:-.3px}
 <div class="toast" id="toast"></div>
 <script>
 /* ===== ONE-TIME SETUP: paste your Web app URL between the quotes below ===== */
-var API = 'https://script.google.com/macros/s/AKfycbwQFqU4Y0eQR8bYTCxHTSymmx5-qSUxUvZuAfPxJ2F30WsfgMl9q5A-3qWup3UYD4fZfg/exec';
+var API = 'PASTE_YOUR_WEB_APP_URL_HERE';
 /* ========================================================================== */
 
 var FACE_COL=[['#ff8a9b','#4b1528'],['#b79bff','#26215c'],['#5fe0c8','#04342c'],['#ffd98a','#412402'],['#6ea0ff','#042c53'],['#9fe1cb','#085041'],['#f0997b','#4a1b0c']];
@@ -136,6 +136,9 @@ function payBox(){if(!D.pay.length)return '<div class="card mute sm">Ask '+esc(D
   return h+'<div class="acct"><div><div class="sm mute">'+esc(m.kind||'Account')+(m.name?' · a.n. '+esc(m.name):'')+'</div><div class="num">'+esc(m.num)+'</div></div><button type="button" class="copy" data-copy="'+esc(m.num)+'">Copy</button></div></div>'}
 function crowdOf(b){var n=0,t=0,h='<div class="crowd">'+b.ppl.map(function(p){t++;if(p.st==='paid')n++;var nm=p.me?D.host:p.n;return '<div>'+face(nm,40,ringOf(p.st))+'<small>'+(p.st==='paid'?'✓ ':'')+esc(p.me?'Host':nm.split(' ')[0])+'</small></div>'}).join('')+'</div>';
   return h+'<p class="sm mute" style="text-align:center;margin:10px 0 0">'+n+' of '+t+' settled</p>'}
+function shareOf(p){return p.share!=null?p.share:p.amt}
+function othOf(p){var o=0;(p.to||[]).forEach(function(t){if(!t[2])o+=+t[1]||0});return o}
+function othNote(p){var L=(p.to||[]).filter(function(t){return !t[2]});return L.length?'<div class="note n-wait">💸 Pay '+L.map(function(t){return '<b>'+esc(t[0])+'</b> '+money(t[1])}).join(' and ')+' directly. They paid this bill.</div>':''}
 function itemsOf(p){return (p.it||[]).map(function(x){return '<div class="it"><span>'+esc(x[0])+'</span><span>'+(x[1]<0?'−'+money(-x[1]):money(x[1]))+'</span></div>'}).join('')}
 function ticket(lab,amt,sub,inner){var c=faceCol(me);return '<div class="tk" style="background:'+c[0]+';color:'+c[1]+'"><div class="row"><p class="lab">'+lab+'</p>'+face(me,34)+'</div><p class="big">'+amt+'</p>'+(sub?'<p class="lab" style="margin-top:4px">'+sub+'</p>':'')+(inner?'<div class="tear" style="border-color:'+c[1]+'33"></div>'+inner:'')+'</div>'}
 
@@ -145,28 +148,33 @@ function drawPick(){var ns=names();
     (ns.length?'':'<p class="mute" style="text-align:center">No one has been added yet.</p>')}
 
 function drawBill(){var b=D.bills[0],p=mine(b),h=topChip();if(!p)return drawPick();var first=me.split(' ')[0];
-  h+=ticket('Hi '+esc(first)+', your share',money(p.amt),'',itemsOf(p));
-  if(p.st==='owe')h+=payRow()+'<button type="button" class="go" data-pay="'+esc(b.id)+'">I\'ve paid '+money(p.amt)+'</button>';
+  h+=ticket('Hi '+esc(first)+', your share',money(shareOf(p)),p.amt>0&&p.amt!==shareOf(p)?'You pay '+esc(D.host)+' '+money(p.amt):'',itemsOf(p));
+  if((b.by||[]).length)h+='<p class="sm mute" style="text-align:center;margin:-4px 0 10px">Bill paid by '+esc(b.by.join(' + '))+'</p>';
+  h+=othNote(p);
+  if(p.st==='other'){}
+  else if(p.payer&&!(p.amt>0)&&p.st==='paid')h+='<div class="note n-paid">🙌 You paid this bill. Others pay you back directly.</div>';
+  else if(p.st==='owe')h+=payRow()+'<button type="button" class="go" data-pay="'+esc(b.id)+'">I\'ve paid '+money(p.amt)+'</button>';
   else if(p.st==='wait')h+='<div class="note n-wait">⏳ You said you paid. Waiting for '+esc(D.host)+' to confirm.</div>';
   else h+='<div class="note n-paid">✅ Paid and confirmed. Thank you!</div>';
   h+='<div class="sec"><b>Everyone</b><span class="sm mute">Bill total '+money(b.total)+'</span></div><div class="card">'+crowdOf(b)+'</div>';
   return h+foot()}
 
 function statsOf(){var spent=0,big=null,emo={},fast={},mineTot=0;
-  D.bills.forEach(function(b){spent+=b.total;if(!big||b.total>big.total)big=b;emo[b.emo]=(emo[b.emo]||0)+1;var p=mine(b);if(p)mineTot+=p.amt;
+  D.bills.forEach(function(b){spent+=b.total;if(!big||b.total>big.total)big=b;emo[b.emo]=(emo[b.emo]||0)+1;var p=mine(b);if(p)mineTot+=shareOf(p);
     var bd=new Date(String(b.date)+'T12:00:00').getTime();b.ppl.forEach(function(x){if(x.me||x.st!=='paid'||!(x.at>0))return;var d=Math.max(0,(x.at-bd)/864e5);(fast[x.n]=fast[x.n]||[]).push(d)})});
   var fav='',fc=0;Object.keys(emo).forEach(function(k){if(emo[k]>fc){fc=emo[k];fav=k}});
   var fn='',fv=1e9;Object.keys(fast).forEach(function(n){var a=fast[n],v=a.reduce(function(x,y){return x+y},0)/a.length;if(v<fv){fv=v;fn=n}});
   return {spent:spent,big:big,fav:fav,fc:fc,fn:fn,fv:fv,mine:mineTot}}
 function squad(){var m={};names().forEach(function(n){m[low(n)]={n:n,open:0,bills:0}});
-  D.bills.forEach(function(b){b.ppl.forEach(function(p){if(p.me)return;var k=low(p.n);if(!m[k])m[k]={n:p.n,open:0,bills:0};m[k].bills++;if(p.st!=='paid')m[k].open+=p.amt})});
+  D.bills.forEach(function(b){b.ppl.forEach(function(p){if(p.me)return;var k=low(p.n);if(!m[k])m[k]={n:p.n,open:0,bills:0};m[k].bills++;if(p.st==='owe'||p.st==='wait')m[k].open+=p.amt;m[k].open+=othOf(p)})});
   return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.open-b.open||a.n.localeCompare(b.n)})}
 var tab='';
 function drawGroup(){var first=me.split(' ')[0],owe=0,wait=0,openB=[],mineN=0,pick=0,np=0,h=topChip();
-  D.bills.forEach(function(b){var p=mine(b);if(!p)return;mineN++;if(p.st==='owe'){owe+=p.amt;openB.push(b)}else if(p.st==='wait')wait+=p.amt});
+  var oth=0;D.bills.forEach(function(b){var p=mine(b);if(!p)return;mineN++;oth+=othOf(p);if(p.st==='owe'){owe+=p.amt;openB.push(b)}else if(p.st==='wait')wait+=p.amt});
   openB.forEach(function(b){if(sel[b.id]){pick+=mine(b).amt;np++}});
   if(!tab)tab=openB.length?'pay':'lib';if(tab==='pay'&&!openB.length)tab='lib';
-  if(owe>0)h+=ticket('Hi '+esc(first)+', you owe',money(owe),openB.length+' open bill'+(openB.length>1?'s':'')+(wait?' · '+money(wait)+' confirming':''),'');
+  if(owe>0)h+=ticket('Hi '+esc(first)+', you owe '+esc(D.host),money(owe),openB.length+' open bill'+(openB.length>1?'s':'')+(wait?' · '+money(wait)+' confirming':'')+(oth?' · plus '+money(oth)+' to others':''),'');
+  else if(oth>0)h+=ticket('Hi '+esc(first)+', nothing for '+esc(D.host),money(oth),'to pay others directly (see Library)','');
   else if(wait>0)h+=ticket('Hi '+esc(first)+', all sent',money(wait),'waiting for '+esc(D.host)+' to confirm','');
   else h+=ticket('Hi '+esc(first)+'!',mineN?'🏅 Settled up':'👋 Welcome',mineN?'Nothing to pay. Legend.':'No bills with you yet','');
   h+='<div class="seg">'+(openB.length?'<button type="button" data-tab="pay" class="'+(tab==='pay'?'on':'')+'">To pay<span>'+openB.length+'</span></button>':'')+
@@ -177,9 +185,9 @@ function drawGroup(){var first=me.split(' ')[0],owe=0,wait=0,openB=[],mineN=0,pi
   else if(tab==='lib'){
     h+='<div class="filt" style="justify-content:center;margin-bottom:10px">'+[['all','All'],['open','Open'],['done','Settled']].map(function(f){return '<button type="button" data-filt="'+f[0]+'" class="'+(filt===f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div>';
     var list=D.bills.filter(function(b){var done=b.ppl.every(function(p){return p.st==='paid'});return filt==='all'||(filt==='open'?!done:done)});
-    h+=list.length?'<div class="lst">'+list.map(function(b){var p=mine(b),st=p?p.st:'out',col=st==='paid'?'#2ee6a0':st==='wait'?'#ffc045':st==='owe'?'#ff8a9b':'#8d94a6',lab=st==='paid'?'Paid':st==='wait'?'Confirming':st==='owe'?'To pay':'Not in it',op=openId===b.id;
-      return '<button type="button" class="lr" data-open="'+esc(b.id)+'"><span class="e">'+esc(b.emo)+'</span><span class="t"><b>'+esc(b.title)+'</b><small>'+esc(day(b.date))+'</small></span><span class="v">'+(p?money(p.amt):money(b.total))+'<small style="color:'+col+'"><i class="dot" style="background:'+col+'"></i>'+lab+'</small></span></button>'+
-        (op?'<div style="padding:4px 14px 14px">'+(p?itemsOf(p):'')+'<div class="it mute"><span>Whole bill</span><span>'+money(b.total)+'</span></div>'+crowdOf(b)+'</div>':'')}).join('')+'</div>':'<p class="mute sm" style="text-align:center">Nothing here.</p>'}
+    h+=list.length?'<div class="lst">'+list.map(function(b){var p=mine(b),st=p?p.st:'out',col=st==='paid'?'#2ee6a0':st==='wait'?'#ffc045':st==='owe'?'#ff8a9b':st==='other'?'#ffc045':'#8d94a6',lab=st==='paid'?(p&&p.payer&&!(p.amt>0)?'Paid the bill':'Paid'):st==='wait'?'Confirming':st==='owe'?'To pay':st==='other'?'Pay '+esc(((p.to||[])[0]||[''])[0].split(' ')[0]):'Not in it',op=openId===b.id;
+      return '<button type="button" class="lr" data-open="'+esc(b.id)+'"><span class="e">'+esc(b.emo)+'</span><span class="t"><b>'+esc(b.title)+'</b><small>'+esc(day(b.date))+'</small></span><span class="v">'+(p?money(shareOf(p)):money(b.total))+'<small style="color:'+col+'"><i class="dot" style="background:'+col+'"></i>'+lab+'</small></span></button>'+
+        (op?'<div style="padding:4px 14px 14px">'+((b.by||[]).length?'<p class="sm mute" style="margin:0 0 6px">Paid by '+esc(b.by.join(' + '))+'</p>':'')+(p?itemsOf(p)+othNote(p):'')+'<div class="it mute"><span>Whole bill</span><span>'+money(b.total)+'</span></div>'+crowdOf(b)+'</div>':'')}).join('')+'</div>':'<p class="mute sm" style="text-align:center">Nothing here.</p>'}
   else{var sq=squad(),st=statsOf();
     h+='<div class="lst"><div class="faces">'+sq.map(function(x){var ok=x.open<1;return '<div><span class="medal">'+face(x.n,44,ok?'#2ee6a0':'')+(ok?'<i>🏅</i>':'')+'</span><small><b>'+esc(x.n.split(' ')[0])+'</b>'+(ok?'Settled':'Not yet')+'</small></div>'}).join('')+'</div>'+
       '<p class="sm mute" style="text-align:center;margin:4px 0 14px">'+sq.filter(function(x){return x.open<1}).length+' of '+sq.length+' settled up</p></div>';
