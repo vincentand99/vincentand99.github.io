@@ -577,7 +577,7 @@ body.boot #zSpent{color:transparent!important}
 .hm.today{outline:2px solid var(--ink);outline-offset:1px}.hm.sel{outline:2px solid var(--cyan);outline-offset:1px}.hm.fut{opacity:.35;cursor:default}
 .hcat{appearance:none;-webkit-appearance:none;padding-right:14px!important;max-width:170px}.hcat.on{background:var(--brand)!important;color:#fff!important}
 #list .day{display:flex;align-items:center;gap:8px;margin:16px 0 4px}#list .day b{font-size:14px;color:var(--ink)}#list .day span{font-size:12px;color:var(--mute)}
-#list .day .dtot{margin-left:auto;background:rgba(255,95,109,.12);color:#ff8a9b;border-radius:999px;padding:3px 10px;font-weight:700}#list .day .dtot:empty{display:none}
+#list .day .dtot{margin-left:auto;background:rgba(255,95,109,.12);color:#ff8a9b;border-radius:999px;padding:3px 10px;font-weight:700}#list .day .dtot:empty{display:none}#list .day .dtot.pos{background:rgba(46,230,160,.12);color:#2ee6a0}
 #list .day .dbig{background:rgba(255,192,69,.14);color:var(--cr);border-radius:999px;padding:3px 9px;font-weight:700}
 #list .tl{position:relative;padding-left:12px}#list .tl:before{content:"";position:absolute;left:3px;top:6px;bottom:6px;width:2px;border-radius:2px;background:rgba(var(--fg),.08)}
 #list .tx .badge{font-size:18px}
@@ -1572,7 +1572,7 @@ function renderList(mt){if(booting){$('#list').innerHTML=skelList();$('#dayChip'
   if(query&&!tagQ){var q=query.toLowerCase();list=list.filter(function(t){return ((t.title||'')+' '+(t.cat||'')+' '+(t.note||'')+' '+acctName(t.acct)).toLowerCase().indexOf(q)>=0})}
   list.sort(function(a,b){return a.date===b.date?(b.ts||0)-(a.ts||0):(a.date<b.date?1:-1)});
   var h='',last='',dOut={},big='',bv=0,td=today();mt.forEach(function(t){if(t.type==='out'){dOut[t.date]=(dOut[t.date]||0)+val(t)}});Object.keys(dOut).forEach(function(d){if(dOut[d]>bv){bv=dOut[d];big=d}});
-  list.forEach(function(t){if(t.date!==last){if(last)h+='</div>';var dn=t.date===td?'Today':t.date===addDays(td,-1)?'Yesterday':'';h+='<div class="day"><b>'+(dn||esc(dayName(t.date)))+'</b>'+(dn?'<span>'+esc(new Date(t.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))+'</span>':'')+(t.date===big&&Object.keys(dOut).length>2?'<span class="dbig">🔥 Biggest day</span>':'')+'<span class="dtot">'+(dOut[t.date]?'−'+esc(fmt(dOut[t.date])):'')+'</span></div><div class="tl">';last=t.date}
+  list.forEach(function(t){if(t.date!==last){if(last)h+='</div>';var dn=t.date===td?'Today':t.date===addDays(td,-1)?'Yesterday':'';h+='<div class="day"><b>'+(dn||esc(dayName(t.date)))+'</b>'+(dn?'<span>'+esc(new Date(t.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))+'</span>':'')+(t.date===big&&Object.keys(dOut).length>2?'<span class="dbig">🔥 Biggest day</span>':'')+(function(dv){dv=dv||0;return dv>0.5?'<span class="dtot">−'+esc(fmt(dv))+'</span>':dv<-0.5?'<span class="dtot pos">+'+esc(fmt(-dv))+'</span>':''})(dOut[t.date])+'</div><div class="tl">';last=t.date}
     var vv=val(t),isPb=t.type==='out'&&vv<0,sign=isPb?'+':t.type==='in'?'+':t.type==='out'?'−':'',info;
     if(t.type==='transfer')info=esc(acctName(t.acct))+' → '+esc(acctName(t.toAcct));
     else{info=esc(t.cat)+(t.acct?' · '+esc(acctName(t.acct)):'');if(t.type==='credit')info+=' · '+esc(t.kind||'credit')+(paidOf(t)>=val(t)-0.5?' · paid off':' · owed')}
