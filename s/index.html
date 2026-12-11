@@ -29,7 +29,27 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);font-size:13px;font-weight:600}
 .face{display:inline-grid;place-items:center;border-radius:50%;font-weight:800;flex:none;border:2px solid #06070b}
 h1{font:800 22px/1.2 Unbounded,Archivo,sans-serif;margin:0;letter-spacing:-.3px}
-.tk{border-radius:22px;padding:16px 18px 14px;position:relative;margin-bottom:14px}
+.tk{border-radius:24px;padding:18px 18px 16px;position:relative;margin-bottom:14px;overflow:hidden;box-shadow:0 18px 40px -22px var(--glow,rgba(0,0,0,.6))}
+.tk>*{position:relative;z-index:1}
+.tk .blob{position:absolute;z-index:0;border-radius:50%;background:rgba(255,255,255,.28);pointer-events:none;animation:drift 9s ease-in-out infinite alternate}
+.tk .b1{width:150px;height:150px;right:-40px;top:-60px}.tk .b2{width:90px;height:90px;left:-30px;bottom:-45px;background:rgba(255,255,255,.18);animation-duration:12s}
+.tk .b3{width:14px;height:14px;right:70px;bottom:18px;background:rgba(255,255,255,.45);animation-duration:6s}
+@keyframes drift{to{transform:translate(-14px,10px) scale(1.06)}}
+.bounce{display:inline-block;animation:bnc 1.6s ease-in-out infinite}@keyframes bnc{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-5px) rotate(6deg)}}
+.spark{position:absolute;z-index:1;font-size:14px;animation:tw 2.4s ease-in-out infinite;pointer-events:none}@keyframes tw{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+.rise>*{animation:rise .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.mon{display:flex;align-items:center;gap:10px;margin:16px 4px 8px;font:800 12px Unbounded,Archivo,sans-serif;letter-spacing:.3px;color:#8d94a6;text-transform:uppercase}.mon:after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08)}.mon:first-child{margin-top:4px}
+.bc{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:18px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.025));margin-bottom:8px;text-align:left;transition:transform .12s,border-color .2s}
+.bc:active{transform:scale(.985)}.bc.op{border-color:rgba(255,255,255,.2);border-radius:18px 18px 0 0;margin-bottom:0}
+.bc .tile{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:24px;flex:none}
+.bc .t{flex:1;min-width:0}.bc .t b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bc .t small{display:flex;align-items:center;gap:8px;color:#8d94a6;font-size:12px;margin-top:3px}
+.stack{display:inline-flex}.stack .face{width:20px!important;height:20px!important;font-size:8px!important;margin-left:-6px;border-width:1.5px}.stack .face:first-child{margin-left:0}
+.bc .v{text-align:right;white-space:nowrap}.bc .v b{display:block;font-size:14.5px}.bc .v .pill{margin-top:5px;display:inline-block}
+.bdet{margin:0 0 8px;padding:6px 14px 14px;border-radius:0 0 18px 18px;border:1px solid rgba(255,255,255,.2);border-top:none;background:rgba(255,255,255,.03)}
+.seg button{transition:background .25s,color .25s;white-space:nowrap;font-size:12.5px;padding:0 4px}
+.seg button span{min-width:16px;height:16px;font-size:10px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.empty{text-align:center;padding:28px 10px}.empty div{font-size:38px}.empty p{margin:6px 0 0}
+
 .tk .lab{font-size:13px;font-weight:600;opacity:.78;margin:0}
 .tk .big{font:800 30px/1.1 Unbounded,Archivo,sans-serif;margin:4px 0 0;letter-spacing:-.8px}
 .tk .row{display:flex;justify-content:space-between;align-items:center}
@@ -121,7 +141,8 @@ function low(s){return String(s||'').trim().toLowerCase()}
 function money(v){var c=(D&&D.cur)||'IDR';try{return new Intl.NumberFormat(c==='IDR'?'id-ID':'en-US',{style:'currency',currency:c,maximumFractionDigits:c==='IDR'||c==='JPY'||c==='KRW'||c==='VND'?0:2}).format(+v||0)}catch(e){return c+' '+Math.round(+v||0)}}
 function faceCol(n){var h=0;String(n||'').split('').forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0});return FACE_COL[h%FACE_COL.length]}
 function initials(n){var w=String(n||'?').trim().split(/\s+/);return ((w[0]||'?')[0]+(w[1]?w[1][0]:(w[0]||'').slice(1,2))).toUpperCase()}
-function face(n,sz,ring){var c=faceCol(n);return '<span class="face" style="width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.36)+'px;background:'+c[0]+';color:'+c[1]+(ring?';box-shadow:0 0 0 2px #06070b,0 0 0 4px '+ring:'')+'">'+esc(initials(n))+'</span>'}
+function picOf(n){var k=low(n);return D&&D.pics&&D.pics[k]||''}
+function face(n,sz,ring){var c=faceCol(n),pic=picOf(n);if(pic)return '<span class="face" style="width:'+sz+'px;height:'+sz+'px;background:#1b1e29 url('+pic+') center/cover no-repeat'+(ring?';box-shadow:0 0 0 2px #06070b,0 0 0 4px '+ring:'')+'"></span>';return '<span class="face" style="width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.36)+'px;background:'+c[0]+';color:'+c[1]+(ring?';box-shadow:0 0 0 2px #06070b,0 0 0 4px '+ring:'')+'">'+esc(initials(n))+'</span>'}
 function day(d){var p=String(d||'').split('-');if(p.length<3)return d||'';var dt=new Date(+p[0],+p[1]-1,+p[2]);try{return dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}catch(e){return d}}
 function toast(t,ms){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on')},ms||1800)}
 function eff(p){if(p.st==='owe'||p.st==='wait')return p.st;var L=(p.to||[]).filter(function(t){return t[2]!==1});if(!L.length)return 'paid';return L.some(function(t){return t[2]===2})?'wait':'owe'}
@@ -163,7 +184,10 @@ function inRows(L,showBill){return '<div class="lst">'+L.map(function(x){var key
   return '<div class="lr">'+face(x.n,34)+'<span class="t"><b>'+esc(x.n)+'</b><small>'+money(x.amt)+(showBill?' · '+esc(x.b.emo)+' '+esc(x.b.title):'')+'</small></span><span class="acts">'+act+'</span></div>'}).join('')+'</div>'}
 function collectTicket(c){var col=faceCol(me),t=ticket('Hi '+fn(me)+', you paid 🙌',money(c.got)+' <span style="font-size:15px;opacity:.75">of '+money(c.all)+'</span>',c.left?'paid back so far'+(c.says?' · '+c.says+' to check':''):'Everyone has paid you back 🎉','');return t.slice(0,-6)+'<div class="bar2"><i style="width:'+(c.all?Math.round(c.got/c.all*100):0)+'%;background:'+col[1]+'"></i></div></div>'}
 function itemsOf(p){return (p.it||[]).map(function(x){return '<div class="it"><span>'+esc(x[0])+'</span><span>'+(x[1]<0?'−'+money(-x[1]):money(x[1]))+'</span></div>'}).join('')}
-function ticket(lab,amt,sub,inner){var c=faceCol(me);return '<div class="tk" style="background:'+c[0]+';color:'+c[1]+'"><div class="row"><p class="lab">'+lab+'</p>'+face(me,34)+'</div><p class="big">'+amt+'</p>'+(sub?'<p class="lab" style="margin-top:4px">'+sub+'</p>':'')+(inner?'<div class="tear" style="border-color:'+c[1]+'33"></div>'+inner:'')+'</div>'}
+var TILE=['#ff8a9b','#b79bff','#5fe0c8','#ffd98a','#6ea0ff','#f0997b','#9fe1cb','#f4c0d1'];
+function tileCol(t){var h=7;String(t||'').split('').forEach(function(c){h=(h*131+c.charCodeAt(0))>>>0});return [TILE[h%TILE.length]]}
+function hexA(h,a){h=String(h).replace('#','');var n=parseInt(h.length===3?h.replace(/(.)/g,'$1$1'):h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
+function ticket(lab,amt,sub,inner){var c=faceCol(me);return '<div class="tk" style="background:linear-gradient(140deg,'+c[0]+','+hexA(c[0],.78)+');color:'+c[1]+';--glow:'+hexA(c[0],.55)+'"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><div class="row"><p class="lab">'+lab+'</p>'+face(me,34)+'</div><p class="big">'+amt+'</p>'+(sub?'<p class="lab" style="margin-top:4px">'+sub+'</p>':'')+(inner?'<div class="tear" style="border-color:'+c[1]+'33"></div>'+inner:'')+'</div>'}
 
 function drawPick(){var ns=names();
   return topChip()+'<div style="text-align:center;margin-top:26px"><h1>Who are you?</h1><p class="mute" style="margin:6px 0 0">Tap your name. This phone will remember it.</p></div><div class="who">'+
@@ -184,8 +208,9 @@ function drawBill(){var b=D.bills[0],p=mine(b),h=topChip();if(!p)return drawPick
   h+='<div class="sec"><b>Everyone</b><span class="sm mute">Bill total '+money(b.total)+'</span></div><div class="card">'+crowdOf(b)+'</div>';
   return h+foot()}
 
+function myBills(){return D.bills.filter(function(b){return !!mine(b)})}
 function statsOf(){var spent=0,big=null,emo={},fast={},mineTot=0;
-  D.bills.forEach(function(b){spent+=b.total;if(!big||b.total>big.total)big=b;emo[b.emo]=(emo[b.emo]||0)+1;var p=mine(b);if(p)mineTot+=shareOf(p);
+  myBills().forEach(function(b){spent+=b.total;if(!big||b.total>big.total)big=b;emo[b.emo]=(emo[b.emo]||0)+1;var p=mine(b);if(p)mineTot+=shareOf(p);
     var bd=new Date(String(b.date)+'T12:00:00').getTime();b.ppl.forEach(function(x){if(x.me||x.st!=='paid'||!(x.at>0))return;var d=Math.max(0,(x.at-bd)/864e5);(fast[x.n]=fast[x.n]||[]).push(d)})});
   var fav='',fc=0;Object.keys(emo).forEach(function(k){if(emo[k]>fc){fc=emo[k];fav=k}});
   var fn='',fv=1e9;Object.keys(fast).forEach(function(n){var a=fast[n],v=a.reduce(function(x,y){return x+y},0)/a.length;if(v<fv){fv=v;fn=n}});
@@ -193,7 +218,8 @@ function statsOf(){var spent=0,big=null,emo={},fast={},mineTot=0;
 function squad(){var m={};names().forEach(function(n){m[low(n)]={n:n,open:0,bills:0}});
   D.bills.forEach(function(b){b.ppl.forEach(function(p){if(p.me)return;var k=low(p.n);if(!m[k])m[k]={n:p.n,open:0,bills:0};m[k].bills++;if(p.st==='owe'||p.st==='wait')m[k].open+=p.amt;m[k].open+=othOf(p)})});
   return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.open-b.open||a.n.localeCompare(b.n)})}
-var tab='';
+var tab='',ANIMK='';
+function animCls(k){if(k===ANIMK)return '';ANIMK=k;return 'rise'}
 function drawGroup(){var first=me.split(' ')[0],owe=0,wait=0,openB=[],mineN=0,pick=0,np=0,h=topChip();
   var oth=0,IN=[];D.bills.forEach(function(b){var p=mine(b);if(!p)return;mineN++;oth+=othOf(p);IN=IN.concat(incoming(b,p));if(p.st==='owe'){owe+=p.amt;openB.push(b)}else if(p.st==='wait')wait+=p.amt});
   var CO=collectOf(IN),othB=D.bills.filter(function(b){var p=mine(b);return p&&(p.to||[]).some(function(t){return t[2]===0})});
@@ -203,25 +229,30 @@ function drawGroup(){var first=me.split(' ')[0],owe=0,wait=0,openB=[],mineN=0,pi
   else if(oth<=0&&wait<=0&&IN.length)h+=collectTicket(CO);
   else if(oth>0)h+=ticket('Hi '+esc(first)+', you owe',money(oth),'to pay directly to whoever paid the bill','');
   else if(wait>0)h+=ticket('Hi '+esc(first)+', all sent',money(wait),'waiting for '+esc(D.host)+' to confirm','');
-  else h+=ticket('Hi '+esc(first)+'!',mineN?'🏅 Settled up':'👋 Welcome',mineN?'Nothing to pay. Legend.':'No bills with you yet','');
-  h+='<div class="seg">'+(nPay?'<button type="button" data-tab="pay" class="'+(tab==='pay'?'on':'')+'">To pay<span>'+nPay+'</span></button>':'')+
-    (IN.length?'<button type="button" data-tab="col" class="'+(tab==='col'?'on':'')+'">To collect'+(CO.left?'<span style="background:#ffc045;color:#412402">'+CO.left+'</span>':'')+'</button>':'')+'<button type="button" data-tab="lib" class="'+(tab==='lib'?'on':'')+'">Library</button><button type="button" data-tab="sq" class="'+(tab==='sq'?'on':'')+'">Squad</button></div>';
+  else h+=ticket('Hi '+esc(first)+'!',mineN?'<span class="bounce">🏅</span> Settled up':'<span class="bounce">👋</span> Welcome',mineN?'Nothing to pay. Legend.':'No bills with you yet','').replace('<i class="blob b3"></i>','<i class="blob b3"></i><span class="spark" style="right:22px;top:58px">✨</span><span class="spark" style="right:64px;top:30px;animation-delay:.8s">✨</span><span class="spark" style="right:110px;bottom:14px;animation-delay:1.5s;font-size:11px">✨</span>');
+  h+='<div class="seg">'+(nPay?'<button type="button" data-tab="pay" class="'+(tab==='pay'?'on':'')+'">💸 To pay<span>'+nPay+'</span></button>':'')+
+    (IN.length?'<button type="button" data-tab="col" class="'+(tab==='col'?'on':'')+'">🪙 Collect'+(CO.left?'<span style="background:#ffc045;color:#412402">'+CO.left+'</span>':'')+'</button>':'')+'<button type="button" data-tab="lib" class="'+(tab==='lib'?'on':'')+'">📚 Library</button><button type="button" data-tab="sq" class="'+(tab==='sq'?'on':'')+'">👯 Squad</button></div>';
   if(tab==='pay'){var allOn=np===openB.length;
-    if(openB.length){    h+='<div class="lst">'+openB.map(function(b){var on=!!sel[b.id];return '<button type="button" class="lr" data-sel="'+esc(b.id)+'"><span class="ck'+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="t"><b>'+esc(b.emo)+' '+esc(b.title)+'</b><small>'+esc(day(b.date))+'</small></span><span class="v">'+money(mine(b).amt)+'</span></button>'}).join('')+'</div>';
+    if(openB.length){    h+='<div class="lst '+animCls('pay')+'">'+openB.map(function(b){var on=!!sel[b.id];return '<button type="button" class="lr" data-sel="'+esc(b.id)+'"><span class="ck'+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="t"><b>'+esc(b.emo)+' '+esc(b.title)+'</b><small>'+esc(day(b.date))+'</small></span><span class="v">'+money(mine(b).amt)+'</span></button>'}).join('')+'</div>';
     h+=payRow()+'<div class="paybar">'+(allOn||openB.length===1?'':'<button type="button" class="go2" data-paysel="1"'+(np?'':' disabled')+'>'+(np?'Paid ticked<br>'+money(pick):'Tick a bill')+'</button>')+'<button type="button" class="go" data-payall="1">I\'ve paid all · '+money(owe)+'</button></div>'}
     if(othB.length)h+='<div class="sec"><b>Pay these directly</b><span class="sm mute">They paid the bill</span></div>'+othB.map(function(b){return '<p class="sm mute" style="margin:10px 2px 6px">'+esc(b.emo)+' '+esc(b.title)+' · '+esc(day(b.date))+'</p>'+othNote(mine(b),b)}).join('')}
   else if(tab==='col'){var byB={},ord=[];IN.forEach(function(x){if(!byB[x.b.id]){byB[x.b.id]=[];ord.push(x.b)}byB[x.b.id].push(x)});
     h+=(CO.says?'<p class="sm mute" style="text-align:center;margin:0 0 10px">Check your bank, then tap <b>Got it</b> for each one.</p>':'')+ord.map(function(b){return '<div class="sec" style="margin-top:12px"><b>'+esc(b.emo)+' '+esc(b.title)+'</b><span class="sm mute">'+esc(day(b.date))+'</span></div>'+inRows(byB[b.id],false)}).join('')}
   else if(tab==='lib'){
     h+='<div class="filt" style="justify-content:center;margin-bottom:10px">'+[['all','All'],['open','Open'],['done','Settled']].map(function(f){return '<button type="button" data-filt="'+f[0]+'" class="'+(filt===f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div>';
-    var list=D.bills.filter(function(b){var done=b.ppl.every(function(p){return p.st==='paid'});return filt==='all'||(filt==='open'?!done:done)});
-    h+=list.length?'<div class="lst">'+list.map(function(b){var p=mine(b),st=p?p.st:'out',col=st==='paid'?'#2ee6a0':st==='wait'?'#ffc045':st==='owe'?'#ff8a9b':st==='other'?'#ffc045':'#8d94a6',lab=st==='paid'?(p&&p.payer&&!(p.amt>0)?'Paid the bill':'Paid'):st==='wait'?'Confirming':st==='owe'?'To pay':st==='other'?'Pay '+esc(((p.to||[])[0]||[''])[0].split(' ')[0]):'Not in it',op=openId===b.id;
-      return '<button type="button" class="lr" data-open="'+esc(b.id)+'"><span class="e">'+esc(b.emo)+'</span><span class="t"><b>'+esc(b.title)+'</b><small>'+esc(day(b.date))+'</small></span><span class="v">'+(p?money(shareOf(p)):money(b.total))+'<small style="color:'+col+'"><i class="dot" style="background:'+col+'"></i>'+lab+'</small></span></button>'+
-        (op?'<div style="padding:4px 14px 14px">'+((b.by||[]).length?'<p class="sm mute" style="margin:0 0 6px">Paid by '+esc(b.by.join(' + '))+'</p>':'')+(p?itemsOf(p)+othNote(p,b)+(incoming(b,p).length?'<p class="sm mute" style="margin:10px 0 4px">Paying you back</p>'+inRows(incoming(b,p),false):''):'')+'<div class="it mute"><span>Whole bill</span><span>'+money(b.total)+'</span></div>'+crowdOf(b)+'</div>':'')}).join('')+'</div>':'<p class="mute sm" style="text-align:center">Nothing here.</p>'}
+    var list=myBills().filter(function(b){var p=mine(b),done=eff(p)==='paid'&&!incoming(b,p).some(function(x){return x.st!==1});return filt==='all'||(filt==='open'?!done:done)});
+    var lastM='',k=0,cur=String(new Date().getFullYear())+'-'+('0'+(new Date().getMonth()+1)).slice(-2);
+    h+=list.length?'<div class="'+animCls('lib'+filt)+'">'+list.map(function(b){var p=mine(b),st=eff(p),IN=incoming(b,p),col=tileCol(b.title),op=openId===b.id,mk=String(b.date).slice(0,7),hd='';
+      if(mk!==lastM){lastM=mk;var md=new Date(mk+'-01T12:00:00');hd='<div class="mon" style="--i:'+(k++)+'">'+(mk===cur?'This month':esc(md.toLocaleDateString('en-GB',{month:'long',year:'numeric'})))+'</div>'}
+      var pill=IN.length&&IN.some(function(x){return x.st!==1})?'<span class="pill p-wait">Collecting</span>':p.payer&&!(p.amt>0)&&st==='paid'?'<span class="pill p-paid">You paid 🙌</span>':st==='paid'?'<span class="pill p-paid">✓ Paid</span>':st==='wait'?'<span class="pill p-wait">Confirming</span>':'<span class="pill p-owe">To pay</span>';
+      var who=b.ppl.slice(0,4).map(function(q){return face(q.me?D.host:q.n,20)}).join('')+(b.ppl.length>4?'<span style="margin-left:4px">+'+(b.ppl.length-4)+'</span>':'');
+      return hd+'<button type="button" class="bc'+(op?' op':'')+'" data-open="'+esc(b.id)+'" style="--i:'+(k++)+'"><span class="tile" style="background:'+hexA(col[0],.3)+';box-shadow:inset 0 0 0 1px '+hexA(col[0],.45)+'">'+esc(b.emo)+'</span><span class="t"><b>'+esc(b.title)+'</b><small>'+esc(day(b.date))+'<span class="stack">'+who+'</span></small></span><span class="v"><b>'+money(shareOf(p))+'</b>'+pill+'</span></button>'+
+        (op?'<div class="bdet">'+((b.by||[]).length?'<p class="sm mute" style="margin:6px 0">Paid by '+esc(b.by.join(' + '))+'</p>':'')+itemsOf(p)+othNote(p,b)+(IN.length?'<p class="sm mute" style="margin:10px 0 4px">Paying you back</p>'+inRows(IN,false):'')+'<div class="it mute"><span>Whole bill</span><span>'+money(b.total)+'</span></div>'+crowdOf(b)+'</div>':'')}).join('')+'</div>'
+      :'<div class="empty"><div>'+(filt==='open'?'🎉':'🍃')+'</div><p class="mute">'+(filt==='open'?'Nothing open. You\'re all square.':'No bills here yet.')+'</p></div>'}
   else{var sq=squad(),st=statsOf();
     h+='<div class="lst"><div class="faces">'+sq.map(function(x){var ok=x.open<1;return '<div><span class="medal">'+face(x.n,44,ok?'#2ee6a0':'')+(ok?'<i>🏅</i>':'')+'</span><small><b>'+esc(x.n.split(' ')[0])+'</b>'+(ok?'Settled':'Not yet')+'</small></div>'}).join('')+'</div>'+
       '<p class="sm mute" style="text-align:center;margin:4px 0 14px">'+sq.filter(function(x){return x.open<1}).length+' of '+sq.length+' settled up</p></div>';
-    var rows=[['🧾','Bills together',String(D.bills.length)],['💸','Spent together',money(st.spent)],['👑','Biggest night',st.big?esc(st.big.title):'–'],['🙋','Your share so far',money(st.mine)]];
+    var rows=[['🧾','Bills together',String(myBills().length)],['💸','Spent together',money(st.spent)],['👑','Biggest night',st.big?esc(st.big.title):'–'],['🙋','Your share so far',money(st.mine)]];
     h+='<div class="sec"><b>Fun stats</b></div><div class="lst">'+rows.map(function(r){return '<div class="lr"><span class="e">'+r[0]+'</span><span class="t" style="color:#8d94a6">'+r[1]+'</span><span class="v">'+r[2]+'</span></div>'}).join('')+'</div>'}
   return h+foot()}
 function payRow(){if(!D.pay.length)return '<div class="payrow mute sm">Ask '+esc(D.host)+' where to send it.</div>';var m=D.pay[Math.min(pmI,D.pay.length-1)];
