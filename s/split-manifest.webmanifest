@@ -1,0 +1,19 @@
+{
+  "id": "/s/",
+  "name": "Splits – shared bills",
+  "short_name": "Splits",
+  "description": "See what you owe, pay, and tap I've paid. Shared bills from Stack.",
+  "start_url": "/s/",
+  "scope": "/s/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06070b",
+  "theme_color": "#06070b",
+  "lang": "en",
+  "categories": ["finance"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
