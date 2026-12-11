@@ -664,6 +664,11 @@ html,body{overscroll-behavior-y:contain}
 .iowebox>span{flex:1;font-size:13.5px}.iowebox .big{font-size:18px}.iowebox.done{background:rgba(46,230,160,.08);border-color:rgba(46,230,160,.3)}.iowebox small{color:var(--mute)}
 .iowebox{flex-wrap:wrap}.iowebox select{order:3;flex:1 1 100%;height:40px;border-radius:10px;border:1px solid #d5d9e3;background:#fff;color:#141824;font:600 14px Archivo,sans-serif;padding:0 10px}
 .iowebox select~button{order:4;flex:1 1 100%;height:38px}
+.othbox{margin:6px 0 14px;padding:12px;border-radius:14px;border:1px dashed #c9cfdb}.othbox>b{display:block;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:#6b7280}.othbox>small{display:block;color:#8a91a0;font-size:12px;margin:2px 0 6px}
+.othrow{display:flex;align-items:center;gap:10px;width:100%;padding:9px 0;border:none;border-top:1px solid #e3e6ee;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.othrow:first-of-type{border-top:none}
+.othrow>span:nth-child(2){flex:1;font-size:13.5px}.othrow em{font-style:normal;font-size:12px;font-weight:800;color:#9aa1ae}.othrow em.okc{color:#0f9d6c}.othrow em.sayc{color:#b7791f}
+.othrow .ck{width:22px;height:22px;border-radius:7px;border:2px solid #b8bfcc;display:grid;place-items:center;font-size:12px;font-weight:900;flex:none}.othrow .ck.on{background:#0f9d6c;border-color:#0f9d6c;color:#fff}
+.towho.ok{color:#0f9d6c}
 .prnote{margin:2px 0 10px;display:flex;flex-wrap:wrap;gap:4px 10px}.prnote .towho,.prnote .paidbill{font-size:12px}
 .paidbill{font-size:11.5px;font-weight:800;color:var(--cyan);margin-right:4px}.towho{display:inline-block;font-size:11.5px;color:var(--mute);margin-right:6px;white-space:nowrap}
 .sprow small.iowe{color:var(--cr);font-weight:800}
@@ -2032,7 +2037,9 @@ function settleOf(d,r){r=r||calcSplit(d);var paid=paidAmts(d,r),cr=[],db=[],out=
   while(x<db.length&&y<cr.length){var v=Math.min(db[x].v,cr[y].v);if(v>=0.5)out.push({from:db[x].id,to:cr[y].id,amt:Math.round(v)});db[x].v-=v;cr[y].v-=v;if(db[x].v<0.5)x++;if(cr[y].v<0.5)y++}
   return out}
 function payerLabel(d,r){var P=payersOf(d),a=paidAmts(d,r||calcSplit(d));return P.map(function(x){var p=pById(d,x.id);return (p?pname(p):'?')+(P.length>1?' ('+shortAmt(a[x.id]||0)+')':'')}).join(' + ')}
-function tDone(d,t){var m=meId(d);if(t.to===m){var p=pById(d,t.from);return !!(p&&p.paid)}if(t.from===m)return !!((d.mePaid||{})[t.to]);return false}
+function othClaim(t){var k=t.from+'>'+t.to,o=null;(S.claims||[]).forEach(function(c){if(c.person===k)o=c});return o}
+function tSays(d,t){var m=meId(d);if(t.to===m||t.from===m)return false;var c=othClaim(t);return !!(c&&!+c.ok)&&!tDone(d,t)}
+function tDone(d,t){var m=meId(d);if(t.to===m){var p=pById(d,t.from);return !!(p&&p.paid)}if(t.from===m)return !!((d.mePaid||{})[t.to]);if((d.othPaid||{})[t.from+'>'+t.to])return true;var c=othClaim(t);return !!(c&&+c.ok)}
 function openSplit(sp){spDelArm=false;var d=sp?spData(sp):null;
   SP=d?JSON.parse(JSON.stringify(d)):{mode:'even',people:[newPerson('Me',true)],items:[],sub:'',disc:{v:'',u:'rp'},tax:'',svc:'',admin:'',deliv:'',other:'',feeMode:'equal',round:'0',cat:'Food',acct:lastAcct('out')||acctByKind('Bank'),log:true};
   SP.id=sp?sp.id:null;SP.created=sp?sp.created:null;SP.title=sp?sp.title:'';SP.date=sp?sp.date:today();
@@ -2133,12 +2140,15 @@ function renderInvoice(){var rec=splitById(invId);if(!rec)return;var d=spData(re
   [['admin','Admin fee'],['deliv','Delivery'],['other','Other fee']].forEach(function(f){var v=parseAmt(d[f[0]]);if(v)h+='<div class="pl"><span>'+f[1]+'</span><span class="num">'+esc(fmt(v))+'</span></div>'});
   h+='<hr><div class="pl ptot"><span>Total</span><span class="num">'+esc(fmt(r.T))+'</span></div><hr>';
   d.people.forEach(function(p,i){var pay=r.per[i]?r.per[i].pay:0,toMe=st.filter(function(t){return t.from===p.id&&t.to===mid})[0],toOth=st.filter(function(t){return t.from===p.id&&t.to!==mid}),isPayer=payersOf(d).some(function(x){return x.id===p.id});
-    if(!solo){var notes=(isPayer&&!toMe&&!toOth.length?['<span class="paidbill">Paid the bill</span>']:[]).concat(toOth.map(function(t){var q=pById(d,t.to);return '<span class="towho">Pays '+esc(q?(q.me?'you':q.n):'')+' '+esc(fmt(t.amt))+(p.me&&tDone(d,t)?' ✓':'')+'</span>'}));
+    if(!solo){var notes=(isPayer&&!toMe&&!toOth.length?['<span class="paidbill">Paid the bill</span>']:[]).concat(toOth.map(function(t){var q=pById(d,t.to);return '<span class="towho'+(tDone(d,t)?' ok':'')+'">Pays '+esc(q?(q.me?'you':q.n):'')+' '+esc(fmt(t.amt))+(tDone(d,t)?' ✓':tSays(d,t)?' · says paid':'')+'</span>'}));
       if(toMe&&toMe.amt!==pay)notes.push('<span class="towho">Pays you '+esc(fmt(toMe.amt))+'</span>');
       h+='<div class="prow"><b>'+esc(pname(p))+(p.me?' (you)':'')+'</b><span class="pamt num">'+esc(fmt(pay))+'</span><span>'+
       (toMe?(!p.paid&&claimed(rec.id,p.id)?'<span class="claimpill">Says paid</span>':'')+'<button type="button" class="pill'+(p.paid?' paid':'')+'" data-paid="'+esc(p.id)+'">'+(p.paid?'Paid':claimed(rec.id,p.id)?'Confirm':'Mark paid')+'</button>'+(p.paid?'':' <button type="button" class="pill wa" data-remind="'+esc(p.id)+'">Remind</button>'):'')+'</span></div>'+
       (notes.length?'<div class="prnote">'+notes.join('')+'</div>':'');return}
     h+='<div class="prow"><b>'+esc(pname(p))+(p.me?' (you)':'')+'</b><span class="pamt num">'+esc(fmt(pay))+'</span><span>'+(p.me?'':(!p.paid&&claimed(rec.id,p.id)?'<span class="claimpill">Says paid</span>':'')+'<button type="button" class="pill'+(p.paid?' paid':'')+'" data-paid="'+esc(p.id)+'">'+(p.paid?'Paid':claimed(rec.id,p.id)?'Confirm':'Mark paid')+'</button>'+(p.paid?'':' <button type="button" class="pill wa" data-remind="'+esc(p.id)+'">Remind</button>'))+'</span></div>'});
+  var othT=st.filter(function(t){return t.from!==mid&&t.to!==mid});
+  if(othT.length)h+='<div class="othbox"><b>Between others</b><small>Tick when they tell you, or when '+esc(othT.map(function(t){var q=pById(d,t.to);return q?q.n.split(' ')[0]:''}).filter(function(v,i,a){return a.indexOf(v)===i}).join(' or '))+' taps Got it on the link.</small>'+othT.map(function(t){var a=pById(d,t.from),q=pById(d,t.to),ok=tDone(d,t),says=tSays(d,t);
+    return '<button type="button" class="othrow" data-oth="'+esc(t.from+'>'+t.to)+'"><span class="ck'+(ok?' on':'')+'">'+(ok?'✓':'')+'</span><span>'+esc(a?a.n:'?')+' → '+esc(q?q.n:'?')+'<br><b class="num">'+esc(fmt(t.amt))+'</b></span>'+(ok?'<em class="okc">Paid</em>':says?'<em class="sayc">Says paid</em>':'<em>Not yet</em>')+'</button>'}).join('')+'</div>';
   var anyToMe=st.some(function(t){return t.to===mid});
   if(!anyToMe){}else if(payText())h+='<div class="payinfo"><b>'+(solo?'Pay to':'Pay '+esc(meName())+' at')+'</b><br>'+esc(payText()).replace(/\n/g,'<br>')+'</div>';
   else h+='<p class="who" style="margin-top:10px">Tip: add how friends can pay you (bank or e-wallet) in Settings and it shows here.</p>';
@@ -2174,7 +2184,10 @@ $('#invEdit').addEventListener('click',function(){var rec=splitById(invId);close
 $('#invDel').addEventListener('click',function(){if(!invDelArm){invDelArm=true;$('#invDel').textContent='Tap again to delete';return}deleteSplitById(invId)});
 var PBto='';
 function setMePaid(to,val){var rec=splitById(invId);if(!rec)return;var d=JSON.parse(JSON.stringify(spData(rec)));d.mePaid=d.mePaid||{};if(val)d.mePaid[to]=val;else delete d.mePaid[to];d.pub=pubOf(d);var n=saveSplitData(rec,d);syncSplitTx(n,spData(n),calcSplit(spData(n)));PBto='';render();renderInvoice();buzz()}
-$('#invPaper').addEventListener('click',function(e){var pb=e.target.closest('[data-pb],[data-pbok],[data-pbundo]');if(pb){
+$('#invPaper').addEventListener('click',function(e){var ob=e.target.closest('[data-oth]');if(ob){var rec=splitById(invId);if(!rec)return;var key=ob.getAttribute('data-oth'),d=JSON.parse(JSON.stringify(spData(rec))),fr=key.split('>')[0],to=key.split('>')[1],t={from:fr,to:to},was=tDone(spData(rec),t);
+    d.othPaid=d.othPaid||{};if(was){delete d.othPaid[key];var cid=rec.id+'~'+key;if((S.claims||[]).some(function(c){return c.id===cid})){S.claims=S.claims.filter(function(c){return c.id!==cid});write('clearClaims',[cid])}}else d.othPaid[key]=Date.now();
+    d.pub=pubOf(d);saveSplitData(rec,d);render();renderInvoice();buzz();return}
+  var pb=e.target.closest('[data-pb],[data-pbok],[data-pbundo]');if(pb){
     if(pb.hasAttribute('data-pb')){PBto=pb.getAttribute('data-pb');renderInvoice();return}
     if(pb.hasAttribute('data-pbok')){var ac=$('#pbAcct').value,rec=splitById(invId),o=rec?splitOwed(rec):null,t=o?o.st.filter(function(x){return x.to===pb.getAttribute('data-pbok')&&x.from===meId(o.d)})[0]:null;rememberAcct('out',ac);setMePaid(pb.getAttribute('data-pbok'),{acct:ac,date:today(),at:Date.now()});if(t)toast('Logged '+fmt(t.amt)+' as spending today');return}
     setMePaid(pb.getAttribute('data-pbundo'),null);toast('Pay-back removed');return}
@@ -3224,7 +3237,7 @@ function renderSplits(){var list=(S.splits||[]).slice().sort(function(a,b){retur
   if(list.length&&iot>0.5)$('#spHero').insertAdjacentHTML('beforeend','<div class="spowe"><span>You owe <b class="money">'+esc(fmt(iot))+'</b></span><small>'+io.slice(0,3).map(function(x){return esc(x.n.split(' ')[0])+' '+esc(shortAmt(x.v))}).join(' · ')+'</small><div class="spowef">'+io.slice(0,6).map(function(x){return '<button type="button" class="spf" data-split="'+esc(x.id)+'">'+face(x.n,36)+'<span>'+esc(x.n.split(' ')[0])+'</span></button>'}).join('')+'</div></div>');
   $('#splitList').innerHTML=list.map(function(rec){var o=splitOwed(rec),pc=o.fr?o.paid/o.fr*100:100,friends=o.d.people.filter(function(p){return !p.me});
     return '<button class="spc2" data-split="'+esc(rec.id)+'"><div class="spt"><span class="spav">'+catEmo(guessCat(rec.title,'out'))+'</span><span class="spn"><b>'+esc(rec.title)+'</b><small>'+esc(dayName(rec.date))+' · '+esc(fmt(rec.total))+' · '+o.d.people.length+' people</small></span><span class="spfaces">'+friends.slice(0,4).map(function(p,i){return face(pname(p),26,(p.paid?' paid':'')+(i?' ov':''))}).join('')+(friends.length>4?'<span class="face more">+'+(friends.length-4)+'</span>':'')+'</span></div>'+
-      (!soloMe(o.d)?'<div class="sprow"><small>Paid by '+esc(payerLabel(o.d,o.r))+'</small>'+(o.iowe>0.5?'<small class="iowe money">You owe '+esc(fmt(o.iowe))+'</small>':'')+'</div>':'')+
+      (!soloMe(o.d)?'<div class="sprow"><small>Paid by '+esc(payerLabel(o.d,o.r))+'</small>'+(o.iowe>0.5?'<small class="iowe money">You owe '+esc(fmt(o.iowe))+'</small>':'')+'</div>'+(function(){var all=o.st.length,dn=o.st.filter(function(t){return tDone(o.d,t)}).length,sy=o.st.filter(function(t){return tSays(o.d,t)}).length;return all?'<div class="spbar"><i style="width:'+Math.round(dn/all*100)+'%"></i></div><div class="sprow"><small>'+(dn===all?'✓ Everyone is paid back':dn+' of '+all+' payments done')+(sy?'<span class="saychip">'+sy+' say paid</span>':'')+'</small></div>':''})():'')+
       (o.owed>0.5?'<div class="spbar"><i style="width:'+pc+'%"></i></div><div class="sprow"><small>'+o.paid+' of '+o.fr+' paid back'+(claimsFor(rec.id).length?'<span class="saychip">'+claimsFor(rec.id).length+' say paid</span>':'')+'</small><small class="owe money">'+esc(fmt(o.owed))+' left</small></div>':o.iowe>0.5?'':'<div class="sprow"><span class="okpill">'+(o.fr||o.st.some(function(t){return t.from===meId(o.d)})?'✓ All settled':'✓ Nothing between you')+'</span></div>')+'</button>'}).join('');renderSpExtras()}
 $('#spHero').addEventListener('click',function(e){var f=e.target.closest('[data-fr]');if(f){remindFriend(f.dataset.fr);return}var idea=e.target.closest('[data-spidea]');if(idea){$('#newSplit').click();setTimeout(function(){var t=$('#spTitle');if(t&&!t.value)t.value=idea.dataset.spidea},120)}});
 
@@ -3246,7 +3259,7 @@ function pubOf(d){var r=calcSplit(d),n=d.people.length,fees=!!(r.SVC||r.TAX||r.F
     else{sum=Math.round(per.sub);it.push(['Even share of the bill',sum])}
     var dsc=Math.round(per.disc||0);if(dsc>=1)it.push(['Discount',-dsc]);
     var pay=Math.round(per.pay),rest=pay-sum+dsc;if(Math.abs(rest)>=1&&(fees||Math.abs(rest)>2))it.push([fees&&rest>0?'Tax, service and fees':'Rounding',rest]);
-    var tm=stP.filter(function(t){return t.from===p.id&&t.to===midP})[0],to=stP.filter(function(t){return t.from===p.id&&t.to!==midP}).map(function(t){var q=pById(d,t.to);return [q?pname(q):'?',t.amt,tDone(d,t)?1:0]});
+    var tm=stP.filter(function(t){return t.from===p.id&&t.to===midP})[0],to=stP.filter(function(t){return t.from===p.id&&t.to!==midP}).map(function(t){var q=pById(d,t.to);return [q?pname(q):'?',t.amt,tDone(d,t)?1:0,t.to]});
     return {id:p.id,n:pname(p),me:!!p.me,amt:p.me?pay:(tm?tm.amt:0),share:pay,to:to,payer:pyP.indexOf(p.id)>=0,it:it.slice(0,30),at:p.paid&&!p.me?(+p.paidAt||0):0}}),by:payersOf(d).map(function(x){var q=pById(d,x.id);return q?pname(q):'?'})}}
 function claimsFor(sid){var rec=splitById(sid);if(!rec)return [];var d=spData(rec),open={};d.people.forEach(function(p){open[p.id]=!(p.me||p.paid)});return (S.claims||[]).filter(function(c){return c.split===sid&&open[c.person]===true})}
 function claimed(sid,pid){return claimsFor(sid).some(function(c){return c.person===pid})}
@@ -3316,7 +3329,7 @@ $('#grpDel').addEventListener('click',function(){if(!GR||!GR.id)return;if(!grpDe
 
 $('#grpTrust').addEventListener('change',function(){if(!GR)return;GR.trust=this.checked;var g=saveGroup(true);if(g){toast(g.trust?'Trusted: taps count as paid straight away':'Friends\' taps need your Confirm again');if(g.trust)autoTrust()}});
 /* trusted group: friends' "I've paid" taps are confirmed automatically */
-function autoTrust(){var by={},done=[];(S.claims||[]).forEach(function(c){var rec=splitById(c.split);if(!rec)return;var d=spData(rec),g=d.group?groupById(d.group):null;if(!g||!g.trust)return;(by[c.split]=by[c.split]||[]).push(c)});
+function autoTrust(){var by={},done=[];(S.claims||[]).forEach(function(c){if(String(c.person).indexOf('>')>=0)return;var rec=splitById(c.split);if(!rec)return;var d=spData(rec),g=d.group?groupById(d.group):null;if(!g||!g.trust)return;(by[c.split]=by[c.split]||[]).push(c)});
   Object.keys(by).forEach(function(sid){var rec=splitById(sid),d=JSON.parse(JSON.stringify(spData(rec))),ids=[],names=[];
     by[sid].forEach(function(c){ids.push(c.id);d.people.forEach(function(p){if(p.id===c.person&&!p.me&&!p.paid){p.paid=true;p.paidAt=+c.at>1?+c.at:Date.now();names.push(p.n)}})});
     if(names.length){d.tok=d.tok||newTok();d.pub=pubOf(d);var n=saveSplitData(rec,d);syncSplitTx(n,spData(n),calcSplit(spData(n)));done.push(names.join(' & ')+' paid '+rec.title)}
