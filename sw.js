@@ -1,6 +1,6 @@
 /* Stack offline helper: keeps the app screen available without internet.
    Your money data is never cached here; it syncs with your Google Sheet. */
-var CACHE = 'stack-v1';
+var CACHE = 'stack-v2';
 var SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -17,6 +17,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
+  if (url.origin === self.location.origin && url.pathname.indexOf('/s/') === 0) return; // the friends' split page has its own helper
   if (/script\.google\.com|googleusercontent\.com|googleapis\.com\/drive/.test(url.hostname + url.pathname)) return;
   var isPage = req.mode === 'navigate' || (url.origin === self.location.origin && (url.pathname === '/' || url.pathname === '/index.html'));
   if (isPage) {
