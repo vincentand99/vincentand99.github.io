@@ -648,6 +648,11 @@ html,body{overscroll-behavior-y:contain}
 .pmrow .pmw{grid-column:1/2}.pmrow .pmend{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 .pmrow .pmend label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin:0}
 .lkurl{display:flex;gap:8px;align-items:center}.lkurl input{flex:1;min-width:0;font-size:12px}
+.cropwrap{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:8px auto 0;border-radius:20px;overflow:hidden;background:#0b0d14;touch-action:none;cursor:grab}
+.cropwrap canvas{width:100%;height:100%;display:block}
+.cropmask{position:absolute;inset:0;pointer-events:none;border-radius:20px;background:radial-gradient(circle closest-side at center,transparent 99%,rgba(6,7,11,.62) 100%)}
+.cropmask:after{content:'';position:absolute;inset:0;margin:auto;width:99%;height:99%;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)}
+.cropz{display:flex;align-items:center;gap:10px;max-width:340px;margin:12px auto 4px;color:var(--mute);font-weight:800}.cropz input{flex:1}
 .gpics{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 4px}.gpic{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px}
 .gpic>button[data-gpic]{position:relative;background:none;border:none;padding:0;cursor:pointer}.gpic small{font-size:12px;color:var(--mute);max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gcam{position:absolute;right:-4px;bottom:-2px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--cyan);color:#06070b;border:2px solid var(--bg,#06070b)}
@@ -1212,6 +1217,17 @@ html,body{overscroll-behavior-y:contain}
       <div id="grpBills"></div>
     </div>
     <div class="frow" style="margin-top:20px"><button type="button" class="btn pri" id="grpSave">Save group</button><span style="flex:1"></span><button type="button" class="btn danger hide" id="grpDel">Delete</button></div>
+  </div>
+</div>
+
+<!-- Crop a profile photo -->
+<div class="sbg" id="cropBg">
+  <div class="sheet">
+    <h2><span id="cropHead">Crop photo</span><button type="button" class="ic" data-close aria-label="Close">✕</button></h2>
+    <p class="help" style="margin-top:0">Drag to move. Pinch or use the slider to zoom. The circle is what people will see.</p>
+    <div class="cropwrap" id="cropWrap"><canvas id="cropCv" width="600" height="600"></canvas><div class="cropmask"></div></div>
+    <div class="cropz"><span aria-hidden="true">−</span><input type="range" id="cropZoom" min="1" max="5" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span></div>
+    <div class="frow"><button type="button" class="btn pri" id="cropOk">Use photo</button><button type="button" class="btn ghost" id="cropRot">↻ Rotate</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Cancel</button></div>
   </div>
 </div>
 
@@ -3332,11 +3348,35 @@ $('#grpBg').addEventListener('click',function(e){var b=e.target.closest('button'
   else if(d.gpast){var rec=splitById(d.gpast);if(rec){setSplitGroup(rec,GR.id);render();renderGroup();toast('Added to '+GR.name)}}});
 var PICFOR='';
 function setPic(n,url){var k=String(n).trim().toLowerCase(),o={};S.settings.pics=S.settings.pics||{};if(url)S.settings.pics[k]=url;else delete S.settings.pics[k];o['pic:'+k]=url||'';saveLocal();write('saveSettings',o);render();if(GR)renderGroup()}
-function shrinkPic(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var S0=160,cv=document.createElement('canvas');cv.width=cv.height=S0;var x=cv.getContext('2d'),m=Math.min(im.width,im.height);
-  x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S0,S0);var q=0.82,u=cv.toDataURL('image/jpeg',q);while(u.length>30000&&q>0.4){q-=0.1;u=cv.toDataURL('image/jpeg',q)}cb(u)};im.onerror=function(){toast('Could not read that photo')};im.src=fr.result};fr.readAsDataURL(file)}
+function isHeic(f){return /hei[cf]/i.test(f.type||'')||/\.hei[cf]$/i.test(f.name||'')}
+function loadPic(file,ok){var bad=function(){toast(isHeic(file)?'This photo is HEIC, which this phone can\'t open. Take a screenshot of it, then pick the screenshot.':'Could not open that photo. Try another one, or a screenshot of it.');clearTimeout(tTimer);tTimer=setTimeout(function(){$('#toast').classList.remove('show')},7000)};
+  var viaUrl=function(){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){ok(im,function(){URL.revokeObjectURL(u)})};im.onerror=function(){URL.revokeObjectURL(u);bad()};im.src=u};
+  if(window.createImageBitmap){try{createImageBitmap(file,{imageOrientation:'from-image'}).then(function(bm){ok(bm,function(){try{bm.close()}catch(e){}})},viaUrl)}catch(e){viaUrl()}}else viaUrl()}
+var CR=null;
+function cropDraw(){if(!CR)return;var cv=$('#cropCv'),x=cv.getContext('2d'),W=cv.width;x.fillStyle='#0b0d14';x.fillRect(0,0,W,W);x.save();x.translate(W/2+CR.ox,W/2+CR.oy);x.rotate(CR.rot*Math.PI/2);var sc=CR.base*CR.z;x.drawImage(CR.img,-CR.iw*sc/2,-CR.ih*sc/2,CR.iw*sc,CR.ih*sc);x.restore()}
+function cropDims(){var r=CR.rot%2,w=r?CR.ih:CR.iw,h=r?CR.iw:CR.ih;return {w:w,h:h}}
+function cropFit(){var W=$('#cropCv').width,d=cropDims();CR.base=W/Math.min(d.w,d.h)}
+function cropClamp(){var W=$('#cropCv').width,d=cropDims(),sc=CR.base*CR.z,mx=Math.max(0,(d.w*sc-W)/2),my=Math.max(0,(d.h*sc-W)/2);CR.ox=Math.max(-mx,Math.min(mx,CR.ox));CR.oy=Math.max(-my,Math.min(my,CR.oy))}
+function openCrop(file,who){loadPic(file,function(img,done){if(CR&&CR.done)CR.done();CR={img:img,done:done,who:who,iw:img.width,ih:img.height,z:1,ox:0,oy:0,rot:0,ptr:{}};cropFit();$('#cropZoom').value=1;
+  $('#cropHead').textContent='Photo for '+(who===meName()?'you':who);openSheet('#cropBg');cropDraw()})}
+(function(){var wrap=$('#cropWrap'),ratio=function(){return $('#cropCv').width/wrap.clientWidth},pinch=0,pz=1;
+  wrap.addEventListener('pointerdown',function(e){if(!CR)return;wrap.setPointerCapture(e.pointerId);CR.ptr[e.pointerId]={x:e.clientX,y:e.clientY};var k=Object.keys(CR.ptr);if(k.length===2){var a=CR.ptr[k[0]],b=CR.ptr[k[1]];pinch=Math.hypot(a.x-b.x,a.y-b.y);pz=CR.z}});
+  wrap.addEventListener('pointermove',function(e){if(!CR||!CR.ptr[e.pointerId])return;var p=CR.ptr[e.pointerId],k=Object.keys(CR.ptr);
+    if(k.length===1){CR.ox+=(e.clientX-p.x)*ratio();CR.oy+=(e.clientY-p.y)*ratio()}p.x=e.clientX;p.y=e.clientY;
+    if(k.length===2&&pinch){var a=CR.ptr[k[0]],b=CR.ptr[k[1]];CR.z=Math.max(1,Math.min(5,pz*Math.hypot(a.x-b.x,a.y-b.y)/pinch));$('#cropZoom').value=CR.z}
+    cropClamp();cropDraw()});
+  var up=function(e){if(CR)delete CR.ptr[e.pointerId];pinch=0};wrap.addEventListener('pointerup',up);wrap.addEventListener('pointercancel',up);
+  wrap.addEventListener('wheel',function(e){if(!CR)return;e.preventDefault();CR.z=Math.max(1,Math.min(5,CR.z*(e.deltaY<0?1.08:1/1.08)));$('#cropZoom').value=CR.z;cropClamp();cropDraw()},{passive:false})})();
+$('#cropBg').addEventListener('click',function(e){if(e.target.closest('[data-close]')||e.target===this){setTimeout(function(){if(CR){if(CR.done)CR.done();CR=null}if(GR&&!$('.sbg.open'))openSheet('#grpBg')},0)}});
+$('#cropZoom').addEventListener('input',function(){if(!CR)return;CR.z=+this.value;cropClamp();cropDraw()});
+$('#cropRot').addEventListener('click',function(){if(!CR)return;CR.rot=(CR.rot+1)%4;cropFit();cropClamp();cropDraw()});
+$('#cropOk').addEventListener('click',function(){if(!CR)return;var O=240,cv=document.createElement('canvas');cv.width=cv.height=O;var x=cv.getContext('2d'),k=O/$('#cropCv').width,sc=CR.base*CR.z*k;
+  x.fillStyle='#1b1e29';x.fillRect(0,0,O,O);x.translate(O/2+CR.ox*k,O/2+CR.oy*k);x.rotate(CR.rot*Math.PI/2);x.imageSmoothingQuality='high';x.drawImage(CR.img,-CR.iw*sc/2,-CR.ih*sc/2,CR.iw*sc,CR.ih*sc);
+  var q=0.86,u=cv.toDataURL('image/jpeg',q);while(u.length>30000&&q>0.4){q-=0.08;u=cv.toDataURL('image/jpeg',q)}
+  var who=CR.who;if(CR.done)CR.done();CR=null;closeSheets();setPic(who,u);if(GR)openSheet('#grpBg');toast('Photo saved for '+(who===meName()?'you':who))});
 $('#grpPics').addEventListener('click',function(e){var del=e.target.closest('[data-gpicdel]');if(del){setPic(del.getAttribute('data-gpicdel'),'');toast('Photo removed');return}
   var b=e.target.closest('[data-gpic]');if(!b)return;PICFOR=b.getAttribute('data-gpic');$('#grpPicIn').value='';$('#grpPicIn').click()});
-$('#grpPicIn').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f||!PICFOR)return;var who=PICFOR;shrinkPic(f,function(u){setPic(who,u);toast('Photo saved for '+(who===meName()?'you':who))})});
+$('#grpPicIn').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f||!PICFOR)return;openCrop(f,PICFOR)});
 $('#grpAdd').addEventListener('click',function(){gAdd($('#grpNew').value)});
 $('#grpNew').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();gAdd($('#grpNew').value)}});
 $('#grpSave').addEventListener('click',function(){saveGroup(false)});
