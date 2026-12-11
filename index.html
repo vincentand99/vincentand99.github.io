@@ -648,6 +648,11 @@ html,body{overscroll-behavior-y:contain}
 .pmrow .pmw{grid-column:1/2}.pmrow .pmend{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 .pmrow .pmend label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin:0}
 .lkurl{display:flex;gap:8px;align-items:center}.lkurl input{flex:1;min-width:0;font-size:12px}
+.gpics{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 4px}.gpic{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px}
+.gpic>button[data-gpic]{position:relative;background:none;border:none;padding:0;cursor:pointer}.gpic small{font-size:12px;color:var(--mute);max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcam{position:absolute;right:-4px;bottom:-2px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--cyan);color:#06070b;border:2px solid var(--bg,#06070b)}
+.gpx{background:none;border:none;color:var(--out);font:700 11px Archivo,sans-serif;padding:0;cursor:pointer}
+.face.pic{color:transparent}
 .spgrps{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;margin-top:12px;scrollbar-width:none}.spgrps::-webkit-scrollbar{display:none}
 .spg{flex:none;width:168px;text-align:left;padding:12px;border-radius:18px;border:1px solid var(--line);background:rgba(var(--fg),.045);color:var(--ink);font:inherit;cursor:pointer}
 .spg .ge{font-size:24px;line-height:1}.spg b{display:block;margin-top:8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spg small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
@@ -1191,6 +1196,10 @@ html,body{overscroll-behavior-y:contain}
     <div class="emopick" id="grpEmo"></div>
     <h3 class="h3">Who's in it</h3>
     <div class="people" id="grpPeople"></div>
+    <h3 class="h3">Photos</h3>
+    <p class="help" style="margin-top:0">Tap someone to add their photo. It shows on the split link, your Split tab and shared images.</p>
+    <div class="gpics" id="grpPics"></div>
+    <input type="file" id="grpPicIn" accept="image/*" class="hide">
     <div style="display:flex;gap:8px;margin-top:8px"><input id="grpNew" placeholder="Add a friend's name" autocomplete="off"><button type="button" class="btn ghost" id="grpAdd">Add</button></div>
     <div class="friendq" id="grpFriends"></div>
     <div id="grpLinkBox" class="hide">
@@ -1416,7 +1425,7 @@ function applyPending(){outbox.forEach(function(j){var f=j.a[0],x=j.a[1],rm=func
 window.addEventListener('online',function(){flush()});
 function load(){document.body.classList.add('syncing');return run('getAll').then(function(d){
     S.txs=d.txs||[];S.accounts=(d.accounts||[]).sort(function(a,b){return (a.order||0)-(b.order||0)});S.recurring=d.recurring||[];S.rules=d.rules||{};
-    var st=d.settings||{};S.settings={cur:st.cur||'IDR',budget:+st.budget||0,catBudgets:(st.catBudgets&&typeof st.catBudgets==='object')?st.catBudgets:{},myName:String(st.myName||''),payInfo:String(st.payInfo||''),friends:Array.isArray(st.friends)?st.friends:[],cats:(st.cats&&typeof st.cats==='object')?st.cats:null,pinHash:String(st.pinHash||''),theme:st.theme||'',accent:st.accent||'',clip:!!st.clip,roll:st.roll!==false,checkin:st.checkin||'',goalInfo:(st.goalInfo&&typeof st.goalInfo==='object')?st.goalInfo:{},payday:+st.payday||1,home:(st.home&&typeof st.home==='object')?st.home:null,cardInfo:(st.cardInfo&&typeof st.cardInfo==='object')?st.cardInfo:{},payMethods:Array.isArray(st.payMethods)?st.payMethods:[],splitGroups:Array.isArray(st.splitGroups)?st.splitGroups:[],moved:(st.moved&&typeof st.moved==='object')?st.moved:{}};
+    var st=d.settings||{};S.settings={cur:st.cur||'IDR',budget:+st.budget||0,catBudgets:(st.catBudgets&&typeof st.catBudgets==='object')?st.catBudgets:{},myName:String(st.myName||''),payInfo:String(st.payInfo||''),friends:Array.isArray(st.friends)?st.friends:[],cats:(st.cats&&typeof st.cats==='object')?st.cats:null,pinHash:String(st.pinHash||''),theme:st.theme||'',accent:st.accent||'',clip:!!st.clip,roll:st.roll!==false,checkin:st.checkin||'',goalInfo:(st.goalInfo&&typeof st.goalInfo==='object')?st.goalInfo:{},payday:+st.payday||1,home:(st.home&&typeof st.home==='object')?st.home:null,cardInfo:(st.cardInfo&&typeof st.cardInfo==='object')?st.cardInfo:{},payMethods:Array.isArray(st.payMethods)?st.payMethods:[],splitGroups:Array.isArray(st.splitGroups)?st.splitGroups:[],moved:(st.moved&&typeof st.moved==='object')?st.moved:{}};S.settings.pics={};Object.keys(st).forEach(function(k){if(k.indexOf('pic:')===0&&typeof st[k]==='string'&&st[k].indexOf('data:image/')===0)S.settings.pics[k.slice(4)]=st[k]});
     S.goals=d.goals||[];S.splits=d.splits||[];S.trips=d.trips||[];S.receipts=d.receipts||{};S.assets=d.assets||[];S.claims=d.claims||[];S.recapOn=!!d.recapOn;S.backupOn=!!d.backupOn;S.archYears=d.archYears||[];
     S.appUrl=d.appUrl||'';S.sheetUrl=d.sheetUrl||'';S.ai=!!d.ai;online=true;applyPending();syncCicilan();applyCats();syncPin();syncTheme();bootEnd();saveLocal();render();syncStatus();setTimeout(clipAuto,600);setTimeout(autoTrust,400);if(outbox.length)flush();
     if(d.recurringAdded)toast(d.recurringAdded+' monthly item(s) added automatically');
@@ -2234,7 +2243,8 @@ function drawInvoice(rec){var d=spData(rec),r=calcSplit(d),W=1080,pad=72,lines=[
     if(l.t==='person'){var tall=l.il.length,hh=64+tall*34;rr(pad-8,y-44,W-2*pad+16,hh,20);x.fillStyle=l.c?'rgba(46,230,160,.14)':'rgba(255,255,255,.05)';x.fill();
       rr(pad+6,y-30,8,36,4);x.fillStyle=l.col[0];x.fill();
       x.fillStyle=l.c?'#2ee6a0':'#ffc045';x.font='800 26px '+B;x.fillText(l.c?'PAID':'TO PAY',pad+28,y-2);
-      x.fillStyle='#fff';x.font='700 32px '+B;x.fillText(fit(l.a,W-2*pad-440,'700 32px '+B),pad+164,y);x.textAlign='right';x.font='800 32px '+F;x.fillText(l.b,W-pad-14,y);x.textAlign='left';
+      var pim=picImg(l.a),nx=pad+164;if(pim){x.save();x.beginPath();x.arc(pad+186,y-12,24,0,Math.PI*2);x.closePath();x.clip();x.drawImage(pim,pad+162,y-36,48,48);x.restore();nx=pad+222}
+      x.fillStyle='#fff';x.font='700 32px '+B;x.fillText(fit(l.a,W-2*pad-440-(nx-pad-164),'700 32px '+B),nx,y);x.textAlign='right';x.font='800 32px '+F;x.fillText(l.b,W-pad-14,y);x.textAlign='left';
       x.fillStyle='#aab3cc';x.font='500 24px '+B;l.il.forEach(function(t,j){x.fillText(t,pad+164,y+36+j*34)});
       y+=78+tall*34;return}
     x.fillStyle='#c9cfdf';x.font='500 32px '+B;x.fillText(fit(l.a,W-2*pad-300,'500 32px '+B),pad,y);x.textAlign='right';x.fillStyle='#fff';x.font='700 32px '+B;x.fillText(l.b,W-pad,y);x.textAlign='left';y+=56});
@@ -3222,7 +3232,9 @@ function goalFormRead(){return {emo:gEmo}}
 
 var FACE_COL=[['#ff8a9b','#4b1528'],['#b79bff','#26215c'],['#5fe0c8','#04342c'],['#ffd98a','#412402'],['#6ea0ff','#042c53'],['#9fe1cb','#085041'],['#f0997b','#4a1b0c']];
 function faceCol(n){var h=0;String(n||'').split('').forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0});return FACE_COL[h%FACE_COL.length]}
-function face(n,sz,extra){var c=faceCol(n);return '<span class="face'+(extra||'')+'" style="background:'+c[0]+';color:'+c[1]+(sz?';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*0.36)+'px':'')+'">'+esc(initials(n))+'</span>'}
+function picOf(n){var P=S.settings&&S.settings.pics;return P&&P[String(n||'').trim().toLowerCase()]||''}
+var PICIMG={};function picImg(n){var u=picOf(n);if(!u)return null;var k=String(n).trim().toLowerCase(),o=PICIMG[k];if(!o||o.u!==u){var im=new Image();im.src=u;o=PICIMG[k]={u:u,im:im}}return o.im.complete&&o.im.naturalWidth?o.im:null}
+function face(n,sz,extra){var pic=picOf(n);if(pic){picImg(n);return '<span class="face pic'+(extra||'')+'" style="background:#1b1e29 url('+pic+') center/cover no-repeat'+(sz?';width:'+sz+'px;height:'+sz+'px':'')+'"></span>'}var c=faceCol(n);return '<span class="face'+(extra||'')+'" style="background:'+c[0]+';color:'+c[1]+(sz?';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*0.36)+'px':'')+'">'+esc(initials(n))+'</span>'}
 function friendDebts(){var F={};(S.splits||[]).forEach(function(rec){var o;try{o=splitOwed(rec)}catch(e){return}var m=meId(o.d);o.st.forEach(function(t){if(t.to!==m)return;var p=pById(o.d,t.from);if(!p||p.paid)return;var v=t.amt;if(!(v>0.5))return;var k=String(p.n||'').trim()||'Friend';F[k]=F[k]||{n:k,v:0,L:[]};F[k].v+=v;F[k].L.push({t:rec.title,d:rec.date,v:v})})});
   return Object.keys(F).map(function(k){return F[k]}).sort(function(a,b){return b.v-a.v})}
 function remindFriend(n){var f=friendDebts().filter(function(x){return x.n===n})[0];if(!f)return;var pi=payText();
@@ -3298,6 +3310,7 @@ function renderGroup(){var low=GR.members.map(function(m){return m.toLowerCase()
   $('#grpEmo').innerHTML=GEMO.map(function(e){return '<button type="button" data-gemo="'+e+'" class="'+(e===GR.emo?'on':'')+'" aria-label="Group emoji '+e+'">'+e+'</button>'}).join('');
   $('#grpPeople').innerHTML=GR.members.length?GR.members.map(function(m,i){return '<span class="pchip">'+esc(m)+'<button type="button" data-gdel="'+i+'" aria-label="Remove">×</button></span>'}).join(''):'<span class="help" style="margin:0">Add the friends in this group.</span>';
   $('#grpFriends').innerHTML=(S.settings.friends||[]).filter(function(f){return low.indexOf(String(f).toLowerCase())<0}).slice(0,16).map(function(f){return '<button type="button" data-gadd="'+esc(f)+'">+ '+esc(f)+'</button>'}).join('');
+  $('#grpPics').innerHTML=[meName()].concat(GR.members).map(function(n,i){var has=!!picOf(n);return '<div class="gpic"><button type="button" data-gpic="'+esc(n)+'" aria-label="Photo for '+esc(n)+'">'+face(n,52)+'<span class="gcam">'+(has?'✎':'📷')+'</span></button><small>'+esc(i?n.split(' ')[0]:'You')+'</small>'+(has?'<button type="button" class="gpx" data-gpicdel="'+esc(n)+'" aria-label="Remove photo">Remove</button>':'')+'</div>'}).join('');
   var saved=GR.id?groupById(GR.id):null;$('#grpLinkBox').classList.toggle('hide',!saved);if(!saved)return;
   $('#grpLink').value=groupLink(saved);$('#grpTrust').checked=!!GR.trust;
   var mine=[],past=[];(S.splits||[]).slice().sort(spByDate).forEach(function(rec){var d=spData(rec);if(d.group===GR.id)mine.push(rec);else if(!d.group&&d.people.some(function(p){return !p.me&&low.indexOf(String(p.n).toLowerCase())>=0}))past.push(rec)});
@@ -3317,6 +3330,13 @@ $('#grpBg').addEventListener('click',function(e){var b=e.target.closest('button'
   else if(d.gadd)gAdd(d.gadd);
   else if(d.gopen){closeSheets();openInvoice(d.gopen)}
   else if(d.gpast){var rec=splitById(d.gpast);if(rec){setSplitGroup(rec,GR.id);render();renderGroup();toast('Added to '+GR.name)}}});
+var PICFOR='';
+function setPic(n,url){var k=String(n).trim().toLowerCase(),o={};S.settings.pics=S.settings.pics||{};if(url)S.settings.pics[k]=url;else delete S.settings.pics[k];o['pic:'+k]=url||'';saveLocal();write('saveSettings',o);render();if(GR)renderGroup()}
+function shrinkPic(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var S0=160,cv=document.createElement('canvas');cv.width=cv.height=S0;var x=cv.getContext('2d'),m=Math.min(im.width,im.height);
+  x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S0,S0);var q=0.82,u=cv.toDataURL('image/jpeg',q);while(u.length>30000&&q>0.4){q-=0.1;u=cv.toDataURL('image/jpeg',q)}cb(u)};im.onerror=function(){toast('Could not read that photo')};im.src=fr.result};fr.readAsDataURL(file)}
+$('#grpPics').addEventListener('click',function(e){var del=e.target.closest('[data-gpicdel]');if(del){setPic(del.getAttribute('data-gpicdel'),'');toast('Photo removed');return}
+  var b=e.target.closest('[data-gpic]');if(!b)return;PICFOR=b.getAttribute('data-gpic');$('#grpPicIn').value='';$('#grpPicIn').click()});
+$('#grpPicIn').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f||!PICFOR)return;var who=PICFOR;shrinkPic(f,function(u){setPic(who,u);toast('Photo saved for '+(who===meName()?'you':who))})});
 $('#grpAdd').addEventListener('click',function(){gAdd($('#grpNew').value)});
 $('#grpNew').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();gAdd($('#grpNew').value)}});
 $('#grpSave').addEventListener('click',function(){saveGroup(false)});
