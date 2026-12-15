@@ -1,6 +1,6 @@
 /* Stack offline helper: keeps the app screen available without internet.
    Your money data is never cached here; it syncs with your Google Sheet. */
-var CACHE = 'stack-v2';
+var CACHE = 'stack-v3';
 var SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -9,12 +9,29 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k.indexOf('stack-v') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
+  // Something shared to Stack from another app (e.g. a myBCA receipt): keep it for a moment, then open Stack.
+  if (req.method === 'POST' && new URL(req.url).pathname === '/share-target') {
+    e.respondWith(req.formData().then(function (fd) {
+      return caches.open('stack-share').then(function (c) {
+        var meta = { title: String(fd.get('title') || ''), text: String(fd.get('text') || ''), url: String(fd.get('url') || ''), files: [], at: Date.now() };
+        var jobs = [];
+        fd.getAll('file').forEach(function (f, i) {
+          if (!f || !f.size) return;
+          meta.files.push({ key: '/share-file-' + i, name: f.name || '', type: f.type || '' });
+          jobs.push(c.put('/share-file-' + i, new Response(f, { headers: { 'Content-Type': f.type || 'application/octet-stream' } })));
+        });
+        jobs.push(c.put('/share-meta', new Response(JSON.stringify(meta), { headers: { 'Content-Type': 'application/json' } })));
+        return Promise.all(jobs);
+      });
+    }).then(function () { return Response.redirect('/?a=share', 303); }, function () { return Response.redirect('/?a=share', 303); }));
+    return;
+  }
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin === self.location.origin && url.pathname.indexOf('/s/') === 0) return; // the friends' split page has its own helper
