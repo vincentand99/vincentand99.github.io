@@ -731,6 +731,36 @@ body.light .ztravel{background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#0c
 .stlr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.stlr:first-child{border-top:none}.stle{font-size:20px;width:28px;text-align:center}.stlt{flex:1;min-width:0}.stlt b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stlt small{color:var(--mute);font-size:12px}.stlr>b{font-size:13.5px;white-space:nowrap}
 .lockbio{display:block;margin:14px auto 0;padding:10px 18px;border-radius:14px;border:1px solid rgba(var(--cyanRGB),.4);background:rgba(var(--cyanRGB),.12);color:var(--cyan);font:700 14px Archivo,sans-serif;cursor:pointer}
 .spclaim.rep{border-color:rgba(var(--cyanRGB),.35);background:rgba(var(--cyanRGB),.08)}
+
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.hhead h2{margin:0}.hhead .chip{font-size:12px;padding:5px 10px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.setrow small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.tog{min-width:62px}.tog.on{background:var(--brand);color:#fff;border-color:transparent}
+.zstory{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:20px;color:#fff;font:inherit;text-align:left;cursor:pointer;background:linear-gradient(120deg,#7f00ff,#ff4f8b,#ffb347);background-size:200% 100%;animation:stgl 6s ease infinite;box-shadow:0 8px 24px -10px rgba(255,79,139,.6)}
+.zstory b{display:block;font-size:15px}.zstory small{opacity:.85;font-size:12.5px}.szr{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);border:2px solid #fff;font-size:14px;flex:none}
+@keyframes stgl{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+.story{position:fixed;inset:0;z-index:300;background:#000;display:flex;align-items:center;justify-content:center}.stin{position:relative;width:100%;max-width:430px;height:100%;max-height:860px}
+.scard{position:absolute;inset:0;border-radius:0;padding:84px 30px 110px;color:#fff;display:flex;flex-direction:column;justify-content:center;overflow:hidden;animation:fadein .35s both}
+@media(min-height:860px){.scard{border-radius:24px}}
+.scard:before{content:"";position:absolute;right:-90px;top:40px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.12)}
+.stk{font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.85}.se{font-size:76px;margin:18px 0 6px;line-height:1}
+.sh{font:800 34px/1.1 Unbounded,Archivo,sans-serif}.sbig{font:900 40px/1.1 Unbounded,Archivo,sans-serif;margin-top:14px}.ss{font-size:18px;margin-top:14px;font-weight:600;opacity:.95}.ss2{font-size:16px;margin-top:6px;opacity:.85}
+.sp{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.sp span{background:rgba(255,255,255,.22);padding:7px 12px;border-radius:99px;font-weight:700;font-size:14px}
+.sfoot{position:absolute;left:30px;bottom:74px;font:800 15px Unbounded,sans-serif;opacity:.8}
+.stbars{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:4px;z-index:3}.stbars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}.stbars i b{display:block;height:100%;width:0;background:#fff}
+.stbars i.done b{width:100%}.stbars i.now b{animation:stp 6s linear forwards}@keyframes stp{to{width:100%}}
+.stnav{position:absolute;top:60px;bottom:80px;width:35%;background:none;border:0;z-index:2;cursor:pointer}.stnav.l{left:0}.stnav.r{right:0;width:65%}
+.stx{position:absolute;right:12px;top:24px;z-index:4;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:16px;cursor:pointer}
+.stbot{position:absolute;left:12px;right:12px;bottom:16px;display:flex;gap:8px;z-index:4}.stbot button{flex:1;padding:12px;border-radius:99px;border:0;background:rgba(255,255,255,.2);color:#fff;font:700 14px Archivo,sans-serif;cursor:pointer;backdrop-filter:blur(8px)}
+.mapbox{height:340px;border-radius:18px;overflow:hidden;margin-top:12px;border:1px solid var(--line);background:rgba(var(--fg),.04)}.mapbox .leaflet-control-attribution{font-size:9px}
+.mapsel{background:rgba(var(--fg),.06);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:7px 10px;font:inherit;font-size:13px;max-width:46%}
+.mapempty{margin-top:14px;line-height:1.5}
+.mlh{display:flex;justify-content:space-between;margin:14px 0 4px}.mlr{display:flex;justify-content:space-between;align-items:center;width:100%;padding:9px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.mlr small{display:block;color:var(--mute);font-size:12px}
+body.compact .tx{grid-template-columns:30px minmax(0,1fr) auto;gap:9px;padding:4px 6px;border-radius:10px}
+body.compact .tx .badge{width:30px;height:30px;font-size:14px;border-radius:9px}
+body.compact .tx small{font-size:11.5px}body.compact .tx .t{font-size:14px}
+body.compact .day{margin:10px 0 2px}
+body.compact .ztx{padding:4px 0;gap:8px}body.compact .zav{width:26px;height:26px;font-size:13px;border-radius:8px}
+body.compact .spc2{padding:8px 12px;margin-top:6px;border-radius:14px}body.compact .spc2 .spav{width:30px;height:30px;font-size:15px}
 </style>
 </head>
 <body>
@@ -771,6 +801,7 @@ body.light .ztravel{background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#0c
         <button type="button" class="zt tsafe" data-w="safe" id="safe"></button>
       </div>
       <button type="button" class="zgoal" data-w="goal" id="zGoal"></button>
+      <button type="button" class="zstory hide" id="zStory"></button>
       <div class="zw ztoday" data-w="today" id="zToday"></div>
       <button type="button" class="zstreak" data-w="streak" id="zStreak"></button>
       <button type="button" class="zstreak zup" data-w="upcoming" id="zUp"></button>
@@ -790,7 +821,7 @@ body.light .ztravel{background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#0c
   </section>
 
   <div class="shead" data-sec="stats"><h2>Stats</h2><span style="flex:1"></span><button type="button" class="chip" id="yearBtn">Year</button><button type="button" class="chip wrapchip" id="wrapBtn">✨ Wrapped</button></div>
-  <div class="stabs" data-sec="stats" id="sTabs"><button data-stt="spend" class="on">Spending</button><button data-stt="cal">Calendar</button><button data-stt="months">Months</button><button data-stt="cards">Cards</button><button data-stt="nw">Net worth</button><button data-stt="trips">Trips</button><button data-stt="more">More</button></div>
+  <div class="stabs" data-sec="stats" id="sTabs"><button data-stt="spend" class="on">Spending</button><button data-stt="cal">Calendar</button><button data-stt="months">Months</button><button data-stt="cards">Cards</button><button data-stt="nw">Net worth</button><button data-stt="trips">Trips</button><button data-stt="map">Map</button><button data-stt="more">More</button></div>
   <section class="panel" data-sec="stats" data-st="spend"><h2>Where it went <small id="topCat"></small></h2><div class="donutrow" id="donutRow"><div class="donut" id="donut"></div><div class="leg" id="leg"></div></div><div id="cats"></div><p class="help" style="text-align:center;margin:10px 0 0">Tap a category to see its transactions</p></section>
   <div data-sec="stats" data-st="spend"><section class="panel hide" id="rollPanel" style="margin-top:12px"><h2>Budget carry-over <small id="rollTxt"></small></h2><div id="roll"></div></section></div>
   <section class="panel" data-sec="stats" data-st="cal"><h2>Spending calendar <small id="calTxt"></small></h2><div id="cal"></div></section>
@@ -802,13 +833,16 @@ body.light .ztravel{background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#0c
     <div class="vhead" style="margin-top:0"><div><h2 style="margin:0">Trips</h2><small id="tripTxt"></small></div><button type="button" class="btn ghost" id="newTrip">+ New trip</button></div>
     <div id="tripList"></div>
   </section>
-  <section class="panel" data-sec="stats" data-st="more"><h2>Monthly auto items <small>added on their day</small></h2><div id="recs"></div></section>
+  <section class="panel" data-sec="stats" data-st="map"><div class="vhead" style="margin-top:0"><div><h2 style="margin:0">Spending map</h2><small id="mapTxt"></small></div><select id="mapCat" class="mapsel"><option value="">All categories</option></select></div>
+    <div id="mapBox" class="mapbox hide"></div><div id="mapEmpty" class="empty mapempty"><b>📍 No spots yet</b><br>Add a spend and Stack saves roughly where you were. Places marked as Home or Office in Settings are never saved.</div><div id="mapList"></div></section>
+  <section class="panel" data-sec="stats" data-st="more"><h2>Stories <small>your recaps, ready to share</small></h2><div class="frow"><button type="button" class="btn ghost" id="stWeek">▶ Last week</button><button type="button" class="btn ghost" id="stMonth">▶ Last month</button></div></section>
+  <section class="panel" data-sec="stats" data-st="more" style="margin-top:12px"><h2>Monthly auto items <small>added on their day</small></h2><div id="recs"></div></section>
   <section class="panel" data-sec="stats" data-st="more" style="margin-top:12px"><h2>Subscription radar <small id="subTxt"></small></h2><div id="subs"></div></section>
   <section class="panel" data-sec="stats" data-st="more" style="margin-top:12px"><h2>#Tags <small>across all months</small></h2><div id="tagList"></div></section>
 
   <section class="panel hist" data-sec="history">
     <div class="hglow" aria-hidden="true"></div>
-    <h2>History</h2>
+    <div class="hhead"><h2>History</h2><button type="button" class="chip" id="hCmp">☷ Comfy</button></div>
     <div class="hsum" id="hSum"></div>
     <div class="hmap" id="hMap"></div>
     <div class="tools">
@@ -1088,6 +1122,11 @@ body.light .ztravel{background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#0c
     <p class="help" style="margin-top:0">Rename, recolour or remove. Renaming also updates your past transactions.</p>
     <div class="catset"><b>Spending</b><div id="catOut"></div><div class="inrow"><input id="catNewOut" placeholder="New spending category, e.g. Skincare" autocomplete="off"><button type="button" class="btn ghost" data-catadd="out">Add</button></div></div>
     <div class="catset"><b>Income</b><div id="catIn"></div><div class="inrow"><input id="catNewIn" placeholder="New income category, e.g. Endorsement" autocomplete="off"><button type="button" class="btn ghost" data-catadd="in">Add</button></div></div>
+    <div class="setrow"><span><b>Compact mode</b><small>Smaller rows in History, Today and Split so more fits on screen.</small></span><button type="button" class="btn ghost tog" id="cmpTog">Off</button></div>
+    <h2 style="margin-top:22px">Spending map</h2>
+    <div class="setrow"><span><b>Save where I spend</b><small>Roughly (about a street), only for spends you add today.</small></span><button type="button" class="btn ghost tog" id="locTog">On</button></div>
+    <p class="help" id="privTxt"></p>
+    <div class="frow" id="privSet"><button type="button" class="btn ghost" data-priv="home">🏠 I'm home now</button><button type="button" class="btn ghost" data-priv="office">🏢 I'm at the office</button><button type="button" class="btn ghost" data-priv="clear">Clear</button></div>
     <h2 style="margin-top:22px">PIN lock</h2>
     <p class="help" id="pinTxt" style="margin-top:0"></p>
     <div class="frow"><button type="button" class="btn ghost" id="pinSet">Set PIN</button><button type="button" class="btn danger" id="pinRemove">Remove PIN</button></div>
@@ -1420,6 +1459,10 @@ body.light .ztravel{background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#0c
 
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<div id="story" class="story hide" role="dialog" aria-label="Story"><div class="stin"><div class="stbars" id="stBars"></div><div id="stCard"></div>
+  <button type="button" class="stnav l" data-sn="-1" aria-label="Back"></button><button type="button" class="stnav r" data-sn="1" aria-label="Next"></button>
+  <button type="button" class="stx" id="stClose" aria-label="Close">✕</button>
+  <div class="stbot"><button type="button" id="stHide">👁 Hide amounts</button><button type="button" id="stShare">⤴ Share this card</button></div></div></div>
 <script>
 (function(){
 var $=function(s){return document.querySelector(s)};
@@ -1461,7 +1504,7 @@ function validDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''))&&!isNaN(n
 var S={txs:[],accounts:[],recurring:[],goals:[],splits:[],trips:[],receipts:{},assets:[],rules:{},settings:{cur:'IDR',budget:0,catBudgets:{},myName:'',payInfo:'',friends:[]},appUrl:'',sheetUrl:'',ai:false,recapOn:false};
 var monthTouched=false,month=today().slice(0,7),filter='all',query='',online=false;
 var LS='stack-gas-v1';
-function loadLocal(){try{var j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.txs){S=j;S.settings=S.settings||{cur:'IDR',budget:0,catBudgets:{}};S.goals=S.goals||[];S.splits=S.splits||[];S.trips=S.trips||[];S.receipts=S.receipts||{};S.assets=S.assets||[];S.settings.friends=S.settings.friends||[];S.claims=S.claims||[]}}catch(e){}}
+function loadLocal(){try{var j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.txs){S=j;S.settings=S.settings||{cur:'IDR',budget:0,catBudgets:{}};S.goals=S.goals||[];S.splits=S.splits||[];S.trips=S.trips||[];S.receipts=S.receipts||{};S.assets=S.assets||[];S.settings.friends=S.settings.friends||[];S.claims=S.claims||[];S.places=S.places||[]}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S,function(k,v){return k==='arch'?undefined:v}))}catch(e){}}
 function setStatus(t){$('#status').textContent=t}
 
@@ -1498,7 +1541,7 @@ window.addEventListener('online',function(){flush()});
 function load(){document.body.classList.add('syncing');return run('getAll').then(function(d){
     S.txs=d.txs||[];S.accounts=(d.accounts||[]).sort(function(a,b){return (a.order||0)-(b.order||0)});S.recurring=d.recurring||[];S.rules=d.rules||{};
     var st=d.settings||{};S.settings={cur:st.cur||'IDR',budget:+st.budget||0,catBudgets:(st.catBudgets&&typeof st.catBudgets==='object')?st.catBudgets:{},myName:String(st.myName||''),payInfo:String(st.payInfo||''),friends:Array.isArray(st.friends)?st.friends:[],cats:(st.cats&&typeof st.cats==='object')?st.cats:null,pinHash:String(st.pinHash||''),theme:st.theme||'',accent:st.accent||'',clip:!!st.clip,roll:st.roll!==false,checkin:st.checkin||'',goalInfo:(st.goalInfo&&typeof st.goalInfo==='object')?st.goalInfo:{},payday:+st.payday||1,home:(st.home&&typeof st.home==='object')?st.home:null,cardInfo:(st.cardInfo&&typeof st.cardInfo==='object')?st.cardInfo:{},payMethods:Array.isArray(st.payMethods)?st.payMethods:[],splitGroups:Array.isArray(st.splitGroups)?st.splitGroups:[],moved:(st.moved&&typeof st.moved==='object')?st.moved:{}};S.settings.pics={};Object.keys(st).forEach(function(k){if(k.indexOf('pic:')===0&&typeof st[k]==='string'&&st[k].indexOf('data:image/')===0)S.settings.pics[k.slice(4)]=st[k]});
-    S.goals=d.goals||[];S.splits=d.splits||[];S.trips=d.trips||[];S.receipts=d.receipts||{};S.assets=d.assets||[];S.claims=d.claims||[];S.recapOn=!!d.recapOn;S.backupOn=!!d.backupOn;S.archYears=d.archYears||[];
+    S.goals=d.goals||[];S.splits=d.splits||[];S.trips=d.trips||[];S.receipts=d.receipts||{};S.assets=d.assets||[];S.claims=d.claims||[];S.places=d.places||[];S.recapOn=!!d.recapOn;S.backupOn=!!d.backupOn;S.archYears=d.archYears||[];
     S.appUrl=d.appUrl||'';S.sheetUrl=d.sheetUrl||'';S.ai=!!d.ai;online=true;applyPending();syncCicilan();applyCats();syncPin();syncTheme();bootEnd();saveLocal();render();syncStatus();setTimeout(clipAuto,600);DATA_OK=true;setTimeout(tryShare,300);setTimeout(autoTrust,400);setTimeout(runRepeats,700);if(outbox.length)flush();
     if(d.recurringAdded)toast(d.recurringAdded+' monthly item(s) added automatically');
   }).catch(function(e){online=false;bootEnd();render();if(outbox.length)syncStatus();else setStatus(S.txs.length?'Offline · showing your saved copy':'Not connected: '+errMsg(e))})}
@@ -1547,7 +1590,7 @@ function render(){if(!monthTouched)month=curP();needArch(month.slice(0,4));
   var mt=inMonth(month),pm=addMonth(month,-1),prev=inMonth(pm);
   var inc=sumType(mt,'in'),out=sumType(mt,'out'),pout=sumType(prev,'out');
   var open=openCredits(),owed=cardsOwed();open.forEach(function(c){owed+=val(c)-paidOf(c)});
-  $('#mLabel').textContent=pLabel(month);
+  $('#mLabel').textContent=pLabel(month);try{renderStoryChip();if(stTab==='map')setTimeout(renderMap,30)}catch(e){}
   countUp($('#bal'),totalBal());$('#sIn').textContent=fmt(inc);$('#sOut').textContent=fmt(out);$('#sOwe').textContent=fmt(owed);
   var sameDay=month===curP();if(sameDay){var nD=dayDiff(pStart(month),today()),pe=addDays(pStart(pm),nD);pout=0;prev.forEach(function(t){if(t.type==='out'&&t.date<=pe)pout+=val(t)})}
   if(pout>0){var p=Math.round((out-pout)/pout*100);$('#vs').textContent=(p>0?'▲ ':p<0?'▼ ':'')+Math.abs(p)+'% spending vs '+(sameDay?'same day in ':'')+monthShort(pm);$('#vs').className='vs'+(p>0?' bad':p<0?'':' neu')}else{var hadPrev=prev.some(function(t){return t.type==='out'});$('#vs').textContent=hadPrev?(sameDay?'Nothing spent by this day in '+monthShort(pm):'No spending in '+monthShort(pm)):'First month of data, keep going';$('#vs').className='vs neu'}
@@ -1730,7 +1773,7 @@ $('#form').addEventListener('submit',function(e){e.preventDefault();var cur=$('#
   if(!old&&!dupOk){var d=findDup(t);if(d){dupOk=true;$('#fDup').textContent='Looks like a duplicate of "'+d.title+'" ('+fmt(val(d))+', '+dayName(d.date)+'). Tap "Save anyway" to keep both.';$('#fDup').classList.remove('hide');$('#fSave').textContent='Save anyway';return}}
   var rep=!$('#repWrap').classList.contains('hide')&&$('#fRep').checked;
   closeSheets();upsertLocal(t);if(periodOf(t.date)!==month){month=periodOf(t.date);monthTouched=month!==curP()}render();rememberAcct(t.type,t.acct);
-  write('saveTx',t);learn(t);if(isPlan(t)||(old&&isPlan(old))){if(old)resetPlan(old);syncCicilan();render()}if(formPhoto){var ph=formPhoto;formPhoto=null;uploadPhoto(t.id,ph)}
+  write('saveTx',t);learn(t);if(!old&&t.type==='out'&&t.date===today())capturePlace(t.id);if(isPlan(t)||(old&&isPlan(old))){if(old)resetPlan(old);syncCicilan();render()}if(formPhoto){var ph=formPhoto;formPhoto=null;uploadPhoto(t.id,ph)}
   if(rep){var r={id:newId('c'),type:t.type,amt:t.base,title:t.title,cat:t.cat,acct:t.acct,day:+t.date.slice(8),active:true,lastRun:t.date.slice(0,7)};S.recurring.push(r);saveLocal();renderRecs();write('saveRecurring',r)}
   buzz();toast(isPlan(t)&&!old?'Cicilan set: '+t.inst+' × '+fmt(t.base/t.inst)+' on '+acctName(t.acct):(old?'Updated':'Saved '+fmt(t.base))+budgetWarn(t))});
 $('#fDel').addEventListener('click',function(){var t=null;S.txs.forEach(function(x){if(x.id===editing)t=x});if(!t)return;closeSheets();var posts=isPlan(t)?planPosts(t):[];if(posts.length)resetPlan(t);removeLocal(t.id);render();write('deleteTx',t.id);
@@ -2036,7 +2079,7 @@ $('#favs').addEventListener('touchstart',function(e){var b=e.target.closest('[da
 $('#favs').addEventListener('contextmenu',function(e){if(e.target.closest('[data-fav]'))e.preventDefault()});
 function quickFav(i){if(favHeld){favHeld=false;return}var o=FAVS[i];if(!o)return;var t={id:newId('t'),type:'out',amt:+o.amt||val(o),cur:o.cur||base(),fx:+o.fx||1,base:val(o),title:o.title,cat:o.cat,acct:o.acct,toAcct:'',date:today(),note:'',src:'fav',linkId:'',kind:'',inst:0,ts:Date.now()};
   var tile=$('#favs [data-fav="'+i+'"]');if(tile){tile.classList.add('done');setTimeout(function(){tile.classList.remove('done')},900)}
-  upsertLocal(t);month=curP();monthTouched=false;setTimeout(function(){render()},700);write('saveTx',t);buzz();
+  upsertLocal(t);month=curP();monthTouched=false;setTimeout(function(){render()},700);write('saveTx',t);capturePlace(t.id);buzz();
   toast('Added '+t.title+' '+fmt(t.base)+budgetWarn(t),function(){removeLocal(t.id);render();write('deleteTx',t.id)})}
 
 /* ---------- weekly recap card ---------- */
@@ -2500,7 +2543,7 @@ function drawDots(){var h='';for(var i=0;i<6;i++)h+='<i class="'+(i<pinBuf.lengt
 function showLock(mode,msg){pinMode=mode;pinBuf='';$('#lock').classList.remove('hide');document.body.classList.add('locked');
   $('#lockMsg').textContent=msg||(mode==='set1'?'Choose a 4 to 6 digit PIN':mode==='set2'?'Type it again to confirm':mode==='remove'?'Enter your PIN to remove it':'Enter your PIN');
   $('#lockCancel').classList.toggle('hide',mode==='unlock');$('#lockForgot').classList.toggle('hide',mode!=='unlock');$('#lockHelp').classList.add('hide');drawDots();var bio=mode==='unlock'&&!!bioId()&&bioCan();$('#lockBio').classList.toggle('hide',!bio);if(bio)setTimeout(bioUnlock,350)}
-function hideLock(){var was=pinMode;$('#lock').classList.add('hide');document.body.classList.remove('locked');pinMode='';pinBuf='';if(was==='unlock')runAfterUnlock()}
+function hideLock(){var was=pinMode;$('#lock').classList.add('hide');document.body.classList.remove('locked');pinMode='';pinBuf='';if(was==='unlock'){markActive();runAfterUnlock()}}
 function pinWrong(){pinTries++;pinBuf='';drawDots();var box=$('#lockDots');box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');try{if(canBuzz())navigator.vibrate([30,40,30])}catch(e){}
   if(pinTries>=5){pinWait=Date.now()+30000;pinTries=0;$('#lockMsg').textContent='Too many tries. Wait 30 seconds.'}else $('#lockMsg').textContent='Wrong PIN, try again'}
 function pinCheck(final){var b=pinBuf,mode=pinMode;if(b.length<4){if(final)$('#lockMsg').textContent='At least 4 digits';return}
@@ -2517,13 +2560,17 @@ $('#lockPad').addEventListener('click',function(e){var b=e.target.closest('[data
 document.addEventListener('keydown',function(e){if(!pinMode)return;if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del');else if(e.key==='Enter')pinKey('ok')});
 $('#lockCancel').addEventListener('click',function(){hideLock()});
 $('#lockForgot').addEventListener('click',function(){$('#lockHelp').classList.remove('hide')});
-function pinSettingsUI(){var on=!!curPin();$('#pinTxt').textContent=on?'On. Stack locks every time you open it or come back to it'+(bioId()?', and you can unlock with your fingerprint.':'.')+' Picking photos or sharing from Stack doesn\'t lock it.':'Off. Add a PIN so nobody else can peek if they pick up your phone.';$('#bioSet').classList.toggle('hide',!on||!bioCan());$('#bioSet').textContent=bioId()?'Turn off fingerprint':'👆 Use fingerprint too';
+function pinSettingsUI(){var on=!!curPin();$('#pinTxt').textContent=on?'On. Stack asks again after you\'ve been away for 3 minutes'+(bioId()?', and you can unlock with your fingerprint.':'.')+' Picking photos or sharing from Stack doesn\'t count.':'Off. Add a PIN so nobody else can peek if they pick up your phone.';$('#bioSet').classList.toggle('hide',!on||!bioCan());$('#bioSet').textContent=bioId()?'Turn off fingerprint':'👆 Use fingerprint too';
   $('#pinSet').textContent=on?'Change PIN':'Set PIN';$('#pinRemove').classList.toggle('hide',!on)}
 $('#pinSet').addEventListener('click',function(){closeSheets();showLock('set1')});
 $('#pinRemove').addEventListener('click',function(){closeSheets();showLock('remove')});
 function syncPin(){var h=S.settings.pinHash||'';try{if(h)localStorage.setItem(PIN_K,h);else localStorage.removeItem(PIN_K)}catch(e){}
-  if(!h&&pinMode==='unlock')hideLock();if(h&&!pinOk&&!pinMode)showLock('unlock')}
-document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now();return}var ext=EXT_AT&&Date.now()-EXT_AT<600000;EXT_AT=0;if(curPin()&&!pinMode&&hiddenAt&&!ext){pinOk=false;showLock('unlock')}});
+  if(!h&&pinMode==='unlock')hideLock();if(h&&!pinOk&&!pinMode){if(recentActive())pinOk=true;else showLock('unlock')}}
+var LOCK_AFTER=180000,LA_K='stack-last-active';
+function markActive(){try{localStorage.setItem(LA_K,String(Date.now()))}catch(e){}}
+function recentActive(){var la=0;try{la=+localStorage.getItem(LA_K)||0}catch(e){}return !!la&&Math.abs(Date.now()-la)<LOCK_AFTER}
+setInterval(function(){if(!document.hidden&&!pinMode)markActive()},20000);
+document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenAt=Date.now();if(!pinMode)markActive();return}var ext=EXT_AT&&Date.now()-EXT_AT<600000;EXT_AT=0;if(curPin()&&!pinMode&&hiddenAt&&!ext&&Date.now()-hiddenAt>LOCK_AFTER){pinOk=false;showLock('unlock')}});
 
 
 /* ---------- themes ---------- */
@@ -3245,7 +3292,7 @@ $('#zToday').addEventListener('click',function(e){if(e.target.closest('[data-zal
 
 /* ---------- stats: one section at a time ---------- */
 var stTab='spend';try{stTab=localStorage.getItem('stack-st')||'spend'}catch(e){}
-function applySt(){$$('[data-st]').forEach(function(el){el.classList.toggle('stoff',el.getAttribute('data-st')!==stTab)});$$('#sTabs [data-stt]').forEach(function(b){b.classList.toggle('on',b.dataset.stt===stTab)})}
+function applySt(){$$('[data-st]').forEach(function(el){el.classList.toggle('stoff',el.getAttribute('data-st')!==stTab)});$$('#sTabs [data-stt]').forEach(function(b){b.classList.toggle('on',b.dataset.stt===stTab)});if(stTab==='map'&&typeof renderMap==='function')setTimeout(renderMap,30)}
 $('#sTabs').addEventListener('click',function(e){var b=e.target.closest('[data-stt]');if(!b)return;stTab=b.dataset.stt;try{localStorage.setItem('stack-st',stTab)}catch(x){}applySt();b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});
 $('#cats').addEventListener('click',function(e){var r=e.target.closest('[data-catf]');if(!r)return;catFilter=r.dataset.catf;filter='out';setTab('history');render()});
 
@@ -3611,7 +3658,7 @@ function tryShare(){if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||!$('#conn').cl
 function shareDiag(){var el=$('#shareDiag');if(!el)return;var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}
   var app=/^android-app:/.test(document.referrer||'')||sa,h='<div><span>App mode</span><b>'+(sa?'✓ Full app':'✗ Browser mode')+'</b></div>';
   h+=sa?'':'<p class="help" style="margin:4px 0 8px">Stack is opening like a browser tab (you\'ll see an address bar). Android only passes shared receipts to the full app. Fix the app link: see the steps Claude gave you about assetlinks.json and .nojekyll.</p>';
-  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>15 Dec · share fix 2</b></div>';
+  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>15 Dec · stories + map</b></div>';
   el.innerHTML=h;if(!window.caches){$('#shareLast').textContent='Not available here';return}
   caches.open('stack-share').then(function(c){return c.match('/share-last')}).then(function(r){return r?r.json():null}).then(function(m){$('#shareLast').textContent=m?(dayName(new Date(m.at).toISOString().slice(0,10))+' '+new Date(m.at).toTimeString().slice(0,5)+' · '+(m.files&&m.files.length?m.files.map(function(f){return f.type||'file'}).join(', '):m.text?'text':'empty')):'Nothing has reached Stack yet'}).catch(function(){$('#shareLast').textContent='Could not check'})}
 function checkShareCache(){if(!window.caches)return;caches.open('stack-share').then(function(c){return c.match('/share-meta')}).then(function(r){if(r){SHARE_WAIT=true;tryShare()}}).catch(function(){})}
@@ -3701,6 +3748,109 @@ $('#zTravel').addEventListener('click',function(e){var b=e.target.closest('butto
   if(b.hasAttribute('data-tvclear')){fxSetMine(c,0);renderTravel();toast('Back to the live rate');return}
   if(b.hasAttribute('data-tvadd'))openForm({type:'out',cur:c,trip:at.id})});
 
+
+/* ---------- story recaps (week every Monday, month after payday) ---------- */
+var ST={cards:[],i:0,timer:null,kind:'',key:''},STG=[['#2f4bff','#00b4ff'],['#ff4f8b','#ff9a8b'],['#7f00ff','#00ffa3'],['#047857','#34d399'],['#ff512f','#ffb347'],['#0052d4','#65c7f7'],['#c026d3','#ff4fd8']];
+var VIBE={Food:'Food lover',Transport:'Always on the move',Shopping:'Shopaholic-ish',Groceries:'Home chef',Fun:'Life of the party',Entertainment:'Life of the party',Subscriptions:'Streaming royalty',Bills:'Bill boss',Health:'Self-care mode',Beauty:'Glow-up mode',Travel:'Jet-setter',Coffee:'Caffeine powered'};
+function stHide(){try{return localStorage.getItem('stack-story-hide')==='1'}catch(e){return false}}
+function stAmt(v){return stHide()?'Rp •••':fmt(v)}
+function weekRange(back){var d=new Date(today()+'T12:00:00'),dow=(d.getDay()+6)%7,mon=addDays(today(),-dow-7*back);return {a:mon,b:addDays(mon,6)}}
+function spendIn(a,b){return S.txs.concat(S.arch||[]).filter(function(t){return t.type==='out'&&val(t)>0&&t.date>=a&&t.date<=b&&['payback','payment','backup','cicilan'].indexOf(t.src)<0})}
+function storyCards(kind){var a,b,pa,pb,label,plabel;
+  if(kind==='week'){var w=weekRange(1),pw=weekRange(2);a=w.a;b=w.b;pa=pw.a;pb=pw.b;label='Your week · '+fmtD(a)+' – '+fmtD(b);plabel='the week before'}
+  else{var m=prevP(curP()),pm=prevP(m);a=pStart(m);b=pEnd(m);pa=pStart(pm);pb=pEnd(pm);label='Your '+monthName(m);plabel=monthName(pm).split(' ')[0]}
+  var L=spendIn(a,b),P=spendIn(pa,pb),tot=0,ptot=0;L.forEach(function(t){tot+=val(t)});P.forEach(function(t){ptot+=val(t)});
+  var C=[];if(!L.length)return C;
+  var ch=ptot>0?Math.round((tot-ptot)/ptot*100):0;
+  C.push({k:label,emo:'💸',h:'You spent',big:stAmt(tot),sub:ptot>0?(ch<0?Math.abs(ch)+'% less than '+plabel+' 👏':ch>0?ch+'% more than '+plabel:'Same as '+plabel):L.length+' spends'});
+  var g={};L.forEach(function(t){var k=normKey(t.title);if(!k)return;(g[k]=g[k]||{n:0,v:0,t:t.title,c:t.cat});g[k].n++;g[k].v+=val(t)});
+  var top=null;Object.keys(g).forEach(function(k){if(g[k].n>=2&&(!top||g[k].n>top.n||(g[k].n===top.n&&g[k].v>top.v)))top=g[k]});
+  if(top)C.push({k:'Top spot',emo:catEmo(top.c),h:top.t,sub:top.n+' visits · '+stAmt(top.v),sub2:top.n>=5?'Basically your second office.':top.n>=3?'A regular.':'Twice is a pattern.'});
+  var cc={};L.forEach(function(t){cc[t.cat]=(cc[t.cat]||0)+val(t)});var cs=Object.keys(cc).sort(function(x,y){return cc[y]-cc[x]});
+  if(cs.length)C.push({k:'Vibe of the '+(kind==='week'?'week':'month'),emo:catEmo(cs[0]),h:VIBE[cs[0]]||(cs[0]+' fan'),sub:cs[0]+' was '+Math.round(cc[cs[0]]/tot*100)+'% of your spending',pills:cs.slice(0,3).map(function(c){return catEmo(c)+' '+c+' '+Math.round(cc[c]/tot*100)+'%'})});
+  var days=[],d=a;while(d<=b&&d<=today()){days.push(d);d=addDays(d,1)}var sp={};L.forEach(function(t){sp[t.date]=1});var ns=days.filter(function(x){return !sp[x]}).length,run=0,best=0;days.forEach(function(x){if(!sp[x]){run++;best=Math.max(best,run)}else run=0});
+  C.push({k:'No-spend days',emo:ns?'🧘':'🔥',h:ns?ns+' no-spend day'+(ns>1?'s':''):'Zero no-spend days',sub:ns?(best>1?'Longest streak: '+best+' days in a row':'Every one counts.'):'Busy '+(kind==='week'?'week':'month')+'! Try one next time.'});
+  var big=null;L.forEach(function(t){if(!big||val(t)>val(big))big=t});
+  if(big)C.push({k:'Biggest spend',emo:'👑',h:big.title||big.cat,big:stAmt(val(big)),sub:dayName(big.date)});
+  var sps=(S.splits||[]).filter(function(r){return r.date>=a&&r.date<=b}),owed=0;sps.forEach(function(r){try{owed+=splitOwed(r).owed}catch(e){}});
+  if(sps.length)C.push({k:'Split life',emo:'🍣',h:sps.length+' bill'+(sps.length>1?'s':'')+' split',sub:owed>0.5?stAmt(owed)+' still coming back to you':'Everyone paid you back 🎉'});
+  if(kind==='month'){var inc=0;S.txs.concat(S.arch||[]).forEach(function(t){if(t.type==='in'&&t.date>=a&&t.date<=b)inc+=val(t)});
+    if(inc>0){var sv=inc-tot;C.push({k:'Saved',emo:sv>=0?'🏦':'🫣',h:sv>=0?'You kept '+Math.round(sv/inc*100)+'% of what came in':'Spent more than came in',big:stHide()?'':stAmt(Math.abs(sv)),sub:sv>=0?'Future you says thanks.':'Next month is a fresh start.'})}}
+  C.push({k:kind==='week'?'See you next Monday':'That\'s a wrap',emo:'✨',h:kind==='week'?'Have a great week':'On to the next one',sub:'Made with Stack'});
+  return C}
+function fmtD(d){return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
+function stCardHtml(c,i){var g=STG[i%STG.length];return '<div class="scard" style="background:linear-gradient(160deg,'+g[0]+','+g[1]+')"><div class="stk">'+esc(c.k)+'</div><div class="se">'+c.emo+'</div><div class="sh">'+esc(c.h)+'</div>'+(c.big?'<div class="sbig">'+esc(c.big)+'</div>':'')+(c.sub?'<div class="ss">'+esc(c.sub)+'</div>':'')+(c.sub2?'<div class="ss2">'+esc(c.sub2)+'</div>':'')+(c.pills?'<div class="sp">'+c.pills.map(function(p){return '<span>'+esc(p)+'</span>'}).join('')+'</div>':'')+'<div class="sfoot">Stack</div></div>'}
+function stDraw(){var C=ST.cards;$('#stBars').innerHTML=C.map(function(x,i){return '<i class="'+(i<ST.i?'done':i===ST.i?'now':'')+'"><b></b></i>'}).join('');$('#stCard').innerHTML=stCardHtml(C[ST.i],ST.i);$('#stHide').textContent=stHide()?'🙈 Amounts hidden':'👁 Hide amounts';
+  clearTimeout(ST.timer);if(ST.i<C.length-1)ST.timer=setTimeout(function(){stGo(1)},6000)}
+function stGo(n){var j=ST.i+n;if(j<0)j=0;if(j>=ST.cards.length){closeStory();return}ST.i=j;stDraw()}
+function openStory(kind){var C=storyCards(kind);if(!C.length){toast(kind==='week'?'No spending last week to recap':'No spending last month to recap');return}
+  ST.cards=C;ST.i=0;ST.kind=kind;ST.key=storyKey(kind);try{localStorage.setItem('stack-story-'+ST.key,'1')}catch(e){}$('#story').classList.remove('hide');document.body.classList.add('locked');stDraw();renderStoryChip()}
+function closeStory(){clearTimeout(ST.timer);$('#story').classList.add('hide');document.body.classList.remove('locked')}
+function storyKey(kind){return kind==='week'?'w'+weekRange(1).a:'m'+prevP(curP())}
+function storyDue(){var td=today(),dow=(new Date(td+'T12:00:00').getDay()+6)%7,seen=function(k){try{return localStorage.getItem('stack-story-'+k)==='1'}catch(e){return true}};
+  if(dayDiff(pStart(curP()),td)<5&&!seen(storyKey('month'))&&spendIn(pStart(prevP(curP())),pEnd(prevP(curP()))).length)return 'month';
+  if(dow<=2&&!seen(storyKey('week'))&&spendIn(weekRange(1).a,weekRange(1).b).length)return 'week';return ''}
+function renderStoryChip(){var el=$('#zStory');if(!el)return;var k=storyDue();el.classList.toggle('hide',!k);if(k){el.dataset.kind=k;el.innerHTML='<span class="szr">▶</span><span><b>'+(k==='week'?'Your week story is ready':'Your '+esc(monthName(prevP(curP())).split(' ')[0])+' story is ready')+'</b><small>Tap to watch · share the best bits</small></span>'}}
+$('#zStory').addEventListener('click',function(){openStory(this.dataset.kind||'week')});
+$('#story').addEventListener('click',function(e){var b=e.target.closest('[data-sn],#stClose,#stHide,#stShare');if(!b)return;
+  if(b.id==='stClose'){closeStory();return}
+  if(b.id==='stHide'){try{localStorage.setItem('stack-story-hide',stHide()?'0':'1')}catch(x){}ST.cards=storyCards(ST.kind);stDraw();return}
+  if(b.id==='stShare'){clearTimeout(ST.timer);stImage(ST.cards[ST.i],ST.i,function(blob){closeStory();showImage(blob,'Story card','stack-story-'+(ST.i+1)+'.png')});return}
+  stGo(+b.getAttribute('data-sn'))});
+document.addEventListener('keydown',function(e){if($('#story').classList.contains('hide'))return;if(e.key==='Escape')closeStory();else if(e.key==='ArrowRight')stGo(1);else if(e.key==='ArrowLeft')stGo(-1)});
+$('#stWeek').addEventListener('click',function(){openStory('week')});$('#stMonth').addEventListener('click',function(){openStory('month')});
+function stImage(c,i,cb){var W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d'),g=STG[i%STG.length],gr=x.createLinearGradient(0,0,W*0.6,H);gr.addColorStop(0,g[0]);gr.addColorStop(1,g[1]);x.fillStyle=gr;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.arc(W-120,260,320,0,7);x.fill();x.beginPath();x.arc(120,H-200,240,0,7);x.fill();
+  var B='Archivo, system-ui, sans-serif',U='Unbounded, Archivo, sans-serif',y=360,wrap=function(t,font,maxW,lh,yy){x.font=font;var w=String(t).split(' '),line='';w.forEach(function(s2){var tt=line?line+' '+s2:s2;if(x.measureText(tt).width>maxW&&line){x.fillText(line,90,yy);yy+=lh;line=s2}else line=tt});if(line){x.fillText(line,90,yy);yy+=lh}return yy};
+  x.fillStyle='#fff';x.font='700 40px '+B;x.globalAlpha=.85;x.fillText(String(c.k).toUpperCase(),90,y);x.globalAlpha=1;y+=230;x.font='200px '+B;x.fillText(c.emo,80,y);y+=150;
+  y=wrap(c.h,'800 92px '+U,W-180,108,y);if(c.big){x.font='900 120px '+U;x.fillText(c.big,90,y+40);y+=170}
+  if(c.sub)y=wrap(c.sub,'600 50px '+B,W-180,66,y+20);if(c.sub2)y=wrap(c.sub2,'500 46px '+B,W-180,60,y+10);
+  if(c.pills){y+=30;var px=90;x.font='700 40px '+B;c.pills.forEach(function(p){var w=x.measureText(p).width+56;if(px+w>W-90){px=90;y+=90}x.fillStyle='rgba(255,255,255,.22)';x.beginPath();if(x.roundRect)x.roundRect(px,y,w,72,36);else x.rect(px,y,w,72);x.fill();x.fillStyle='#fff';x.fillText(p,px+28,y+50);px+=w+16})}
+  x.font='800 44px '+U;x.globalAlpha=.9;x.fillText('Stack',90,H-120);x.globalAlpha=1;cv.toBlob(function(b){if(b)cb(b)},'image/png')}
+
+/* ---------- spending map ---------- */
+var LOC_K='stack-loc',PRIV_K='stack-private-places',LEAF=null,MAP=null,MAPLAYER=null,MAPSEL='';
+function locOn(){try{return localStorage.getItem(LOC_K)!=='0'}catch(e){return true}}
+function privPlaces(){try{return JSON.parse(localStorage.getItem(PRIV_K)||'{}')}catch(e){return {}}}
+function distM(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)/2*r);return Math.sqrt(x*x+y*y)*R}
+function isPrivate(lat,lng){var P=privPlaces();return Object.keys(P).some(function(k){return P[k]&&distM(lat,lng,P[k].lat,P[k].lng)<300})}
+function capturePlace(id){if(!locOn()||!navigator.geolocation)return;try{if(!localStorage.getItem('stack-loc-told')){localStorage.setItem('stack-loc-told','1');toast('📍 Stack saves roughly where you spend, for your spending map. Turn it off in Settings.')}}catch(e){}
+  navigator.geolocation.getCurrentPosition(function(p){var lat=Math.round(p.coords.latitude*1000)/1000,lng=Math.round(p.coords.longitude*1000)/1000;if(isPrivate(p.coords.latitude,p.coords.longitude))return;
+      var x={id:id,lat:lat,lng:lng,at:Date.now()};S.places=(S.places||[]).filter(function(q){return q.id!==id}).concat([x]);saveLocal();write('savePlace',x)},
+    function(err){if(err&&err.code===1){try{localStorage.setItem(LOC_K,'0')}catch(e){}locUI();toast('Location is blocked for Stack, so the map is off. You can turn it on again in Settings.')}},{enableHighAccuracy:false,timeout:12000,maximumAge:300000})}
+function locUI(){if(!$('#locTog'))return;$('#locTog').textContent=locOn()?'On':'Off';$('#locTog').classList.toggle('on',locOn());var P=privPlaces();$('#privTxt').textContent=(P.home?'🏠 Home set':'🏠 No home')+' · '+(P.office?'🏢 Office set':'🏢 No office')+'. Spends within 300 m of these are never saved.'}
+$('#locTog').addEventListener('click',function(){try{localStorage.setItem(LOC_K,locOn()?'0':'1')}catch(e){}locUI();toast(locOn()?'Stack will save where you spend':'Stack won\'t save locations')});
+$('#privSet').addEventListener('click',function(e){var b=e.target.closest('[data-priv]');if(!b)return;var k=b.getAttribute('data-priv'),P=privPlaces();
+  if(k==='clear'){try{localStorage.removeItem(PRIV_K)}catch(x){}locUI();toast('Private places cleared');return}
+  if(!navigator.geolocation){toast('Location isn\'t available here');return}
+  navigator.geolocation.getCurrentPosition(function(p){P[k]={lat:p.coords.latitude,lng:p.coords.longitude};try{localStorage.setItem(PRIV_K,JSON.stringify(P))}catch(x){}
+      var gone=(S.places||[]).filter(function(q){return distM(q.lat,q.lng,p.coords.latitude,p.coords.longitude)<300});gone.forEach(function(q){write('deletePlace',q.id)});S.places=(S.places||[]).filter(function(q){return gone.indexOf(q)<0});saveLocal();locUI();
+      toast((k==='home'?'Home':'Office')+' set'+(gone.length?' · removed '+gone.length+' saved spot'+(gone.length>1?'s':'')+' near it':''))},function(){toast('Could not get your location')},{enableHighAccuracy:true,timeout:15000})});
+function loadLeaflet(){if(window.L&&window.L.map)return Promise.resolve(window.L);if(LEAF)return LEAF;
+  LEAF=new Promise(function(ok,bad){var c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
+    var s2=document.createElement('script');s2.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s2.onload=function(){ok(window.L)};s2.onerror=function(){LEAF=null;bad()};document.head.appendChild(s2)});return LEAF}
+function mapPoints(){var P={},by={};(S.places||[]).forEach(function(q){P[q.id]=q});var m=month,cat=$('#mapCat')?$('#mapCat').value:'';
+  inMonth(m).forEach(function(t){var q=P[t.id];if(!q||t.type!=='out'||!(val(t)>0)||(cat&&t.cat!==cat))return;var k=Math.round(q.lat*250)/250+','+Math.round(q.lng*250)/250;
+    var g=by[k]=by[k]||{k:k,lat:0,lng:0,n:0,v:0,cats:{},txs:[]};g.lat+=q.lat;g.lng+=q.lng;g.n++;g.v+=val(t);g.cats[t.cat]=(g.cats[t.cat]||0)+val(t);g.txs.push(t)});
+  return Object.keys(by).map(function(k){var g=by[k];g.lat/=g.n;g.lng/=g.n;g.top=Object.keys(g.cats).sort(function(a,b){return g.cats[b]-g.cats[a]})[0];return g})}
+function renderMap(){var box=$('#mapBox');if(!box||$('[data-st="map"]').classList.contains('stoff'))return;
+  var cats={};inMonth(month).forEach(function(t){if(t.type==='out')cats[t.cat]=1});var sel=$('#mapCat').value;$('#mapCat').innerHTML='<option value="">All categories</option>'+Object.keys(cats).sort().map(function(c){return '<option'+(c===sel?' selected':'')+'>'+esc(c)+'</option>'}).join('');
+  var G=mapPoints();$('#mapTxt').textContent=G.length?G.reduce(function(s2,g){return s2+g.n},0)+' spends in '+G.length+' area'+(G.length>1?'s':'')+' · '+monthName(month):'';
+  $('#mapEmpty').classList.toggle('hide',!!G.length);box.classList.toggle('hide',!G.length);if(!G.length){$('#mapList').innerHTML='';return}
+  loadLeaflet().then(function(L){if(!MAP){MAP=L.map(box,{zoomControl:false,attributionControl:true});L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(document.body.classList.contains('light')?'light_all':'dark_all')+'/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors © CARTO'}).addTo(MAP)}
+    if(MAPLAYER)MAP.removeLayer(MAPLAYER);MAPLAYER=L.layerGroup().addTo(MAP);var mx=Math.max.apply(null,G.map(function(g){return g.v}));
+    G.forEach(function(g){var r=10+Math.round(Math.sqrt(g.v/mx)*22),c=catCol(g.top);L.circleMarker([g.lat,g.lng],{radius:r,color:c,weight:2,fillColor:c,fillOpacity:.55}).bindTooltip(g.n+' · '+shortAmt(g.v),{direction:'top'}).on('click',function(){MAPSEL=g.k;mapList(G)}).addTo(MAPLAYER)});
+    MAP.fitBounds(L.latLngBounds(G.map(function(g){return [g.lat,g.lng]})).pad(0.3),{maxZoom:15});setTimeout(function(){MAP.invalidateSize()},50);mapList(G)})
+  .catch(function(){box.classList.add('hide');$('#mapList').innerHTML='<p class="help">The map needs internet to load. Your spots are saved and will show when you\'re online.</p>'})}
+function mapList(G){var g=null;G.forEach(function(x){if(x.k===MAPSEL)g=x});if(!g){$('#mapList').innerHTML='<p class="help">Tap a bubble to see what you spent there. Bigger bubble = more money.</p>';return}
+  $('#mapList').innerHTML='<div class="mlh"><b>'+catEmo(g.top)+' '+g.n+' spend'+(g.n>1?'s':'')+' here</b><b class="money">'+esc(fmt(g.v))+'</b></div>'+g.txs.sort(function(a,b){return a.date<b.date?1:-1}).slice(0,12).map(function(t){return '<button type="button" class="mlr" data-ztx="'+esc(t.id)+'"><span>'+esc(t.title||t.cat)+'<small>'+esc(dayName(t.date))+'</small></span><b class="money">'+esc(fmt(val(t)))+'</b></button>'}).join('')}
+$('#mapCat').addEventListener('change',function(){MAPSEL='';renderMap()});
+
+/* ---------- compact mode ---------- */
+function compactOn(){try{return localStorage.getItem('stack-compact')==='1'}catch(e){return false}}
+function applyCompact(){document.body.classList.toggle('compact',compactOn());if($('#cmpTog')){$('#cmpTog').textContent=compactOn()?'On':'Off';$('#cmpTog').classList.toggle('on',compactOn())}if($('#hCmp'))$('#hCmp').textContent=compactOn()?'☰ Compact':'☷ Comfy'}
+function toggleCompact(){try{localStorage.setItem('stack-compact',compactOn()?'0':'1')}catch(e){}applyCompact();buzz()}
+locUI();$('#cmpTog').addEventListener('click',toggleCompact);$('#hCmp').addEventListener('click',toggleCompact);applyCompact();
 
 /* ---------- 1. money keypad (touch screens) ---------- */
 var TOUCH=false;try{TOUCH=matchMedia('(pointer:coarse)').matches}catch(e){}
@@ -3875,7 +4025,7 @@ $$('.sbg').forEach(function(b){b.addEventListener('click',function(e){if(e.targe
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheets()});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&(!HOSTED||conn)){flush();queue=queue.then(load)}});
 
-loadLocal();syncCicilan();applyCats();if(HOSTED&&!conn){showConnect();booting=false}else bootStart();if(localPin())showLock('unlock');applyPriv();setTab(tab);render();setStatus(outbox.length?outbox.length+' change(s) waiting to sync':'Connecting to your Google Sheet…');connUI();if(!HOSTED||conn){flush();queue=queue.then(load)}
+loadLocal();syncCicilan();applyCats();if(HOSTED&&!conn){showConnect();booting=false}else bootStart();if(localPin()){if(recentActive())pinOk=true;else showLock('unlock')}applyPriv();setTab(tab);render();setStatus(outbox.length?outbox.length+' change(s) waiting to sync':'Connecting to your Google Sheet…');connUI();if(!HOSTED||conn){flush();queue=queue.then(load)}
 })();
 </script>
 </body>
