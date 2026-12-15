@@ -1496,7 +1496,7 @@ function load(){document.body.classList.add('syncing');return run('getAll').then
     S.txs=d.txs||[];S.accounts=(d.accounts||[]).sort(function(a,b){return (a.order||0)-(b.order||0)});S.recurring=d.recurring||[];S.rules=d.rules||{};
     var st=d.settings||{};S.settings={cur:st.cur||'IDR',budget:+st.budget||0,catBudgets:(st.catBudgets&&typeof st.catBudgets==='object')?st.catBudgets:{},myName:String(st.myName||''),payInfo:String(st.payInfo||''),friends:Array.isArray(st.friends)?st.friends:[],cats:(st.cats&&typeof st.cats==='object')?st.cats:null,pinHash:String(st.pinHash||''),theme:st.theme||'',accent:st.accent||'',clip:!!st.clip,roll:st.roll!==false,checkin:st.checkin||'',goalInfo:(st.goalInfo&&typeof st.goalInfo==='object')?st.goalInfo:{},payday:+st.payday||1,home:(st.home&&typeof st.home==='object')?st.home:null,cardInfo:(st.cardInfo&&typeof st.cardInfo==='object')?st.cardInfo:{},payMethods:Array.isArray(st.payMethods)?st.payMethods:[],splitGroups:Array.isArray(st.splitGroups)?st.splitGroups:[],moved:(st.moved&&typeof st.moved==='object')?st.moved:{}};S.settings.pics={};Object.keys(st).forEach(function(k){if(k.indexOf('pic:')===0&&typeof st[k]==='string'&&st[k].indexOf('data:image/')===0)S.settings.pics[k.slice(4)]=st[k]});
     S.goals=d.goals||[];S.splits=d.splits||[];S.trips=d.trips||[];S.receipts=d.receipts||{};S.assets=d.assets||[];S.claims=d.claims||[];S.recapOn=!!d.recapOn;S.backupOn=!!d.backupOn;S.archYears=d.archYears||[];
-    S.appUrl=d.appUrl||'';S.sheetUrl=d.sheetUrl||'';S.ai=!!d.ai;online=true;applyPending();syncCicilan();applyCats();syncPin();syncTheme();bootEnd();saveLocal();render();syncStatus();setTimeout(clipAuto,600);setTimeout(autoTrust,400);setTimeout(runRepeats,700);if(outbox.length)flush();
+    S.appUrl=d.appUrl||'';S.sheetUrl=d.sheetUrl||'';S.ai=!!d.ai;online=true;applyPending();syncCicilan();applyCats();syncPin();syncTheme();bootEnd();saveLocal();render();syncStatus();setTimeout(clipAuto,600);DATA_OK=true;setTimeout(tryShare,300);setTimeout(autoTrust,400);setTimeout(runRepeats,700);if(outbox.length)flush();
     if(d.recurringAdded)toast(d.recurringAdded+' monthly item(s) added automatically');
   }).catch(function(e){online=false;bootEnd();render();if(outbox.length)syncStatus();else setStatus(S.txs.length?'Offline · showing your saved copy':'Not connected: '+errMsg(e))})}
 function upsertLocal(t){if(t&&t.trip===undefined){var tr=t.type==='out'?tripOn(t.date):null;t.trip=tr?tr.id:''}var i=-1;for(var k=0;k<S.txs.length;k++)if(S.txs[k].id===t.id){i=k;break}if(i<0)S.txs.push(t);else S.txs[i]=t;saveLocal()}
@@ -2848,7 +2848,7 @@ function checkHash(){if(!HOSTED)return;var h=location.hash||'';if(h.indexOf('#co
 checkHash();window.addEventListener('hashchange',checkHash);
 
 (function(){var q='';try{q=new URLSearchParams(location.search).get('a')||''}catch(e){}if(!q)return;try{history.replaceState(null,'',location.pathname)}catch(e){}
-  if(q==='share'){setTimeout(function(){whenUnlocked(function(){setTimeout(readShared,250)})},400);return}
+  if(q==='share'){SHARE_WAIT=true;return}
   setTimeout(function(){if(pinMode||!$('#conn').classList.contains('hide'))return;if(q==='voice')openVoice();else if(q==='qr')$('#aQR').click();else if(q==='add')openForm({});else if(q==='stats')setTab('stats')},500)})();
 
 /* ---------- read text from photos & screenshots (Tesseract.js, runs on the phone) ---------- */
@@ -3600,7 +3600,14 @@ function goingOut(){EXT_AT=Date.now()}
   try{if(navigator.share){var sh=navigator.share.bind(navigator);navigator.share=function(d){goingOut();return sh(d)}}}catch(e){}})();
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;if(t.closest('input[type=file]')||t.closest('a[target=_blank]')||t.closest('a[href^="http"]')||t.closest('a[download]'))goingOut()},true);
 function whenUnlocked(fn){if(pinMode==='unlock')AFTER_UNLOCK.push(fn);else fn()}
-function runAfterUnlock(){var L=AFTER_UNLOCK;AFTER_UNLOCK=[];L.forEach(function(f){try{f()}catch(e){}})}
+function runAfterUnlock(){var L=AFTER_UNLOCK;AFTER_UNLOCK=[];L.forEach(function(f){try{f()}catch(e){}});setTimeout(tryShare,300)}
+/* a receipt shared from another app waits until Stack is unlocked and your data is loaded */
+var SHARE_WAIT=false,DATA_OK=false,SHARE_BUSY=false;
+function tryShare(){if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||!$('#conn').classList.contains('hide')||!(DATA_OK||(S.txs&&S.txs.length)))return;
+  SHARE_WAIT=false;SHARE_BUSY=true;toast('Opening what you shared…');setTimeout(function(){SHARE_BUSY=false;readShared()},200)}
+function checkShareCache(){if(!window.caches)return;caches.open('stack-share').then(function(c){return c.match('/share-meta')}).then(function(r){if(r){SHARE_WAIT=true;tryShare()}}).catch(function(){})}
+setTimeout(checkShareCache,600);setInterval(function(){if(SHARE_WAIT)tryShare()},1500);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(checkShareCache,400)});
 function bioId(){try{return localStorage.getItem(BIO_K)||''}catch(e){return ''}}
 function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a}
 function b64u(buf){var s='',b=new Uint8Array(buf);for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
