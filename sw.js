@@ -1,6 +1,6 @@
 /* Stack offline helper: keeps the app screen available without internet.
    Your money data is never cached here; it syncs with your Google Sheet. */
-var CACHE = 'stack-v3';
+var CACHE = 'stack-v4';
 var SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -27,6 +27,7 @@ self.addEventListener('fetch', function (e) {
           jobs.push(c.put('/share-file-' + i, new Response(f, { headers: { 'Content-Type': f.type || 'application/octet-stream' } })));
         });
         jobs.push(c.put('/share-meta', new Response(JSON.stringify(meta), { headers: { 'Content-Type': 'application/json' } })));
+        jobs.push(c.put('/share-last', new Response(JSON.stringify({ at: meta.at, files: meta.files, text: meta.text ? meta.text.length : 0 }), { headers: { 'Content-Type': 'application/json' } })));
         return Promise.all(jobs);
       });
     }).then(function () { return Response.redirect('/?a=share', 303); }, function () { return Response.redirect('/?a=share', 303); }));

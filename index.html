@@ -693,6 +693,7 @@ html,body{overscroll-behavior-y:contain}
 .grpbill em.in{color:var(--in)}.grpbill em.add{color:var(--cyan)}
 .emopick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.emopick button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(var(--fg),.04);font-size:20px;cursor:pointer}.emopick button.on{border-color:var(--cyan);background:rgba(var(--cyanRGB),.14)}
 
+.sharediag{border-radius:16px;border:1px solid var(--line);padding:4px 12px}.sharediag>div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}.sharediag>div:first-child{border-top:none}.sharediag span{color:var(--mute)}
 .fshare{margin:10px 0 2px;display:flex;flex-direction:column;gap:8px}
 .fshare .btn.sm{height:36px;font-size:13px}
 .shmatch{padding:10px 12px;border-radius:14px;background:rgba(255,192,69,.1);border:1px solid rgba(255,192,69,.3);font-size:13px;line-height:1.45}.shmatch .btn{margin-top:8px;width:100%}
@@ -1113,6 +1114,8 @@ body.light .ztravel{background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#0c
     <h3 class="h3">Split links</h3>
     <p class="help" style="margin-top:0">Your friends' link page talks to your Sheet through this address. You paste it into the link page once (see the setup steps).</p>
     <div class="lkurl"><input id="lkUrl" readonly aria-label="Web app address"><button type="button" class="btn ghost" id="lkCopy">Copy</button></div>
+    <h3 class="h3">Sharing check</h3>
+    <div class="sharediag" id="shareDiag"></div>
     <div class="frow"><button type="button" class="btn pri" id="sSave2">Save</button></div>
     <h2 style="margin-top:22px">Weekly recap email</h2>
     <label class="check"><input type="checkbox" id="sRecap"> Email me a recap every Monday morning</label>
@@ -1906,7 +1909,7 @@ function openSet(){$('#sPayday').innerHTML='<option value="1">The 1st (calendar 
   $('#sRulesTxt').textContent='Stack has learned '+Object.keys(S.rules).length+' shop-to-category matches from your edits.';
   $('#sInfo').textContent=(online?'Saved in your Google Sheet. ':'Not connected right now. ')+S.txs.length+' transactions, '+S.accounts.length+' accounts.';
   var a=$('#sSheet');if(/^https:\/\//.test(S.sheetUrl)){a.href=S.sheetUrl;a.classList.remove('hide')}else a.classList.add('hide');
-  renderCatSettings();renderCbList();pinSettingsUI();$('#sBackup').checked=!!S.backupOn;archUI();$('#sClip').checked=!!S.settings.clip;$('#sRoll').checked=S.settings.roll!==false;applyTheme();$('#sMe').value=S.settings.myName||'';$('#sPay').value=S.settings.payInfo||'';renderPM();$('#lkUrl').value=(conn&&conn.url)||S.appUrl||'Connect this device first';$('#sFriends').value=(S.settings.friends||[]).join(', ');$('#sRecap').checked=!!S.recapOn;
+  renderCatSettings();renderCbList();pinSettingsUI();$('#sBackup').checked=!!S.backupOn;archUI();$('#sClip').checked=!!S.settings.clip;$('#sRoll').checked=S.settings.roll!==false;applyTheme();$('#sMe').value=S.settings.myName||'';$('#sPay').value=S.settings.payInfo||'';shareDiag();renderPM();$('#lkUrl').value=(conn&&conn.url)||S.appUrl||'Connect this device first';$('#sFriends').value=(S.settings.friends||[]).join(', ');$('#sRecap').checked=!!S.recapOn;
   $('#csvOut').classList.add('hide');var sp0=setPayload();sp0.cats=readCats();setSnap=JSON.stringify(sp0);$('#sSavedTxt').textContent='Changes save automatically.';openSheet('#setBg')}
 function saveSplitSettings(){S.settings.myName=$('#sMe').value.trim().slice(0,40);S.settings.payInfo=$('#sPay').value.trim().slice(0,400);
   S.settings.friends=$('#sFriends').value.split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,40);saveLocal();
@@ -2848,7 +2851,7 @@ function checkHash(){if(!HOSTED)return;var h=location.hash||'';if(h.indexOf('#co
 checkHash();window.addEventListener('hashchange',checkHash);
 
 (function(){var q='';try{q=new URLSearchParams(location.search).get('a')||''}catch(e){}if(!q)return;try{history.replaceState(null,'',location.pathname)}catch(e){}
-  if(q==='share'){SHARE_WAIT=true;return}
+  if(q==='share'){SHARE_WAIT=true;SHARE_ASKED=true;return}
   setTimeout(function(){if(pinMode||!$('#conn').classList.contains('hide'))return;if(q==='voice')openVoice();else if(q==='qr')$('#aQR').click();else if(q==='add')openForm({});else if(q==='stats')setTab('stats')},500)})();
 
 /* ---------- read text from photos & screenshots (Tesseract.js, runs on the phone) ---------- */
@@ -3602,11 +3605,18 @@ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)r
 function whenUnlocked(fn){if(pinMode==='unlock')AFTER_UNLOCK.push(fn);else fn()}
 function runAfterUnlock(){var L=AFTER_UNLOCK;AFTER_UNLOCK=[];L.forEach(function(f){try{f()}catch(e){}});setTimeout(tryShare,300)}
 /* a receipt shared from another app waits until Stack is unlocked and your data is loaded */
-var SHARE_WAIT=false,DATA_OK=false,SHARE_BUSY=false;
+var SHARE_WAIT=false,DATA_OK=false,SHARE_BUSY=false,SHARE_ASKED=false;
 function tryShare(){if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||!$('#conn').classList.contains('hide')||!(DATA_OK||(S.txs&&S.txs.length)))return;
   SHARE_WAIT=false;SHARE_BUSY=true;toast('Opening what you shared…');setTimeout(function(){SHARE_BUSY=false;readShared()},200)}
+function shareDiag(){var el=$('#shareDiag');if(!el)return;var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}
+  var app=/^android-app:/.test(document.referrer||'')||sa,h='<div><span>App mode</span><b>'+(sa?'✓ Full app':'✗ Browser mode')+'</b></div>';
+  h+=sa?'':'<p class="help" style="margin:4px 0 8px">Stack is opening like a browser tab (you\'ll see an address bar). Android only passes shared receipts to the full app. Fix the app link: see the steps Claude gave you about assetlinks.json and .nojekyll.</p>';
+  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>15 Dec · share fix 2</b></div>';
+  el.innerHTML=h;if(!window.caches){$('#shareLast').textContent='Not available here';return}
+  caches.open('stack-share').then(function(c){return c.match('/share-last')}).then(function(r){return r?r.json():null}).then(function(m){$('#shareLast').textContent=m?(dayName(new Date(m.at).toISOString().slice(0,10))+' '+new Date(m.at).toTimeString().slice(0,5)+' · '+(m.files&&m.files.length?m.files.map(function(f){return f.type||'file'}).join(', '):m.text?'text':'empty')):'Nothing has reached Stack yet'}).catch(function(){$('#shareLast').textContent='Could not check'})}
 function checkShareCache(){if(!window.caches)return;caches.open('stack-share').then(function(c){return c.match('/share-meta')}).then(function(r){if(r){SHARE_WAIT=true;tryShare()}}).catch(function(){})}
-setTimeout(checkShareCache,600);setInterval(function(){if(SHARE_WAIT)tryShare()},1500);
+setTimeout(checkShareCache,600);
+setTimeout(function(){var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}if(SHARE_ASKED&&!sa)toast('Stack opened in browser mode, so the receipt didn\'t come through. See Settings → Sharing check.')},2500);setInterval(function(){if(SHARE_WAIT)tryShare()},1500);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(checkShareCache,400)});
 function bioId(){try{return localStorage.getItem(BIO_K)||''}catch(e){return ''}}
 function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a}
