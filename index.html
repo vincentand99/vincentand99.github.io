@@ -3658,7 +3658,7 @@ function tryShare(){if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||!$('#conn').cl
 function shareDiag(){var el=$('#shareDiag');if(!el)return;var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}
   var app=/^android-app:/.test(document.referrer||'')||sa,h='<div><span>App mode</span><b>'+(sa?'✓ Full app':'✗ Browser mode')+'</b></div>';
   h+=sa?'':'<p class="help" style="margin:4px 0 8px">Stack is opening like a browser tab (you\'ll see an address bar). Android only passes shared receipts to the full app. Fix the app link: see the steps Claude gave you about assetlinks.json and .nojekyll.</p>';
-  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>15 Dec · stories + map</b></div>';
+  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>19 Dec · statement fix</b></div>';
   el.innerHTML=h;if(!window.caches){$('#shareLast').textContent='Not available here';return}
   caches.open('stack-share').then(function(c){return c.match('/share-last')}).then(function(r){return r?r.json():null}).then(function(m){$('#shareLast').textContent=m?(dayName(new Date(m.at).toISOString().slice(0,10))+' '+new Date(m.at).toTimeString().slice(0,5)+' · '+(m.files&&m.files.length?m.files.map(function(f){return f.type||'file'}).join(', '):m.text?'text':'empty')):'Nothing has reached Stack yet'}).catch(function(){$('#shareLast').textContent='Could not check'})}
 function checkShareCache(){if(!window.caches)return;caches.open('stack-share').then(function(c){return c.match('/share-meta')}).then(function(r){if(r){SHARE_WAIT=true;tryShare()}}).catch(function(){})}
@@ -3753,7 +3753,7 @@ $('#zTravel').addEventListener('click',function(e){var b=e.target.closest('butto
 var ST={cards:[],i:0,timer:null,kind:'',key:''},STG=[['#2f4bff','#00b4ff'],['#ff4f8b','#ff9a8b'],['#7f00ff','#00ffa3'],['#047857','#34d399'],['#ff512f','#ffb347'],['#0052d4','#65c7f7'],['#c026d3','#ff4fd8']];
 var VIBE={Food:'Food lover',Transport:'Always on the move',Shopping:'Shopaholic-ish',Groceries:'Home chef',Fun:'Life of the party',Entertainment:'Life of the party',Subscriptions:'Streaming royalty',Bills:'Bill boss',Health:'Self-care mode',Beauty:'Glow-up mode',Travel:'Jet-setter',Coffee:'Caffeine powered'};
 function stHide(){try{return localStorage.getItem('stack-story-hide')==='1'}catch(e){return false}}
-function stAmt(v){return stHide()?'Rp •••':fmt(v)}
+function storyAmt(v){return stHide()?'Rp •••':fmt(v)}
 function weekRange(back){var d=new Date(today()+'T12:00:00'),dow=(d.getDay()+6)%7,mon=addDays(today(),-dow-7*back);return {a:mon,b:addDays(mon,6)}}
 function spendIn(a,b){return S.txs.concat(S.arch||[]).filter(function(t){return t.type==='out'&&val(t)>0&&t.date>=a&&t.date<=b&&['payback','payment','backup','cicilan'].indexOf(t.src)<0})}
 function storyCards(kind){var a,b,pa,pb,label,plabel;
@@ -3762,20 +3762,20 @@ function storyCards(kind){var a,b,pa,pb,label,plabel;
   var L=spendIn(a,b),P=spendIn(pa,pb),tot=0,ptot=0;L.forEach(function(t){tot+=val(t)});P.forEach(function(t){ptot+=val(t)});
   var C=[];if(!L.length)return C;
   var ch=ptot>0?Math.round((tot-ptot)/ptot*100):0;
-  C.push({k:label,emo:'💸',h:'You spent',big:stAmt(tot),sub:ptot>0?(ch<0?Math.abs(ch)+'% less than '+plabel+' 👏':ch>0?ch+'% more than '+plabel:'Same as '+plabel):L.length+' spends'});
+  C.push({k:label,emo:'💸',h:'You spent',big:storyAmt(tot),sub:ptot>0?(ch<0?Math.abs(ch)+'% less than '+plabel+' 👏':ch>0?ch+'% more than '+plabel:'Same as '+plabel):L.length+' spends'});
   var g={};L.forEach(function(t){var k=normKey(t.title);if(!k)return;(g[k]=g[k]||{n:0,v:0,t:t.title,c:t.cat});g[k].n++;g[k].v+=val(t)});
   var top=null;Object.keys(g).forEach(function(k){if(g[k].n>=2&&(!top||g[k].n>top.n||(g[k].n===top.n&&g[k].v>top.v)))top=g[k]});
-  if(top)C.push({k:'Top spot',emo:catEmo(top.c),h:top.t,sub:top.n+' visits · '+stAmt(top.v),sub2:top.n>=5?'Basically your second office.':top.n>=3?'A regular.':'Twice is a pattern.'});
+  if(top)C.push({k:'Top spot',emo:catEmo(top.c),h:top.t,sub:top.n+' visits · '+storyAmt(top.v),sub2:top.n>=5?'Basically your second office.':top.n>=3?'A regular.':'Twice is a pattern.'});
   var cc={};L.forEach(function(t){cc[t.cat]=(cc[t.cat]||0)+val(t)});var cs=Object.keys(cc).sort(function(x,y){return cc[y]-cc[x]});
   if(cs.length)C.push({k:'Vibe of the '+(kind==='week'?'week':'month'),emo:catEmo(cs[0]),h:VIBE[cs[0]]||(cs[0]+' fan'),sub:cs[0]+' was '+Math.round(cc[cs[0]]/tot*100)+'% of your spending',pills:cs.slice(0,3).map(function(c){return catEmo(c)+' '+c+' '+Math.round(cc[c]/tot*100)+'%'})});
   var days=[],d=a;while(d<=b&&d<=today()){days.push(d);d=addDays(d,1)}var sp={};L.forEach(function(t){sp[t.date]=1});var ns=days.filter(function(x){return !sp[x]}).length,run=0,best=0;days.forEach(function(x){if(!sp[x]){run++;best=Math.max(best,run)}else run=0});
   C.push({k:'No-spend days',emo:ns?'🧘':'🔥',h:ns?ns+' no-spend day'+(ns>1?'s':''):'Zero no-spend days',sub:ns?(best>1?'Longest streak: '+best+' days in a row':'Every one counts.'):'Busy '+(kind==='week'?'week':'month')+'! Try one next time.'});
   var big=null;L.forEach(function(t){if(!big||val(t)>val(big))big=t});
-  if(big)C.push({k:'Biggest spend',emo:'👑',h:big.title||big.cat,big:stAmt(val(big)),sub:dayName(big.date)});
+  if(big)C.push({k:'Biggest spend',emo:'👑',h:big.title||big.cat,big:storyAmt(val(big)),sub:dayName(big.date)});
   var sps=(S.splits||[]).filter(function(r){return r.date>=a&&r.date<=b}),owed=0;sps.forEach(function(r){try{owed+=splitOwed(r).owed}catch(e){}});
-  if(sps.length)C.push({k:'Split life',emo:'🍣',h:sps.length+' bill'+(sps.length>1?'s':'')+' split',sub:owed>0.5?stAmt(owed)+' still coming back to you':'Everyone paid you back 🎉'});
+  if(sps.length)C.push({k:'Split life',emo:'🍣',h:sps.length+' bill'+(sps.length>1?'s':'')+' split',sub:owed>0.5?storyAmt(owed)+' still coming back to you':'Everyone paid you back 🎉'});
   if(kind==='month'){var inc=0;S.txs.concat(S.arch||[]).forEach(function(t){if(t.type==='in'&&t.date>=a&&t.date<=b)inc+=val(t)});
-    if(inc>0){var sv=inc-tot;C.push({k:'Saved',emo:sv>=0?'🏦':'🫣',h:sv>=0?'You kept '+Math.round(sv/inc*100)+'% of what came in':'Spent more than came in',big:stHide()?'':stAmt(Math.abs(sv)),sub:sv>=0?'Future you says thanks.':'Next month is a fresh start.'})}}
+    if(inc>0){var sv=inc-tot;C.push({k:'Saved',emo:sv>=0?'🏦':'🫣',h:sv>=0?'You kept '+Math.round(sv/inc*100)+'% of what came in':'Spent more than came in',big:stHide()?'':storyAmt(Math.abs(sv)),sub:sv>=0?'Future you says thanks.':'Next month is a fresh start.'})}}
   C.push({k:kind==='week'?'See you next Monday':'That\'s a wrap',emo:'✨',h:kind==='week'?'Have a great week':'On to the next one',sub:'Made with Stack'});
   return C}
 function fmtD(d){return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
