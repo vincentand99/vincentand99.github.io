@@ -734,7 +734,21 @@ body.light .ztravel{background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#0c
 
 .hhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.hhead h2{margin:0}.hhead .chip{font-size:12px;padding:5px 10px}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.setrow small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
-.tog{min-width:62px}.stfix{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(var(--fg),.05);border:1px solid var(--line);font-weight:400}.stfix input{margin-top:3px;width:18px;height:18px;flex:none}.stfix small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.tog.on{background:var(--brand);color:#fff;border-color:transparent}
+.tog{min-width:62px}
+.cred[data-ctc]{cursor:pointer}.cred[data-ctc] .ctop b:after{content:" ›";color:var(--mute)}
+.sisec{margin:16px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--line)}.sisec b{font-size:14px}.sisec small{display:block;color:var(--mute);font-size:12px}
+.sitot{display:flex;justify-content:space-between;margin-top:6px}.sitot b{font-size:15px}
+.siact{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.siact select,.ctact select,.sti small select{width:auto!important;max-width:60%;min-height:0!important;height:auto!important;flex:0 1 auto}.siact .chip,.ctact .chip{flex:none}.siact select,.sti small select{background:rgba(var(--fg),.06);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:4px 8px;font:inherit;font-size:12.5px}
+.sixtra{align-items:flex-start}.siact .chip.on{background:var(--brand);color:#fff;border-color:transparent}
+.ctchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.ctchips .chip.on{background:var(--brand);color:#fff;border-color:transparent}
+.ctday{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin:14px 0 2px}
+.ctrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line)}
+.ctmain{display:flex;align-items:center;gap:10px;padding:8px 0;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0}
+.ctmain .badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex:none}
+.ctt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ctt small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctmore{margin-left:4px}.ctact{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;padding:0 0 10px 44px}
+.ctact select{background:rgba(var(--fg),.06);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:5px 10px;font:inherit;font-size:13px}.ctdel{color:var(--out)}
+body.compact .ctmain{padding:4px 0}body.compact .ctmain .badge{width:28px;height:28px;font-size:14px}.stfix{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(var(--fg),.05);border:1px solid var(--line);font-weight:400}.stfix input{margin-top:3px;width:18px;height:18px;flex:none}.stfix small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.tog.on{background:var(--brand);color:#fff;border-color:transparent}
 .zstory{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:20px;color:#fff;font:inherit;text-align:left;cursor:pointer;background:linear-gradient(120deg,#7f00ff,#ff4f8b,#ffb347);background-size:200% 100%;animation:stgl 6s ease infinite;box-shadow:0 8px 24px -10px rgba(255,79,139,.6)}
 .zstory b{display:block;font-size:15px}.zstory small{opacity:.85;font-size:12.5px}.szr{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);border:2px solid #fff;font-size:14px;flex:none}
 @keyframes stgl{0%,100%{background-position:0 0}50%{background-position:100% 0}}
@@ -1039,16 +1053,25 @@ body.compact .spc2{padding:8px 12px;margin-top:6px;border-radius:14px}body.compa
   </div>
 </div>
 
+<!-- Spending on one card -->
+<div class="sbg" id="ctBg">
+  <div class="sheet">
+    <h2><span id="ctHead">Card</span><button type="button" class="ic" data-close aria-label="Close">✕</button></h2>
+    <div id="ctBody"></div>
+    <div class="frow"><span style="flex:1"></span><button type="button" class="btn pri" data-close>Done</button></div>
+  </div>
+</div>
+
 <!-- Import card statement -->
 <div class="sbg" id="stiBg">
   <div class="sheet">
-    <h2>Import card statement<button type="button" class="ic" data-close aria-label="Close">✕</button></h2>
+    <h2>Sync card statement<button type="button" class="ic" data-close aria-label="Close">✕</button></h2>
     <div class="two">
       <div class="f"><label for="stiCard">Card</label><select id="stiCard"></select></div>
       <div class="f hide" id="stiCloseWrap"><label for="stiClose">Statement date</label><input type="date" id="stiClose"></div>
     </div>
     <div id="stiIntro">
-      <p class="help">Upload the e-statement PDF your bank emails you (or a screenshot of it). Stack lists every purchase, skips the ones you already logged and payments, and adds the rest to this card.</p>
+      <p class="help">Upload the e-statement PDF your bank emails you (or a screenshot of it). The statement is the real bill, so Stack makes this card match it: adds what's missing, fixes amounts, logs card payments, and shows anything in Stack that isn't on the bill so you can move or delete it.</p>
       <button type="button" class="btn pri" id="stiPick" style="width:100%">Choose PDF or screenshot</button>
       <input type="file" id="stiFile" accept="application/pdf,.pdf,image/*" class="hide">
     </div>
@@ -1560,7 +1583,7 @@ function inMonth(m){return S.txs.concat(S.arch||[]).filter(function(t){return ty
 function acctById(id){for(var i=0;i<S.accounts.length;i++)if(S.accounts[i].id===id)return S.accounts[i];return null}
 function acctName(id){var a=acctById(id);return a?a.name:(id?'Removed account':'')}
 function acctByKind(kind){for(var i=0;i<S.accounts.length;i++)if(S.accounts[i].kind===kind)return S.accounts[i].id;return S.accounts.length?S.accounts[0].id:''}
-function balAt(id,d){var a=acctById(id),b=a?(+a.opening||0):0;S.txs.forEach(function(t){if(typeof t.date!=='string'||t.date>d)return;var v=val(t);
+function acctBalAt(id,d){var a=acctById(id),b=a?(+a.opening||0):0;S.txs.forEach(function(t){if(typeof t.date!=='string'||t.date>d)return;var v=val(t);
   if(t.acct===id){if(t.type==='in')b+=v;else if(t.type==='out'||t.type==='transfer')b-=v;else if(t.type==='credit'&&t.kind==='Loan')b+=v}
   if(t.type==='transfer'&&t.toAcct===id)b+=v});return b}
 function acctBal(id){var a=acctById(id),b=a?(+a.opening||0):0;S.txs.forEach(function(t){var v=val(t);
@@ -3079,7 +3102,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-payc
 
 function renderCardsPanel(){var cards=S.accounts.filter(isCard),plans=S.txs.filter(function(t){return isPlan(t)&&paidOf(t)<val(t)-0.5}),h='';
   cards.forEach(function(a){var owe=cardOwed(a.id),ci=cardInfo(a.id),lim=+ci.limit||0,st=+ci.stmt||0,r=st?stmtRange(st):null,ps=plans.filter(function(p){return p.acct===a.id});
-    h+='<div class="cred card"><div class="ctop"><div><b>💳 '+esc(a.name)+'</b><small>'+esc(a.kind)+(lim?' · limit '+esc(fmt(lim)):'')+(st?' · statement on the '+st+(st===1?'st':st===2?'nd':st===3?'rd':'th'):'')+'</small></div>'+'<span class="inrow" style="gap:6px">'+(st?'<button class="chip" data-stv="'+esc(a.id)+'">Statement</button>':'')+'<button class="chip" data-sti="'+esc(a.id)+'">Import</button>'+(owe>0.5?'<button class="chip" data-paycard="'+esc(a.id)+'">Pay</button>':'')+'</span></div>'+
+    h+='<div class="cred card" data-ctc="'+esc(a.id)+'" role="button" tabindex="0" aria-label="See spending on '+esc(a.name)+'"><div class="ctop"><div><b>💳 '+esc(a.name)+'</b><small>'+esc(a.kind)+(lim?' · limit '+esc(fmt(lim)):'')+(st?' · statement on the '+st+(st===1?'st':st===2?'nd':st===3?'rd':'th'):'')+'</small></div>'+'<span class="inrow" style="gap:6px">'+(st?'<button class="chip" data-stv="'+esc(a.id)+'">Statement</button>':'')+'<button class="chip" data-sti="'+esc(a.id)+'">Import</button>'+(owe>0.5?'<button class="chip" data-paycard="'+esc(a.id)+'">Pay</button>':'')+'</span></div>'+
       (lim?'<div class="bar"><i style="width:'+Math.min(100,owe/lim*100)+'%;background:'+(owe>lim*0.8?'var(--out)':'var(--cr)')+'"></i></div>':'')+
       '<small><b class="money">'+esc(fmt(owe))+'</b> owed'+(lim?' · '+Math.round(owe/lim*100)+'% of limit':'')+(st?' · open statement (closes '+esc(dayName(stmtClose(st,today())))+'): '+esc(fmt(stmtTotal(a.id,stmtClose(st,today())))):'')+(st&&+ci.due&&stmtTotal(a.id,lastClose(st))-stmtPaid(a.id,lastClose(st))>0.5?'<br><span class="a-out">Last statement: '+esc(fmt(stmtTotal(a.id,lastClose(st))-stmtPaid(a.id,lastClose(st))))+' due '+esc(dayName(dueFor(lastClose(st),+ci.due)))+'</span>':'')+'</small>'+
       ps.map(function(p){return '<div class="cic" data-id="'+esc(p.id)+'"><span>↻ '+esc(p.title)+'</span><small>'+esc(planText(p))+'</small></div>'}).join('')+'</div>'});
@@ -3163,44 +3186,124 @@ function siRead(f,pw){var isPdf=/pdf$/i.test(f.type||'')||/\.pdf$/i.test(f.name|
   job.then(function(res){busy(false);siBuild(parseStatement(res.text,today()))}).catch(function(err){busy(false);
     if(err&&err.name==='PasswordException'){$('#stiPwWrap').classList.remove('hide');$('#stiPwTxt').textContent=pw?'That password didn\'t work. Try again.':'This statement is locked. Banks usually use your date of birth (e.g. 25121995) or what their email says.';$('#stiPw').focus();return}
     toast('Could not read that statement: '+errMsg(err).slice(0,70))})}
-function siBuild(r){var id=$('#stiCard').value,day=+cardInfo(id).stmt||0,plans=S.txs.filter(function(t){return isPlan(t)&&t.acct===id}),used={};
+function siPayFrom(){var b=lastAcct('transfer');if(!b||isCard(b))b=acctByKind('Bank');if(!b||isCard(b)){var c=S.accounts.filter(function(x){return !isCard(x)})[0];b=c?c.id:''}return b}
+function siBuild(r){var id=$('#stiCard').value,day=+cardInfo(id).stmt||0,plans=S.txs.filter(function(t){return isPlan(t)&&t.acct===id}),used={},near=function(a,b,n){return dayDiff(a,b)<=n};
   if(!r.rows.length){toast('No transactions found. Try the PDF from your bank\'s email, or a clearer screenshot.');return}
-  var maxD=r.rows.reduce(function(m,x){return x.date>m?x.date:m},'');var close=r.close||(day?stmtClose(day,maxD):maxD);
-  r.rows.forEach(function(x){var tp=x.kind==='refund'?'in':'out',d=null;
-    S.txs.forEach(function(t){if(d||used[t.id])return;if(t.acct===id&&t.type===tp&&Math.abs(val(t)-x.amt)<1&&dayDiff(t.date,x.date)<=4)d=t});
-    if(d)used[d.id]=1;x.dup=d;
-    if(!d&&tp==='out'){S.txs.forEach(function(t){if(!x.maybe&&t.type==='out'&&t.acct!==id&&Math.abs(val(t)-x.amt)<1&&dayDiff(t.date,x.date)<=2)x.maybe=t})}
-    x.on=!d&&!x.maybe&&x.kind!=='pay'&&!(x.kind==='cic'&&plans.length);
-    x.note=d?'Already in Stack ✓':x.maybe?'Maybe logged from '+acctName(x.maybe.acct):x.kind==='pay'?'Card payment, not a spend (log it with Pay from your bank)':x.kind==='cic'?(plans.length?'Already tracked as cicilan':'Installment'):x.kind==='refund'?'Refund':x.kind==='fee'?'Fee / interest':''});
-  var free=r.rows.filter(function(x){return !x.dup&&(x.kind==='buy'||x.kind==='fee')});
-  free.forEach(function(x,i){if(x.dup)return;for(var j=i+1;j<free.length;j++){var y=free[j];if(y.dup||dayDiff(x.date,y.date)>1)continue;var sum=x.amt+y.amt,hit=null;
-      S.txs.forEach(function(t){if(!hit&&!used[t.id]&&t.acct===id&&t.type==='out'&&Math.abs(val(t)-sum)<1&&dayDiff(t.date,x.date)<=3)hit=t});
-      if(hit){used[hit.id]=1;[x,y].forEach(function(z,k){z.dup=hit;z.maybe=null;z.on=false;z.note='Already in Stack ✓ ('+(hit.title||'')+', '+fmtNum(val(hit))+' = '+fmtNum(x.amt)+' + '+fmtNum(y.amt)+')'});break}}});
-  var maxD2=r.rows.reduce(function(m,x){return x.date>m?x.date:m},'');
-  $('#stiPwWrap').classList.add('hide');SI={card:id,close:close,rows:r.rows,total:r.total,cut:maxD2,fix:true};$('#stiClose').value=close;$('#stiCloseWrap').classList.remove('hide');siRender();$('#stiIntro').classList.add('hide');$('#stiRes').classList.remove('hide');$('#stiGo').classList.remove('hide')}
-function siRender(){if(!SI)return;var n=0,sum=0,dup=0;SI.rows.forEach(function(x){if(x.on){n++;sum+=x.kind==='refund'?-x.amt:x.amt}if(x.dup)dup++});
-  var after=0;SI.rows.forEach(function(x){if(x.kind==='pay')return;if(x.on||x.dup||(x.kind==='cic'&&x.note.indexOf('Already')===0))after+=x.kind==='refund'?-x.amt:x.amt});
-  $('#stiSum').innerHTML='<b>'+SI.rows.length+' lines found</b> · '+n+' to add ('+esc(fmt(sum))+')'+(dup?' · '+dup+' already in Stack':'')+(SI.total?'<br><small>Statement says '+esc(fmt(SI.total))+'. Ticked + already-in-Stack items: '+esc(fmt(after))+(Math.abs(after-SI.total)>1?' (the rest is usually last month\'s balance or payments)':' ✓ matches')+'</small>':'');
-  $('#stiList').innerHTML=SI.rows.map(function(x,i){return '<label class="sti'+(x.dup?' dup':'')+'"><input type="checkbox" data-sii="'+i+'"'+(x.on?' checked':'')+(x.kind==='pay'?' disabled':'')+'><span>'+esc(x.title)+'<small>'+esc(dayName(x.date))+(x.note?' · '+esc(x.note):'')+'</small></span><b class="num'+(x.kind==='refund'||x.kind==='pay'?' a-in':'')+'">'+(x.kind==='refund'||x.kind==='pay'?'+':'')+esc(fmt(x.amt))+'</b></label>'}).join('');
-  var ow=siOwed();if(SI.total&&ow!==null&&Math.abs(ow-SI.total)>1)$('#stiSum').innerHTML+='<label class="stfix"><input type="checkbox" id="stiFix"'+(SI.fix?' checked':'')+'><span><b>Make Stack match this statement</b><small>After this import, Stack would say you owed '+esc(fmt(ow))+' on '+esc(dayName(SI.cut))+', but the statement says '+esc(fmt(SI.total))+'. Tick to fix the card\'s starting balance so they match. Spends after the statement stay as they are.</small></span></label>';
-  $('#stiGo').textContent=n?'Import '+n:'Mark statement only'}
-function siOwed(){if(!SI||!SI.cut)return null;var add=0;SI.rows.forEach(function(x){if(x.on&&x.date<=SI.cut)add+=x.kind==='refund'?-x.amt:x.amt});return Math.round(-balAt(SI.card,SI.cut)+add)}
-$('#stiSum').addEventListener('change',function(e){if(e.target.id==='stiFix'&&SI)SI.fix=e.target.checked});
+  var maxD=r.rows.reduce(function(m,x){return x.date>m?x.date:m},''),buys=r.rows.filter(function(x){return x.kind!=='pay'}),minD=buys.reduce(function(m,x){return !m||x.date<m?x.date:m},'')||maxD,close=r.close||(day?stmtClose(day,maxD):maxD),wrong=[];
+  var best=function(x,ok){var b=null,bd=99;S.txs.forEach(function(t){if(used[t.id]||!ok(t))return;var d=dayDiff(t.date,x.date);if(d<bd){bd=d;b=t}});return b};
+  r.rows.forEach(function(x){x.st='';x.on=false;x.note='';x.t=null;x.from='';x.was=null;x.moveFrom=''});
+  /* 1. exact matches on this card */
+  r.rows.forEach(function(x){if(x.kind==='pay')return;var tp=x.kind==='refund'?'in':'out',t=best(x,function(t){return t.acct===id&&t.type===tp&&Math.abs(val(t)-x.amt)<1&&near(t.date,x.date,4)});if(t){used[t.id]=1;x.st='dup';x.t=t}});
+  /* 2. card payments */
+  r.rows.forEach(function(x){if(x.kind!=='pay')return;var t=best(x,function(t){return t.type==='transfer'&&t.toAcct===id&&Math.abs(val(t)-x.amt)<1&&near(t.date,x.date,5)});
+    if(t){used[t.id]=1;x.st='paydone';x.t=t;return}
+    var w=best(x,function(t){return t.acct===id&&t.type==='out'&&Math.abs(val(t)-x.amt)<1&&near(t.date,x.date,3)&&(ST_PAY.test(t.title||'')||t.src==='stmt')});
+    if(w){used[w.id]=1;wrong.push(w)}x.st='pay';x.on=true;x.from=siPayFrom()});
+  /* 3. two statement lines = one Stack entry (ride + tip) */
+  var free=r.rows.filter(function(x){return !x.st&&(x.kind==='buy'||x.kind==='fee')});
+  free.forEach(function(x,i){if(x.st)return;for(var j=i+1;j<free.length;j++){var y=free[j];if(y.st||!near(x.date,y.date,1))continue;var sum=x.amt+y.amt,
+      hit=best(x,function(t){return t.acct===id&&t.type==='out'&&Math.abs(val(t)-sum)<1&&near(t.date,x.date,3)});
+      if(hit){used[hit.id]=1;[x,y].forEach(function(z){z.st='dup';z.t=hit;z.note=(hit.title||'')+' '+fmtNum(val(hit))+' = '+fmtNum(x.amt)+' + '+fmtNum(y.amt)});break}}});
+  /* 4. same spend, different amount -> statement amount wins */
+  r.rows.forEach(function(x){if(x.st||x.kind==='pay'||x.kind==='refund'||x.kind==='cic')return;
+    var t=null,bd=1e18;S.txs.forEach(function(s){if(used[s.id]||s.acct!==id||s.type!=='out'||s.src==='split'||s.src==='payback'||s.src==='cicilan'||!near(s.date,x.date,2))return;var d=Math.abs(val(s)-x.amt),lim=Math.max(3000,x.amt*(s.cur&&s.cur!==base()?0.25:0.12));if(d<=lim&&d<bd){bd=d;t=s}});
+    if(t){used[t.id]=1;x.st='fix';x.t=t;x.was=val(t)}});
+  /* 5. logged on another card -> move here */
+  r.rows.forEach(function(x){if(x.st||x.kind==='pay')return;var tp=x.kind==='refund'?'in':'out',t=best(x,function(t){return t.acct!==id&&t.type===tp&&isCard(t.acct)&&Math.abs(val(t)-x.amt)<1&&near(t.date,x.date,2)});
+    if(t){used[t.id]=1;x.st='move';x.t=t;x.moveFrom=t.acct;x.on=true}});
+  /* 6. the rest gets added */
+  r.rows.forEach(function(x){if(x.st)return;if(x.kind==='cic'&&plans.length){x.st='skip';x.note='Already tracked as cicilan';return}x.st='add';x.on=true});
+  /* 7. in Stack, not on the bill */
+  var cut2=addDays(maxD,-2),extra=S.txs.filter(function(t){return t.acct===id&&!used[t.id]&&wrong.indexOf(t)<0&&(t.type==='out'||t.type==='in')&&t.src!=='payback'&&!isPlan(t)&&typeof t.date==='string'&&t.date>=minD&&t.date<=maxD})
+    .sort(function(a,b){return a.date<b.date?-1:1}).map(function(t){var auto=t.date>cut2,e={t:t,act:'keep',auto:auto,to:'',dupOf:''},v=val(t);
+      var ds=r.rows.filter(function(x){return x.st==='dup'&&x.t&&x.t!==t&&x.t.type===t.type&&dayDiff(x.date,t.date)<=1});
+      ds.forEach(function(x){if(!e.dupOf&&Math.abs(x.amt-v)<=Math.max(1000,v*0.05))e.dupOf=(x.t.title||x.title)+' '+fmtNum(x.amt)});
+      for(var i=0;i<ds.length&&!e.dupOf;i++)for(var j=i+1;j<ds.length&&!e.dupOf;j++)if(ds[i].t!==ds[j].t&&Math.abs(ds[i].amt+ds[j].amt-v)<1)e.dupOf=fmtNum(ds[i].amt)+' + '+fmtNum(ds[j].amt)+' already in Stack';
+      if(e.dupOf){e.act='del';e.auto=false}return e});
+  SI={card:id,close:close,rows:r.rows,total:r.total,cut:maxD,start:minD,wrong:wrong,extra:extra};
+  $('#stiPwWrap').classList.add('hide');$('#stiClose').value=close;$('#stiCloseWrap').classList.remove('hide');siRender();$('#stiIntro').classList.add('hide');$('#stiRes').classList.remove('hide');$('#stiGo').classList.remove('hide')}
+function siOwed(){if(!SI||!SI.cut)return null;var id=SI.card,d=SI.cut,b=acctBalAt(id,d);
+  SI.rows.forEach(function(x){if(x.date>d)return;if(x.st==='add'&&x.on)b+=x.kind==='refund'?x.amt:-x.amt;else if(x.st==='fix')b-=x.amt-x.was;else if(x.st==='move')b+=x.t.type==='in'?x.amt:-x.amt;else if(x.st==='pay'&&x.on)b+=x.amt});
+  SI.wrong.forEach(function(t){if(t.date<=d)b+=val(t)});
+  SI.extra.forEach(function(e){if(e.t.date>d)return;var v=e.t.type==='in'?-val(e.t):val(e.t);b+=v});
+  return Math.round(-b)}
+function siRender(){if(!SI)return;var rows=SI.rows,cnt=function(s){return rows.filter(function(x){return x.st===s}).length},accts=S.accounts.filter(function(a){return !isCard(a)}),cards=S.accounts.filter(function(a){return isCard(a)&&a.id!==SI.card}),h='';
+  var row=function(x,i,small,right){return '<div class="sti'+(x.st==='dup'||x.st==='skip'||x.st==='paydone'?' dup':'')+'">'+(x.st==='add'?'<input type="checkbox" data-sii="'+i+'"'+(x.on?' checked':'')+' aria-label="Add '+esc(x.title)+'">':'')+'<span>'+esc(x.title)+'<small>'+small+'</small></span><b class="num'+(x.kind==='refund'||x.kind==='pay'?' a-in':'')+'">'+right+'</b></div>'};
+  var sec=function(t,n,sub){return '<div class="sisec"><b>'+t+' ('+n+')</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'};
+  var add=rows.filter(function(x){return x.st==='add'});if(add.length){h+=sec('New from the statement',add.length,'Ticked ones get added');rows.forEach(function(x,i){if(x.st==='add')h+=row(x,i,esc(dayName(x.date))+(x.kind==='fee'?' · fee':x.kind==='refund'?' · refund':x.kind==='cic'?' · installment':''),(x.kind==='refund'?'+':'')+esc(fmt(x.amt)))})}
+  var fix=rows.filter(function(x){return x.st==='fix'});if(fix.length){h+=sec('Amount fixed to match the bill',fix.length);rows.forEach(function(x,i){if(x.st==='fix')h+=row({title:x.t.title||x.title,st:'fix'},i,esc(dayName(x.t.date))+' · you typed '+esc(fmtNum(x.was))+' → bill says '+esc(fmtNum(x.amt)),esc(fmt(x.amt)))})}
+  var mv=rows.filter(function(x){return x.st==='move'});if(mv.length){h+=sec('Logged on another card, moved here',mv.length);rows.forEach(function(x,i){if(x.st==='move')h+=row({title:x.t.title||x.title,st:'move'},i,esc(dayName(x.t.date))+' · was on '+esc(acctName(x.moveFrom)),esc(fmt(x.amt)))})}
+  if(SI.extra.length){var manual=SI.extra.filter(function(e){return !e.auto}),auto=SI.extra.filter(function(e){return e.auto});
+    if(manual.length){h+=sec('In Stack but not on the bill',manual.length,'Wrong card? Move or delete it. Keep it if it\'s still coming.');
+      SI.extra.forEach(function(e,k){if(e.auto)return;var t=e.t;h+='<div class="sti sixtra"><span>'+esc(t.title||t.cat)+'<small>'+esc(dayName(t.date))+' · '+esc(t.cat||'')+(e.dupOf?'</small><small class="a-out">Looks like a double: '+esc(e.dupOf)+'. Delete is picked for you.':'')+'</small>'+
+        '<span class="siact" role="group" aria-label="What to do with '+esc(t.title||t.cat)+'">'+(cards.length?'<select data-six="'+k+'" aria-label="Move to card"><option value="">Move to…</option>'+cards.map(function(a){return '<option value="'+esc(a.id)+'"'+(e.act==='move'&&e.to===a.id?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select>':'')+
+        '<button type="button" class="chip'+(e.act==='del'?' on':'')+'" data-sixd="'+k+'" aria-pressed="'+(e.act==='del')+'">Delete</button><button type="button" class="chip'+(e.act==='keep'?' on':'')+'" data-sixk="'+k+'" aria-pressed="'+(e.act==='keep')+'">Keep</button></span></span><b class="num">'+esc(fmt(val(t)))+'</b></div>'})}
+    if(auto.length)h+='<p class="help">'+auto.length+' spend'+(auto.length>1?'s':'')+' from the last days before the cut-off stay for the next bill.</p>'}
+  var pays=rows.filter(function(x){return x.st==='pay'||x.st==='paydone'});if(pays.length){h+=sec('Card payments',pays.length);rows.forEach(function(x,i){if(x.st==='paydone')h+=row(x,i,esc(dayName(x.date))+' · already logged ✓','−'+esc(fmt(x.amt)));
+      else if(x.st==='pay')h+='<div class="sti"><span>'+esc(x.title)+'<small>'+esc(dayName(x.date))+' · paid from <select data-sip="'+i+'" aria-label="Paid from">'+accts.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===x.from?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></small></span><b class="num a-in">−'+esc(fmt(x.amt))+'</b></div>'})}
+  if(SI.wrong.length){h+=sec('Payment saved as a spend, will be removed',SI.wrong.length);SI.wrong.forEach(function(t){h+='<div class="sti dup"><span>'+esc(t.title)+'<small>'+esc(dayName(t.date))+'</small></span><b class="num">'+esc(fmt(val(t)))+'</b></div>'})}
+  var dup=rows.filter(function(x){return x.st==='dup'||x.st==='skip'});if(dup.length){h+=sec('Already in Stack ✓',dup.length);rows.forEach(function(x,i){if(x.st==='dup'||x.st==='skip')h+=row({title:x.t?(x.t.title||x.title):x.title,st:x.st},i,esc(dayName(x.date))+(x.note?' · '+esc(x.note):''),esc(fmt(x.amt)))})}
+  $('#stiList').innerHTML=h;
+  var ow=siOwed(),n=add.filter(function(x){return x.on}).length+fix.length+mv.length+pays.filter(function(x){return x.st==='pay'}).length+SI.wrong.length+SI.extra.filter(function(e){return e.act!=='keep'}).length;
+  $('#stiSum').innerHTML='<b>'+rows.length+' lines on the statement</b>'+(SI.total?'<span class="sitot"><span>Statement total</span><b class="money">'+esc(fmt(SI.total))+'</b></span><span class="sitot"><span>Stack after sync</span><b class="money">'+esc(fmt(SI.total))+' ✓</b></span><small>'+(ow!==null&&Math.abs(ow-SI.total)>1?'Stack would have said '+esc(fmt(ow))+' on '+esc(dayName(SI.cut))+', so the card\'s starting balance gets corrected. ':'')+'Spends after '+esc(dayName(SI.cut))+' stay for the next bill.</small>':'<small>No total found on the statement, so only the lines get synced.</small>');
+  $('#stiGo').textContent=n?'Sync '+n+' change'+(n>1?'s':''):'Done, all matched'}
 $('#stiPick').addEventListener('click',function(){$('#stiFile').click()});
 $('#stiFile').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(!f)return;siFile=f;siRead(f)});
 $('#stiPwGo').addEventListener('click',function(){if(siFile&&$('#stiPw').value)siRead(siFile,$('#stiPw').value)});
 $('#stiPw').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('#stiPwGo').click()}});
-$('#stiList').addEventListener('change',function(e){var b=e.target.closest('[data-sii]');if(!b||!SI)return;SI.rows[+b.dataset.sii].on=b.checked;siRender()});
+$('#stiList').addEventListener('change',function(e){if(!SI)return;var b=e.target.closest('[data-sii]');if(b){SI.rows[+b.dataset.sii].on=b.checked;siRender();return}
+  var p=e.target.closest('[data-sip]');if(p){SI.rows[+p.dataset.sip].from=p.value;return}
+  var m=e.target.closest('[data-six]');if(m){var x=SI.extra[+m.dataset.six];x.to=m.value;x.act=m.value?'move':'keep';siRender()}});
+$('#stiList').addEventListener('click',function(e){if(!SI)return;var d=e.target.closest('[data-sixd]'),k=e.target.closest('[data-sixk]');
+  if(d){var x=SI.extra[+d.dataset.sixd];x.act=x.act==='del'?'keep':'del';x.to='';siRender()}else if(k){var y=SI.extra[+k.dataset.sixk];y.act='keep';y.to='';siRender()}});
 $('#stiCard').addEventListener('change',function(){if(SI){var r={rows:SI.rows.map(function(x){return {date:x.date,desc:x.desc,title:x.title,amt:x.amt,kind:x.kind}}),total:SI.total,close:SI.close};siBuild(r)}});
-$('#stiGo').addEventListener('click',function(){if(!SI)return;var id=$('#stiCard').value,close=validDate($('#stiClose').value)?$('#stiClose').value:SI.close,add=[],mark=[],now=Date.now();
-  SI.rows.forEach(function(x,i){if(x.on){var tp=x.kind==='refund'?'in':'out',tr=tp==='out'?tripOn(x.date):null;
+$('#stiGo').addEventListener('click',function(){if(!SI)return;var id=SI.card,close=validDate($('#stiClose').value)?$('#stiClose').value:SI.close,day=+cardInfo(id).stmt||0,add=[],save=[],del=[],now=Date.now(),ow=siOwed(),keptOnBill=0;
+  var nextC=day?stmtShift(day,close,1):'';
+  SI.rows.forEach(function(x,i){
+    if(x.st==='add'&&x.on){var tp=x.kind==='refund'?'in':'out',tr=tp==='out'?tripOn(x.date):null;
       add.push({id:newId('t'),type:tp,amt:x.amt,cur:base(),fx:1,base:x.amt,title:x.title,cat:tp==='in'?'Refund':(x.kind==='fee'?'Bills':guessCat(x.title,'out')),acct:id,toAcct:'',date:x.date,note:'From card statement',src:'stmt',linkId:'',kind:'',inst:0,ts:now+i,trip:tr?tr.id:'',stmt:close})}
-    else if(x.dup&&x.dup.stmt!==close){x.dup.stmt=close;mark.push(x.dup)}});
+    else if(x.st==='pay'&&x.on&&x.from)add.push({id:newId('t'),type:'transfer',amt:x.amt,cur:base(),fx:1,base:x.amt,title:'Pay '+acctName(id),cat:'Transfer',acct:x.from,toAcct:id,date:x.date,note:'Card payment from statement',src:'stmt',linkId:'',kind:'',inst:0,ts:now+i,trip:'',stmt:''});
+    else if(x.st==='fix'){var t=x.t,was=t.cur&&t.cur!==base()?' (was '+t.cur+' '+fmtNum(+t.amt)+')':'';t.amt=x.amt;t.base=x.amt;t.cur=base();t.fx=1;if(was)t.note=((t.note||'')+was).trim();t.stmt=close;save.push(t)}
+    else if(x.st==='move'){x.t.acct=id;x.t.stmt=close;save.push(x.t)}
+    else if((x.st==='dup'||x.st==='skip')&&x.t&&x.t.stmt!==close&&x.t.acct===id&&x.t.type!=='credit'){x.t.stmt=close;if(save.indexOf(x.t)<0)save.push(x.t)}});
+  SI.wrong.forEach(function(t){del.push(t.id)});
+  if(nextC)S.txs.forEach(function(t){if(t.acct===id&&(t.type==='out'||t.type==='in')&&!isPlan(t)&&typeof t.date==='string'&&t.date>SI.cut&&t.date<=close&&t.stmt!==nextC&&add.indexOf(t)<0){t.stmt=nextC;save.push(t)}});
+  SI.extra.forEach(function(e){var t=e.t;if(e.act==='del')del.push(t.id);else if(e.act==='move'&&e.to){t.acct=e.to;t.stmt='';save.push(t)}else{if(t.date<=SI.cut)keptOnBill+=t.type==='in'?-val(t):val(t);if(nextC&&t.stmt!==nextC){t.stmt=nextC;save.push(t)}}});
+  add.forEach(function(t){S.txs.push(t)});del.forEach(function(x){removeLocal(x)});
+  var fixed=0,ac=acctById(id);if(ac&&SI.total){var owNow=Math.round(-acctBalAt(id,SI.cut)-keptOnBill);if(Math.abs(owNow-SI.total)>1){fixed=owNow-SI.total;var a2={};Object.keys(ac).forEach(function(k){a2[k]=ac[k]});a2.opening=Math.round(((+ac.opening||0)+fixed)*100)/100;S.accounts[S.accounts.indexOf(ac)]=a2;write('saveAccount',a2)}}
   var ci=cardInfo(id);if(!+ci.stmt&&close){var all={};Object.keys(S.settings.cardInfo||{}).forEach(function(k){all[k]=S.settings.cardInfo[k]});all[id]={limit:+ci.limit||0,stmt:+close.slice(8),due:+ci.due||0};S.settings.cardInfo=all;write('saveSettings',{cardInfo:all})}
-  var ow=siOwed(),fixed=0;
-  add.forEach(function(t){S.txs.push(t)});saveLocal();if(add.length)write('saveMany',add);if(mark.length)write('saveMany',mark);
-  var ac=acctById(id);if(ac&&SI.fix&&SI.total&&ow!==null&&Math.abs(ow-SI.total)>1){fixed=ow-SI.total;var a2={};Object.keys(ac).forEach(function(k){a2[k]=ac[k]});a2.opening=Math.round(((+ac.opening||0)+fixed)*100)/100;S.accounts[S.accounts.indexOf(ac)]=a2;saveLocal();write('saveAccount',a2)}
-  closeSheets();render();buzz();toast('Imported '+add.length+(mark.length?' · '+mark.length+' were already in Stack':'')+(fixed?' · balance now matches the statement ✓':''));setTimeout(function(){openStmt(id,close)},350)});
+  saveLocal();if(add.length)write('saveMany',add);if(save.length)write('saveMany',save);if(del.length)write('deleteMany',del);
+  var c=function(st){return SI.rows.filter(function(x){return x.st===st&&(st!=='add'&&st!=='pay'||x.on)}).length},mvx=SI.extra.filter(function(e){return e.act==='move'&&e.to}).length,bits=[];
+  if(c('add'))bits.push(c('add')+' added');if(c('fix'))bits.push(c('fix')+' amount'+(c('fix')>1?'s':'')+' fixed');if(c('move')+mvx)bits.push((c('move')+mvx)+' moved');if(c('pay'))bits.push(c('pay')+' payment'+(c('pay')>1?'s':'')+' logged');if(del.length)bits.push(del.length+' removed');
+  closeSheets();render();buzz();toast((bits.length?bits.join(' · '):'All matched')+(SI.total?' · '+acctName(id)+' matches the statement ✓':''));setTimeout(function(){openCardTx(id,close)},350)});
+
+/* ---------- spending on one card ---------- */
+var CT={id:'',view:'',open:-1};
+function ctViews(id){var day=+cardInfo(id).stmt||0,v=[];if(day){var td=today(),c=stmtClose(day,td);v.push({k:c,label:'Open bill',a:addDays(stmtShift(day,c,-1),1),b:'9999'});for(var i=1;i<=3;i++){var cc=stmtShift(day,c,-i);v.push({k:cc,label:'Bill '+dayName(cc).replace(/^\w+ /,''),a:addDays(stmtShift(day,cc,-1),1),b:cc,bill:true})}}
+  else{var m=curP();v.push({k:'m',label:'This month',a:pStart(m),b:'9999'})}v.push({k:'all',label:'All',a:'0000',b:'9999'});return v}
+function openCardTx(id,k){var a=acctById(id);if(!a)return;CT.id=id;CT.view=k||'';CT.open=-1;renderCardTx();openSheet('#ctBg')}
+function renderCardTx(){var id=CT.id,a=acctById(id),day=+cardInfo(id).stmt||0,V=ctViews(id),v=null;V.forEach(function(x){if(x.k===CT.view)v=x});if(!v){v=V[0];CT.view=v.k}
+  var its=S.txs.filter(function(t){if(t.acct!==id||(t.type!=='out'&&t.type!=='in')||isPlan(t)||typeof t.date!=='string')return false;if(day&&v.k!=='all'&&v.k!=='m')return stmtOf(t,day)===v.k;return t.date>=v.a&&t.date<=v.b})
+    .sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:(y.ts||0)-(x.ts||0)}),tot=0;its.forEach(function(t){tot+=t.type==='out'?val(t):-val(t)});
+  $('#ctHead').textContent=a.name;
+  var h='<div class="chips ctchips">'+V.map(function(x){return '<button type="button" class="chip'+(x.k===CT.view?' on':'')+'" data-ctv="'+esc(x.k)+'" aria-pressed="'+(x.k===CT.view)+'">'+esc(x.label)+'</button>'}).join('')+'</div>';
+  h+='<div class="sctot"><div><small>'+esc(v.label)+(v.bill?' · total':' · so far')+'</small><b class="money">'+esc(fmt(tot))+'</b><small>'+its.length+' item'+(its.length===1?'':'s')+' · '+esc(fmt(cardOwed(id)))+' owed on the card now</small></div><button type="button" class="btn ghost" data-sti="'+esc(id)+'">Sync statement</button></div>';
+  if(!its.length)h+='<p class="empty">Nothing here.</p>';
+  var last='';its.forEach(function(t,i){if(t.date!==last){last=t.date;var ds=0;its.forEach(function(u){if(u.date===t.date)ds+=u.type==='out'?val(u):-val(u)});h+='<div class="ctday"><span>'+esc(dayName(t.date))+'</span><span>'+esc(fmt(ds))+'</span></div>'}
+    var tag=t.src==='stmt'?'from statement':t.src==='split'?'split bill':t.src==='payback'?'payback':t.stmt&&day&&v.bill?'on bill ✓':'';
+    h+='<div class="ctrow'+(CT.open===i?' open':'')+'"><button type="button" class="ctmain" data-cte="'+esc(t.id)+'"><span class="badge" style="background:'+catCol(t.cat)+'22">'+catEmo(t.cat)+'</span><span class="ctt">'+esc(t.title||t.cat)+'<small>'+esc(t.cat||'')+(tag?' · '+esc(tag):'')+(t.note&&t.note!=='From card statement'?' · '+esc(t.note):'')+'</small></span><b class="money'+(t.type==='in'?' a-in':'')+'">'+(t.type==='in'?'+':'')+esc(fmt(val(t)))+'</b></button><button type="button" class="ic sm ctmore" data-ctm="'+i+'" aria-label="More for '+esc(t.title||t.cat)+'" aria-expanded="'+(CT.open===i)+'">⋯</button>'+
+      (CT.open===i?'<div class="ctact"><button type="button" class="chip" data-cte="'+esc(t.id)+'">✏️ Edit</button><select data-ctmv="'+esc(t.id)+'" aria-label="Move to another account"><option value="">↪ Move to…</option>'+S.accounts.filter(function(x){return x.id!==id}).map(function(x){return '<option value="'+esc(x.id)+'">'+(isCard(x)?'💳 ':'')+esc(x.name)+'</option>'}).join('')+'</select><button type="button" class="chip ctdel" data-ctd="'+esc(t.id)+'">🗑 Delete</button></div>':'')+'</div>'});
+  $('#ctBody').innerHTML=h}
+function ctTx(id){var t=null;S.txs.forEach(function(x){if(x.id===id)t=x});return t}
+$('#ctBody').addEventListener('click',function(e){var v=e.target.closest('[data-ctv]'),m=e.target.closest('[data-ctm]'),ed=e.target.closest('[data-cte]'),d=e.target.closest('[data-ctd]');
+  if(v){CT.view=v.dataset.ctv;CT.open=-1;renderCardTx();return}
+  if(m){var i=+m.dataset.ctm;CT.open=CT.open===i?-1:i;renderCardTx();return}
+  if(ed){var t=ctTx(ed.dataset.cte);if(!t)return;closeSheets();setTimeout(function(){openForm(t)},60);return}
+  if(d){var t2=ctTx(d.dataset.ctd);if(!t2)return;removeLocal(t2.id);CT.open=-1;render();renderCardTx();write('deleteTx',t2.id);buzz();toast('Deleted '+(t2.title||t2.cat),function(){upsertLocal(t2);render();renderCardTx();write('saveTx',t2)})}});
+$('#ctBody').addEventListener('change',function(e){var s=e.target.closest('[data-ctmv]');if(!s||!s.value)return;var t=ctTx(s.dataset.ctmv);if(!t)return;var from=t.acct,old=t.stmt||'';t.acct=s.value;t.stmt='';upsertLocal(t);CT.open=-1;render();renderCardTx();write('saveTx',t);buzz();
+  toast('Moved to '+acctName(s.value),function(){t.acct=from;t.stmt=old;upsertLocal(t);render();renderCardTx();write('saveTx',t)})});
+document.addEventListener('click',function(e){var c=e.target.closest('.cred[data-ctc]');if(!c||e.target.closest('button,a,.cic,select,input'))return;openCardTx(c.getAttribute('data-ctc'))});
+
 
 
 /* ---------- upcoming bills: what's due before payday ---------- */
@@ -3677,7 +3780,7 @@ function tryShare(){if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||!$('#conn').cl
 function shareDiag(){var el=$('#shareDiag');if(!el)return;var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}
   var app=/^android-app:/.test(document.referrer||'')||sa,h='<div><span>App mode</span><b>'+(sa?'✓ Full app':'✗ Browser mode')+'</b></div>';
   h+=sa?'':'<p class="help" style="margin:4px 0 8px">Stack is opening like a browser tab (you\'ll see an address bar). Android only passes shared receipts to the full app. Fix the app link: see the steps Claude gave you about assetlinks.json and .nojekyll.</p>';
-  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>22 Dec · statement match</b></div>';
+  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>22 Dec · card sync</b></div>';
   el.innerHTML=h;if(!window.caches){$('#shareLast').textContent='Not available here';return}
   caches.open('stack-share').then(function(c){return c.match('/share-last')}).then(function(r){return r?r.json():null}).then(function(m){$('#shareLast').textContent=m?(dayName(new Date(m.at).toISOString().slice(0,10))+' '+new Date(m.at).toTimeString().slice(0,5)+' · '+(m.files&&m.files.length?m.files.map(function(f){return f.type||'file'}).join(', '):m.text?'text':'empty')):'Nothing has reached Stack yet'}).catch(function(){$('#shareLast').textContent='Could not check'})}
 function checkShareCache(){if(!window.caches)return;caches.open('stack-share').then(function(c){return c.match('/share-meta')}).then(function(r){if(r){SHARE_WAIT=true;tryShare()}}).catch(function(){})}
