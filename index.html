@@ -734,7 +734,7 @@ body.light .ztravel{background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#0c
 
 .hhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.hhead h2{margin:0}.hhead .chip{font-size:12px;padding:5px 10px}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.setrow small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
-.tog{min-width:62px}.tog.on{background:var(--brand);color:#fff;border-color:transparent}
+.tog{min-width:62px}.stfix{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(var(--fg),.05);border:1px solid var(--line);font-weight:400}.stfix input{margin-top:3px;width:18px;height:18px;flex:none}.stfix small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.tog.on{background:var(--brand);color:#fff;border-color:transparent}
 .zstory{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:20px;color:#fff;font:inherit;text-align:left;cursor:pointer;background:linear-gradient(120deg,#7f00ff,#ff4f8b,#ffb347);background-size:200% 100%;animation:stgl 6s ease infinite;box-shadow:0 8px 24px -10px rgba(255,79,139,.6)}
 .zstory b{display:block;font-size:15px}.zstory small{opacity:.85;font-size:12.5px}.szr{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);border:2px solid #fff;font-size:14px;flex:none}
 @keyframes stgl{0%,100%{background-position:0 0}50%{background-position:100% 0}}
@@ -1560,6 +1560,9 @@ function inMonth(m){return S.txs.concat(S.arch||[]).filter(function(t){return ty
 function acctById(id){for(var i=0;i<S.accounts.length;i++)if(S.accounts[i].id===id)return S.accounts[i];return null}
 function acctName(id){var a=acctById(id);return a?a.name:(id?'Removed account':'')}
 function acctByKind(kind){for(var i=0;i<S.accounts.length;i++)if(S.accounts[i].kind===kind)return S.accounts[i].id;return S.accounts.length?S.accounts[0].id:''}
+function balAt(id,d){var a=acctById(id),b=a?(+a.opening||0):0;S.txs.forEach(function(t){if(typeof t.date!=='string'||t.date>d)return;var v=val(t);
+  if(t.acct===id){if(t.type==='in')b+=v;else if(t.type==='out'||t.type==='transfer')b-=v;else if(t.type==='credit'&&t.kind==='Loan')b+=v}
+  if(t.type==='transfer'&&t.toAcct===id)b+=v});return b}
 function acctBal(id){var a=acctById(id),b=a?(+a.opening||0):0;S.txs.forEach(function(t){var v=val(t);
   if(t.acct===id){if(t.type==='in')b+=v;else if(t.type==='out'||t.type==='transfer')b-=v;else if(t.type==='credit'&&t.kind==='Loan')b+=v}
   if(t.type==='transfer'&&t.toAcct===id)b+=v});return b}
@@ -3168,13 +3171,21 @@ function siBuild(r){var id=$('#stiCard').value,day=+cardInfo(id).stmt||0,plans=S
     if(d)used[d.id]=1;x.dup=d;
     if(!d&&tp==='out'){S.txs.forEach(function(t){if(!x.maybe&&t.type==='out'&&t.acct!==id&&Math.abs(val(t)-x.amt)<1&&dayDiff(t.date,x.date)<=2)x.maybe=t})}
     x.on=!d&&!x.maybe&&x.kind!=='pay'&&!(x.kind==='cic'&&plans.length);
-    x.note=d?'Already in Stack ✓':x.maybe?'Maybe logged from '+acctName(x.maybe.acct):x.kind==='pay'?'Card payment, skip (log it with Pay)':x.kind==='cic'?(plans.length?'Already tracked as cicilan':'Installment'):x.kind==='refund'?'Refund':x.kind==='fee'?'Fee / interest':''});
-  $('#stiPwWrap').classList.add('hide');SI={card:id,close:close,rows:r.rows,total:r.total};$('#stiClose').value=close;$('#stiCloseWrap').classList.remove('hide');siRender();$('#stiIntro').classList.add('hide');$('#stiRes').classList.remove('hide');$('#stiGo').classList.remove('hide')}
+    x.note=d?'Already in Stack ✓':x.maybe?'Maybe logged from '+acctName(x.maybe.acct):x.kind==='pay'?'Card payment, not a spend (log it with Pay from your bank)':x.kind==='cic'?(plans.length?'Already tracked as cicilan':'Installment'):x.kind==='refund'?'Refund':x.kind==='fee'?'Fee / interest':''});
+  var free=r.rows.filter(function(x){return !x.dup&&(x.kind==='buy'||x.kind==='fee')});
+  free.forEach(function(x,i){if(x.dup)return;for(var j=i+1;j<free.length;j++){var y=free[j];if(y.dup||dayDiff(x.date,y.date)>1)continue;var sum=x.amt+y.amt,hit=null;
+      S.txs.forEach(function(t){if(!hit&&!used[t.id]&&t.acct===id&&t.type==='out'&&Math.abs(val(t)-sum)<1&&dayDiff(t.date,x.date)<=3)hit=t});
+      if(hit){used[hit.id]=1;[x,y].forEach(function(z,k){z.dup=hit;z.maybe=null;z.on=false;z.note='Already in Stack ✓ ('+(hit.title||'')+', '+fmtNum(val(hit))+' = '+fmtNum(x.amt)+' + '+fmtNum(y.amt)+')'});break}}});
+  var maxD2=r.rows.reduce(function(m,x){return x.date>m?x.date:m},'');
+  $('#stiPwWrap').classList.add('hide');SI={card:id,close:close,rows:r.rows,total:r.total,cut:maxD2,fix:true};$('#stiClose').value=close;$('#stiCloseWrap').classList.remove('hide');siRender();$('#stiIntro').classList.add('hide');$('#stiRes').classList.remove('hide');$('#stiGo').classList.remove('hide')}
 function siRender(){if(!SI)return;var n=0,sum=0,dup=0;SI.rows.forEach(function(x){if(x.on){n++;sum+=x.kind==='refund'?-x.amt:x.amt}if(x.dup)dup++});
   var after=0;SI.rows.forEach(function(x){if(x.kind==='pay')return;if(x.on||x.dup||(x.kind==='cic'&&x.note.indexOf('Already')===0))after+=x.kind==='refund'?-x.amt:x.amt});
   $('#stiSum').innerHTML='<b>'+SI.rows.length+' lines found</b> · '+n+' to add ('+esc(fmt(sum))+')'+(dup?' · '+dup+' already in Stack':'')+(SI.total?'<br><small>Statement says '+esc(fmt(SI.total))+'. Ticked + already-in-Stack items: '+esc(fmt(after))+(Math.abs(after-SI.total)>1?' (the rest is usually last month\'s balance or payments)':' ✓ matches')+'</small>':'');
-  $('#stiList').innerHTML=SI.rows.map(function(x,i){return '<label class="sti'+(x.dup?' dup':'')+'"><input type="checkbox" data-sii="'+i+'"'+(x.on?' checked':'')+'><span>'+esc(x.title)+'<small>'+esc(dayName(x.date))+(x.note?' · '+esc(x.note):'')+'</small></span><b class="num'+(x.kind==='refund'||x.kind==='pay'?' a-in':'')+'">'+(x.kind==='refund'||x.kind==='pay'?'+':'')+esc(fmt(x.amt))+'</b></label>'}).join('');
+  $('#stiList').innerHTML=SI.rows.map(function(x,i){return '<label class="sti'+(x.dup?' dup':'')+'"><input type="checkbox" data-sii="'+i+'"'+(x.on?' checked':'')+(x.kind==='pay'?' disabled':'')+'><span>'+esc(x.title)+'<small>'+esc(dayName(x.date))+(x.note?' · '+esc(x.note):'')+'</small></span><b class="num'+(x.kind==='refund'||x.kind==='pay'?' a-in':'')+'">'+(x.kind==='refund'||x.kind==='pay'?'+':'')+esc(fmt(x.amt))+'</b></label>'}).join('');
+  var ow=siOwed();if(SI.total&&ow!==null&&Math.abs(ow-SI.total)>1)$('#stiSum').innerHTML+='<label class="stfix"><input type="checkbox" id="stiFix"'+(SI.fix?' checked':'')+'><span><b>Make Stack match this statement</b><small>After this import, Stack would say you owed '+esc(fmt(ow))+' on '+esc(dayName(SI.cut))+', but the statement says '+esc(fmt(SI.total))+'. Tick to fix the card\'s starting balance so they match. Spends after the statement stay as they are.</small></span></label>';
   $('#stiGo').textContent=n?'Import '+n:'Mark statement only'}
+function siOwed(){if(!SI||!SI.cut)return null;var add=0;SI.rows.forEach(function(x){if(x.on&&x.date<=SI.cut)add+=x.kind==='refund'?-x.amt:x.amt});return Math.round(-balAt(SI.card,SI.cut)+add)}
+$('#stiSum').addEventListener('change',function(e){if(e.target.id==='stiFix'&&SI)SI.fix=e.target.checked});
 $('#stiPick').addEventListener('click',function(){$('#stiFile').click()});
 $('#stiFile').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(!f)return;siFile=f;siRead(f)});
 $('#stiPwGo').addEventListener('click',function(){if(siFile&&$('#stiPw').value)siRead(siFile,$('#stiPw').value)});
@@ -3186,8 +3197,10 @@ $('#stiGo').addEventListener('click',function(){if(!SI)return;var id=$('#stiCard
       add.push({id:newId('t'),type:tp,amt:x.amt,cur:base(),fx:1,base:x.amt,title:x.title,cat:tp==='in'?'Refund':(x.kind==='fee'?'Bills':guessCat(x.title,'out')),acct:id,toAcct:'',date:x.date,note:'From card statement',src:'stmt',linkId:'',kind:'',inst:0,ts:now+i,trip:tr?tr.id:'',stmt:close})}
     else if(x.dup&&x.dup.stmt!==close){x.dup.stmt=close;mark.push(x.dup)}});
   var ci=cardInfo(id);if(!+ci.stmt&&close){var all={};Object.keys(S.settings.cardInfo||{}).forEach(function(k){all[k]=S.settings.cardInfo[k]});all[id]={limit:+ci.limit||0,stmt:+close.slice(8),due:+ci.due||0};S.settings.cardInfo=all;write('saveSettings',{cardInfo:all})}
+  var ow=siOwed(),fixed=0;
   add.forEach(function(t){S.txs.push(t)});saveLocal();if(add.length)write('saveMany',add);if(mark.length)write('saveMany',mark);
-  closeSheets();render();buzz();toast('Imported '+add.length+(mark.length?' · '+mark.length+' were already in Stack':''));setTimeout(function(){openStmt(id,close)},350)});
+  var ac=acctById(id);if(ac&&SI.fix&&SI.total&&ow!==null&&Math.abs(ow-SI.total)>1){fixed=ow-SI.total;var a2={};Object.keys(ac).forEach(function(k){a2[k]=ac[k]});a2.opening=Math.round(((+ac.opening||0)+fixed)*100)/100;S.accounts[S.accounts.indexOf(ac)]=a2;saveLocal();write('saveAccount',a2)}
+  closeSheets();render();buzz();toast('Imported '+add.length+(mark.length?' · '+mark.length+' were already in Stack':'')+(fixed?' · balance now matches the statement ✓':''));setTimeout(function(){openStmt(id,close)},350)});
 
 
 /* ---------- upcoming bills: what's due before payday ---------- */
@@ -3664,7 +3677,7 @@ function tryShare(){if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||!$('#conn').cl
 function shareDiag(){var el=$('#shareDiag');if(!el)return;var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}
   var app=/^android-app:/.test(document.referrer||'')||sa,h='<div><span>App mode</span><b>'+(sa?'✓ Full app':'✗ Browser mode')+'</b></div>';
   h+=sa?'':'<p class="help" style="margin:4px 0 8px">Stack is opening like a browser tab (you\'ll see an address bar). Android only passes shared receipts to the full app. Fix the app link: see the steps Claude gave you about assetlinks.json and .nojekyll.</p>';
-  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>22 Dec · BNI statement</b></div>';
+  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>22 Dec · statement match</b></div>';
   el.innerHTML=h;if(!window.caches){$('#shareLast').textContent='Not available here';return}
   caches.open('stack-share').then(function(c){return c.match('/share-last')}).then(function(r){return r?r.json():null}).then(function(m){$('#shareLast').textContent=m?(dayName(new Date(m.at).toISOString().slice(0,10))+' '+new Date(m.at).toTimeString().slice(0,5)+' · '+(m.files&&m.files.length?m.files.map(function(f){return f.type||'file'}).join(', '):m.text?'text':'empty')):'Nothing has reached Stack yet'}).catch(function(){$('#shareLast').textContent='Could not check'})}
 function checkShareCache(){if(!window.caches)return;caches.open('stack-share').then(function(c){return c.match('/share-meta')}).then(function(r){if(r){SHARE_WAIT=true;tryShare()}}).catch(function(){})}
