@@ -3002,11 +3002,11 @@ var PDF_LIB='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
 var INV_HELP='Photo, screenshot or PDF of the bill. Stack fills in the items and fees for you.';
 function loadPdfLib(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);return new Promise(function(res,rej){var s=document.createElement('script');s.src=PDF_LIB;
   s.onload=function(){try{pdfjsLib.GlobalWorkerOptions.workerSrc=PDF_WK}catch(e){}res(window.pdfjsLib)};s.onerror=function(){rej(new Error('could not download the PDF reader, check your internet'))};document.head.appendChild(s)})}
-function pdfLines(items){var rows=[];items.forEach(function(it){if(!it.str||!it.str.trim())return;var y=Math.round(it.transform[5]),x=it.transform[4],row=null;rows.forEach(function(r){if(!row&&Math.abs(r.y-y)<=3)row=r});if(!row){row={y:y,parts:[]};rows.push(row)}row.parts.push({x:x,s:it.str})});
-  rows.sort(function(a,b){return b.y-a.y});return rows.map(function(r){return r.parts.sort(function(a,b){return a.x-b.x}).map(function(p){return p.s.trim()}).join(' ')}).join('\n')}
+function pdfLines(items,gaps){var rows=[];items.forEach(function(it){if(!it.str||!it.str.trim())return;var y=Math.round(it.transform[5]),x=it.transform[4],row=null;rows.forEach(function(r){if(!row&&Math.abs(r.y-y)<=3)row=r});if(!row){row={y:y,parts:[]};rows.push(row)}row.parts.push({x:x,w:+it.width||0,s:it.str})});
+  rows.sort(function(a,b){return b.y-a.y});return rows.map(function(r){var P=r.parts.sort(function(a,b){return a.x-b.x}),o='';P.forEach(function(p,i){var t=p.s.trim();if(!t)return;if(i&&o){var q=P[i-1];o+=(gaps&&q.w&&p.x-(q.x+q.w)>14)?' \u2502 ':' '}o+=t});return o}).join('\n')}
 function readPdf(file,o){o=o||{};busy('Opening the PDF…');return file.arrayBuffer().then(function(buf){return loadPdfLib().then(function(lib){var q={data:buf};if(o.pw)q.password=o.pw;return lib.getDocument(q).promise})}).then(function(pdf){
   var n=Math.min(pdf.numPages,o.pages||3),texts=[],first=null,chain=Promise.resolve();
-  for(var p=1;p<=n;p++)(function(p){chain=chain.then(function(){return pdf.getPage(p).then(function(pg){return pg.getTextContent().then(function(tc){texts.push(pdfLines(tc.items||[]));
+  for(var p=1;p<=n;p++)(function(p){chain=chain.then(function(){return pdf.getPage(p).then(function(pg){return pg.getTextContent().then(function(tc){texts.push(pdfLines(tc.items||[],o.gaps));
     if(p===1){var vp=pg.getViewport({scale:2}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);return pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise.then(function(){first=c})}})})})})(p);
   return chain.then(function(){var t=texts.join('\n');if(t.replace(/\s/g,'').length>=30)return {text:t,canvas:first};if(!first)throw new Error('empty PDF');
     return ocrRead(ocrPrep(first)).then(function(tx){return {text:tx,canvas:first}})})})}
@@ -3094,18 +3094,24 @@ function stDate(d,m,y,ref){var mo=/^\d+$/.test(m)?+m:ST_MON[String(m).toUpperCas
 var ST_D='\\d{1,2}[\\/\\-.]\\d{1,2}(?:[\\/\\-.]\\d{2,4})?|\\d{1,2}[\\-. ][A-Za-z]{3,9}(?:[\\-. ]\\d{4}|[\\-.]\\d{2})?';
 function stTok(tok,ref){var m=String(tok).match(/^(\d{1,2})[\/\-. ](\d{1,2}|[A-Za-z]{3,9})(?:[\/\-. ](\d{2,4}))?$/);return m?stDate(m[1],m[2],m[3],ref):''}
 var ST_LINE=new RegExp('^\\s*('+ST_D+')(?:\\s+('+ST_D+'))?\\s+(.+?)\\s+(-?(?:\\d{1,3}(?:[.,]\\d{3})+|\\d+)(?:[.,]\\d{2})?)\\s*(CR|DB|CREDIT|KR|-)?\\s*$','i');
+var ST_AMTSEG=/^-?(?:\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d{2})?(?:\s*(?:CR|DB|KR))?$/i;
 var ST_SKIP=/(SALDO|BALANCE|TOTAL|TAGIHAN|MINIMUM|MINIMAL|\bLIMIT\b|BATAS|JATUH TEMPO|DUE DATE|\bSISA\b|AVAILABLE|POIN|POINT|REWARD|HALAMAN|PAGE)/i;
 var ST_PAY=/(PEMBAYARAN|PAYMENT|BAYAR TAGIHAN|AUTO ?DEBE?T|TERIMA KASIH)/i;
-var ST_FEE=/(BUNGA|INTEREST|BIAYA|\bFEE\b|IURAN|DENDA|LATE CHARGE|MATERAI|METERAI|ANNUAL)/i;
+var ST_FEE=/(^BY\b|BUNGA|INTEREST|BIAYA|\bFEE\b|IURAN|DENDA|LATE CHARGE|MATERAI|METERAI|ANNUAL)/i;
 var ST_CIC=/(CICILAN|INSTAL+MENT|\bCIC\b|\bINST\b)/i;
 function stTitle(s){s=String(s).replace(/\s{2,}/g,' ').replace(/\b(IDR|RP)\b/gi,'').replace(/\s+[A-Z]{2}$/,'').trim();
+  var s2=s.replace(/\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9-]{7,}\b/gi,'').replace(/\s+(JAKARTA|JKT|TANGERANG|TANGSEL|BEKASI|DEPOK|BOGOR|BANDUNG|SURABAYA|BALI|DENPASAR|MEDAN)(\s+(SLT|SEL|UTR|UTA|BRT|BAR|TMR|TIM|PST|PUS|SELATAN|UTARA|BARAT|TIMUR|PUSAT))?\s*$/i,'').replace(/[*\s-]+$/,'').replace(/\s{2,}/g,' ').trim();if(s2.length>=3)s=s2;s=s.replace(/^BY\s+/i,'BIAYA ');
   return s.toLowerCase().replace(/(^|[\s\/*.-])([a-z])/g,function(m,a,b){return a+b.toUpperCase()}).slice(0,60)}
 function stFindTotal(lines){var re=/(TAGIHAN BARU|NEW BALANCE|TOTAL TAGIHAN|TOTAL PEMBAYARAN|JUMLAH TAGIHAN|CURRENT BALANCE)[^\d-]*(-?(?:\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d{2})?)/i,v=0;
   lines.some(function(l){var m=l.match(re);if(m){v=stAmt(m[2]);return v>0}return false});return v}
 function stFindClose(lines,ref){var re=new RegExp('(TANGGAL TAGIHAN|TGL\\.? ?TAGIHAN|TANGGAL CETAK|STATEMENT DATE|TGL\\.? ?CETAK|PRINT DATE)[^\\d]*(\\d{1,2}[\\/\\-. ](?:\\d{1,2}|[A-Za-z]{3,9})(?:[\\/\\-. ]\\d{2,4})?)','i'),d='';
-  lines.some(function(l){var m=l.match(re);if(m){d=stTok(m[2],ref);return !!d}return false});return d}
+  lines.some(function(l){var m=l.match(re);if(m){d=stTok(m[2],ref);return !!d}return false});
+  if(!d)lines.some(function(l,i){if(!/(TANGGAL CETAK|TGL\.? ?CETAK|TANGGAL TAGIHAN|STATEMENT DATE|PRINT DATE)/i.test(l))return false;for(var k=i+1;k<=i+3&&k<lines.length;k++){var m2=lines[k].replace(/\u2502/g,' ').match(/\b(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4})\b/);if(m2){d=stTok(m2[1],ref);if(d)return true}}return false});return d}
 function parseStatement(text,ref){ref=ref||new Date().toISOString().slice(0,10);var lines=String(text||'').split(/\r?\n/),out=[];
-  lines.forEach(function(raw){var l=raw.replace(/\t/g,' ').replace(/\s+/g,' ').trim();if(l.length<8)return;var m=l.match(ST_LINE);if(!m)return;
+  lines.forEach(function(raw){var l=raw.replace(/\t/g,' ').replace(/\s+/g,' ').trim(),m=null;if(l.length<8)return;
+    if(l.indexOf('\u2502')>=0){var sg=l.split(/\s*\u2502\s*/);for(var i=1;i<sg.length&&!m;i++){if(ST_AMTSEG.test(sg[i])||(ST_AMTSEG.test(sg[i-1]||'')===false&&/^(CR|DB|KR)$/i.test(sg[i])&&ST_AMTSEG.test(sg[i-1]))){m=sg.slice(0,i+1).join(' ').match(ST_LINE)}}
+      l=l.replace(/\s*\u2502\s*/g,' ')}
+    if(!m)m=l.match(ST_LINE);if(!m){var cut=l.replace(/(\s+[A-Za-z][A-Za-z&\/().'-]*)+$/,'');if(cut!==l&&/\d$|\b(CR|DB|KR)$/i.test(cut))m=cut.match(ST_LINE)}if(!m)return;
     var desc=m[3].trim(),amt=stAmt(m[4]),flag=(m[5]||'').toUpperCase(),date=stTok(m[1],ref);
     if(!date||!(Math.abs(amt)>0)||(!ST_PAY.test(desc)&&ST_SKIP.test(desc))||!/[A-Za-z]{2}/.test(desc))return;
     desc=desc.replace(/\s+(USD|SGD|EUR|JPY|NOK|MYR|THB|AUD|GBP|HKD|KRW|CNY)?\s*(-?(?:\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d{2})?)\s*(USD|SGD|EUR|JPY|NOK|MYR|THB|AUD|GBP|HKD|KRW|CNY)?$/i,'').trim();
@@ -3150,7 +3156,7 @@ function openStmtImport(id){var cards=S.accounts.filter(isCard);if(!cards.length
   SI=null;siFile=null;$('#stiCard').innerHTML=cards.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===id?' selected':'')+'>'+esc(a.name)+'</option>'}).join('');
   $('#stiPwWrap').classList.add('hide');$('#stiCloseWrap').classList.add('hide');$('#stiPw').value='';$('#stiRes').classList.add('hide');$('#stiGo').classList.add('hide');$('#stiIntro').classList.remove('hide');openSheet('#stiBg')}
 function siRead(f,pw){var isPdf=/pdf$/i.test(f.type||'')||/\.pdf$/i.test(f.name||'');
-  var job=isPdf?readPdf(f,{pw:pw,pages:8}):(busy('Checking the picture…'),loadImg(f,2200).then(function(c){return ocrRead(ocrPrep(c)).then(function(t){return {text:t}})}));
+  var job=isPdf?readPdf(f,{pw:pw,pages:8,gaps:true}):(busy('Checking the picture…'),loadImg(f,2200).then(function(c){return ocrRead(ocrPrep(c)).then(function(t){return {text:t}})}));
   job.then(function(res){busy(false);siBuild(parseStatement(res.text,today()))}).catch(function(err){busy(false);
     if(err&&err.name==='PasswordException'){$('#stiPwWrap').classList.remove('hide');$('#stiPwTxt').textContent=pw?'That password didn\'t work. Try again.':'This statement is locked. Banks usually use your date of birth (e.g. 25121995) or what their email says.';$('#stiPw').focus();return}
     toast('Could not read that statement: '+errMsg(err).slice(0,70))})}
@@ -3658,7 +3664,7 @@ function tryShare(){if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||!$('#conn').cl
 function shareDiag(){var el=$('#shareDiag');if(!el)return;var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}
   var app=/^android-app:/.test(document.referrer||'')||sa,h='<div><span>App mode</span><b>'+(sa?'✓ Full app':'✗ Browser mode')+'</b></div>';
   h+=sa?'':'<p class="help" style="margin:4px 0 8px">Stack is opening like a browser tab (you\'ll see an address bar). Android only passes shared receipts to the full app. Fix the app link: see the steps Claude gave you about assetlinks.json and .nojekyll.</p>';
-  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>19 Dec · statement fix</b></div>';
+  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>22 Dec · BNI statement</b></div>';
   el.innerHTML=h;if(!window.caches){$('#shareLast').textContent='Not available here';return}
   caches.open('stack-share').then(function(c){return c.match('/share-last')}).then(function(r){return r?r.json():null}).then(function(m){$('#shareLast').textContent=m?(dayName(new Date(m.at).toISOString().slice(0,10))+' '+new Date(m.at).toTimeString().slice(0,5)+' · '+(m.files&&m.files.length?m.files.map(function(f){return f.type||'file'}).join(', '):m.text?'text':'empty')):'Nothing has reached Stack yet'}).catch(function(){$('#shareLast').textContent='Could not check'})}
 function checkShareCache(){if(!window.caches)return;caches.open('stack-share').then(function(c){return c.match('/share-meta')}).then(function(r){if(r){SHARE_WAIT=true;tryShare()}}).catch(function(){})}
