@@ -738,6 +738,11 @@ body.light .ztravel{background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#0c
 .pinrst{margin-left:6px;padding:2px 8px!important;border-radius:99px;border:1px solid var(--line)!important;background:none;color:var(--out)!important;font-size:12px!important;width:auto!important;height:auto!important}
 .ntfp{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.ntfp .chip.on{background:var(--brand);color:#fff;border-color:transparent}.ntfp .chip:disabled{opacity:.45}
 #ntfSetup textarea,#ntfSetup input{width:100%;margin:4px 0 6px}.ntflast{font-family:ui-monospace,monospace;font-size:12px!important;word-break:break-word}.lnkbtn{background:none;border:0;color:var(--brand);font:inherit;font-weight:700;padding:6px 0;cursor:pointer}
+.cbbar{margin:6px 0 4px}.cbtrack{height:10px;border-radius:99px;background:rgba(var(--fg),.08);overflow:hidden;display:flex}.cbtrack i{display:block;height:100%}.cbtrack.over{outline:2px solid var(--out);outline-offset:1px}
+.cbtot{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:6px;flex-wrap:wrap}.cbsplit{margin-top:8px}
+.cbmax{display:block;font-size:11.5px;color:var(--mute);font-weight:500}.cbelse{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.cbshake{animation:pshake2 .35s}@keyframes pshake2{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.celse .cat span:first-child{font-style:italic}
 .gmvbtn{width:100%;margin:4px 0 8px}.gmvbar{padding:12px;border-radius:16px;background:rgba(var(--fg),.05);border:1px solid var(--line);margin:4px 0 10px}.gmvbar select{width:100%;margin:8px 0}.grpbill .gck{flex:0 0 22px!important;width:22px!important;min-width:0!important}.grpbill.sel{outline:2px solid var(--brand);outline-offset:-2px}.gck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:13px;color:#fff}.grpbill.sel .gck{background:var(--brand);border-color:var(--brand)}
 .cred[data-ctc]{cursor:pointer}.cred[data-ctc] .ctop b:after{content:" ›";color:var(--mute)}
 .sisec{margin:16px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--line)}.sisec b{font-size:14px}.sisec small{display:block;color:var(--mute);font-size:12px}
@@ -1138,7 +1143,9 @@ body.compact .spc2{padding:8px 12px;margin-top:6px;border-radius:14px}body.compa
     <p class="help" id="sPaydayTxt"></p>
     <p class="help">Pick your main currency before adding data. Foreign spending gets converted into it.</p>
     <h2 style="margin-top:20px">Category budgets <small>leave empty for none</small></h2>
+    <div id="cbBar" class="cbbar hide" aria-live="polite"></div>
     <div id="cbList"></div>
+    <div id="cbElse" class="hide"></div>
     <div class="frow"><button type="button" class="btn pri" id="sSave">Save</button></div>
     <h2 style="margin-top:22px">Look</h2>
     <div class="seg s3" id="thMode"><button type="button" data-m="dark">Dark</button><button type="button" data-m="light">Light</button><button type="button" data-m="auto">Auto</button></div>
@@ -1725,6 +1732,8 @@ function renderCats(mt,prev,out,pm){var by={},pb={},cb=S.settings.catBudgets||{}
     if(hasB){var pc=bud?Math.round(v/bud*100):(v>0?999:100);if(pc>=100)colr='var(--out)';sub.push('<span class="'+(pc>=100?'over':pc>=80?'warn':'')+'">'+(bud?pc+'% of '+esc(fmt(bud)):'budget used up by last month')+'</span>');if(rr&&rr.owed>0)sub.push('<span class="over">−'+esc(fmt(rr.owed))+' owed from '+esc(monthShort(pm))+'</span>')}
     var pv=pb[c]||0;if(pv>0){var d=v-pv;sub.push((d>0?'↑ ':d<0?'↓ ':'')+esc(fmt(Math.abs(d)))+' vs '+monthShort(pm))}else if(v>0)sub.push('new vs '+monthShort(pm));
     h+='<div class="catw" data-catf="'+esc(c)+'"><div class="cat"><span>'+esc(c)+'</span><div class="bar"><i style="width:'+w+'%;background:'+colr+';color:'+colr+'"></i></div><span class="num">'+esc(fmt(v))+'</span></div>'+(sub.length?'<div class="sub">'+sub.join(' · ')+'</div>':'')+'</div>'});
+  var eb=elseBudget();if(eb>0){var es=0;Object.keys(by).forEach(function(c){if(!(+cb[c]>0))es+=by[c]});var ep=Math.round(es/eb*100),ec=ep>=100?'var(--out)':'var(--mute)';
+    h+='<div class="catw celse"><div class="cat"><span>Everything else</span><div class="bar"><i style="width:'+Math.min(100,es/eb*100)+'%;background:'+ec+';color:'+ec+'"></i></div><span class="num">'+esc(fmt(es))+'</span></div><div class="sub"><span class="'+(ep>=100?'over':ep>=80?'warn':'')+'">'+ep+'% of '+esc(fmt(eb))+'</span> · categories without their own budget</div></div>'}
   $('#cats').innerHTML=h||'<p class="empty">No spending this month yet.</p>';
   $('#topCat').textContent=(cs.length&&out)?Math.round(cs[0][1]/out*100)+'% on '+cs[0][0]:''}
 function renderCredits(open){var nc=S.accounts.filter(isCard).length;open=open.filter(function(c){return !isPlan(c)});$('#oweTxt').textContent=(nc?nc+' card'+(nc>1?'s':'')+(open.length?' · ':''):'')+(open.length?open.length+' open':'');
@@ -1802,6 +1811,7 @@ $('#fFx').addEventListener('input',showFx);$('#fFxBtn').addEventListener('click'
 $('#fName').addEventListener('change',function(){if(!editing&&(fType==='out'||fType==='credit')&&$('#fCat').value==='Other'){var g=guessCat($('#fName').value,'out');if(g!=='Other')$('#fCat').value=g}});
 function budgetWarn(t){if(t.type!=='out'||periodOf(t.date)!==curP())return '';var mt=inMonth(periodOf(t.date)),eb=effBudget(t.cat,periodOf(t.date)),cb=eb?Math.max(1,eb.eff):(+(S.settings.catBudgets||{})[t.cat]||0),msg='';
   if(cb){var s=0;mt.forEach(function(x){if(x.type==='out'&&x.cat===t.cat)s+=val(x)});var p=Math.round(s/cb*100);if(p>=100)msg=' · '+t.cat+' is over budget ('+p+'%)';else if(p>=80)msg=' · Heads up: '+t.cat+' at '+p+'% of budget'}
+  if(!cb&&!msg){var eb2=elseBudget();if(eb2>0){var es2=0;mt.forEach(function(x){if(x.type==='out'&&!hasOwnBudget(x.cat))es2+=val(x)});var p2=Math.round(es2/eb2*100);if(p2>=100)msg=' · Everything else is over budget ('+p2+'%)';else if(p2>=80)msg=' · Heads up: Everything else at '+p2+'% of budget'}}
   var b=+S.settings.budget||0;if(!msg&&b){var o=sumType(mt,'out'),q=Math.round(o/b*100);if(q>=100)msg=' · Monthly budget passed ('+q+'%)';else if(q>=80)msg=' · '+q+'% of monthly budget used'}
   return msg}
 $('#form').addEventListener('submit',function(e){e.preventDefault();var cur=$('#fCur').value,amt=parseAmt($('#fAmt').value,cur);
@@ -1996,7 +2006,7 @@ $('#rDel').addEventListener('click',function(){var r=editRec;if(!r)return;S.recu
 /* ---------- settings ---------- */
 function paydayHelp(){var p=+$('#sPayday').value||1;$('#sPaydayTxt').textContent=p===1?'Months follow the calendar (1st to the last day).':'Each month runs from the '+p+(p===1?'st':p===2||p===22?'nd':p===3||p===23?'rd':'th')+' to the day before the next '+p+'th. Budgets, safe-to-spend, charts and Wrapped all follow it.'}
 function openSet(){$('#sPayday').innerHTML='<option value="1">The 1st (calendar month)</option>'+Array.apply(null,Array(27)).map(function(_,i){var d=i+2;return '<option value="'+d+'"'+(payday()===d?' selected':'')+'>The '+d+(d===2||d===22?'nd':d===3||d===23?'rd':'th')+' (payday)</option>'}).join('');paydayHelp();$('#sCur').innerHTML=opts(CURS.indexOf(base())>=0?CURS:[base()].concat(CURS),base());$('#sBudget').value=S.settings.budget?fmtNum(S.settings.budget):'';
-  var cb=S.settings.catBudgets||{},h='';OUT.forEach(function(c){h+='<div class="cat" style="margin-top:8px"><span>'+esc(c)+'</span><input class="calc" data-cb="'+esc(c)+'" inputmode="decimal" placeholder="No limit" value="'+esc(cb[c]?fmtNum(cb[c]):'')+'"><span></span></div>'});$('#cbList').innerHTML=h;
+  var cb=S.settings.catBudgets||{},h='';OUT.forEach(function(c){h+='<div class="cat" style="margin-top:8px"><span>'+esc(c)+'</span><input class="calc" data-cb="'+esc(c)+'" inputmode="decimal" placeholder="No limit" value="'+esc(cb[c]?fmtNum(cb[c]):'')+'"><span></span></div>'});$('#cbList').innerHTML=h;setTimeout(cbUpdate,0);
   $('#sAI').textContent=S.ai?'AI reading (Google Gemini) is ON for receipts and notifications.':'AI reading is OFF. Add GEMINI_API_KEY in Apps Script > Project Settings > Script Properties to turn it on (free key from aistudio.google.com). QRIS scanning and the basic notification reader work without it.';
   $('#sRulesTxt').textContent='Stack has learned '+Object.keys(S.rules).length+' shop-to-category matches from your edits.';
   $('#sInfo').textContent=(online?'Saved in your Google Sheet. ':'Not connected right now. ')+S.txs.length+' transactions, '+S.accounts.length+' accounts.';
@@ -2007,6 +2017,39 @@ function saveSplitSettings(){S.settings.myName=$('#sMe').value.trim().slice(0,40
   S.settings.friends=$('#sFriends').value.split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,40);saveLocal();
   write('saveSettings',{myName:S.settings.myName,payInfo:S.settings.payInfo,friends:S.settings.friends})}
 var setSnap='',setT=null;
+/* ---------- category budgets always add up to the monthly budget ---------- */
+function elseBudget(){var b=+S.settings.budget||0,cb=S.settings.catBudgets||{},a=0,any=false;Object.keys(cb).forEach(function(c){if(+cb[c]>0){a+=+cb[c];any=true}});return b>0&&any?Math.max(0,b-a):0}
+function hasOwnBudget(c){return +((S.settings.catBudgets||{})[c])>0}
+function cbVals(){var o={},sum=0;$$('#cbList [data-cb]').forEach(function(i){var v=parseAmt(i.value)||0;if(v>0){o[i.getAttribute('data-cb')]=v;sum+=v}});return {o:o,sum:sum}}
+function cbRound(v){return v>=100000?Math.round(v/10000)*10000:Math.round(v/1000)*1000}
+function cbSet(el,h){if(el.__h!==h){el.__h=h;el.innerHTML=h}}
+function cbUpdate(){var B=parseAmt($('#sBudget').value)||0,V=cbVals(),left=B-V.sum,bar=$('#cbBar'),el=$('#cbElse');if(!bar)return;
+  $$('#cbList .cat').forEach(function(r){var i=r.querySelector('[data-cb]'),m=r.querySelector('.cbmax');if(!i)return;if(!m){m=document.createElement('small');m.className='cbmax';r.querySelector('span').appendChild(m)}
+    var v=parseAmt(i.value)||0,mx=B?Math.max(0,B-(V.sum-v)):0;m.textContent='';i.placeholder=!B?'No limit':mx>0?'Up to '+fmtNum(mx):'Nothing left'});
+  if(!B){bar.classList.add('hide');el.classList.add('hide');return}
+  bar.classList.remove('hide');var segs='',cats=Object.keys(V.o);cats.forEach(function(c){segs+='<i style="width:'+Math.min(100,V.o[c]/Math.max(B,V.sum)*100)+'%;background:'+catCol(c)+'"></i>'});
+  if(left>=0){cbSet(bar,'<div class="cbtrack">'+segs+'</div><div class="cbtot"><span>Assigned <b>'+esc(fmt(V.sum))+'</b></span><span class="a-in">Left to assign <b>'+esc(fmt(left))+'</b></span></div>'+
+      (left>0&&cats.length?'<button type="button" class="chip cbsplit" data-cbsplit="1">✨ Split the rest by my past spending</button>':''));
+    el.classList.toggle('hide',!(cats.length&&left>0));cbSet(el,'<div class="cat cbelse"><span>Everything else<small class="cbmax">Categories without their own budget share this</small></span><b class="num">'+esc(fmt(left))+'</b></div>')}
+  else{el.classList.add('hide');cbSet(bar,'<div class="cbtrack over">'+segs+'</div><div class="cbtot"><span>Categories add up to <b>'+esc(fmt(V.sum))+'</b></span><span class="a-out"><b>'+esc(fmt(-left))+'</b> over</span></div>'+
+      '<div class="frow" style="margin-top:6px"><button type="button" class="btn ghost" data-cbshrink="1">Shrink all categories to fit</button><button type="button" class="btn ghost" data-cbraise="1">Raise budget to '+esc(fmtNum(V.sum))+'</button></div>')}}
+function cbClamp(i){var B=parseAmt($('#sBudget').value)||0;if(!B)return;var V=cbVals(),v=parseAmt(i.value)||0,mx=Math.max(0,B-(V.sum-v));if(v>mx){i.value=mx?fmtNum(mx):'';toast(mx?'Only '+fmt(mx)+' left in your monthly budget. Changed '+i.getAttribute('data-cb')+' to '+fmtNum(mx)+'.':'Your monthly budget is fully assigned. Lower another category first.');i.classList.add('cbshake');setTimeout(function(){i.classList.remove('cbshake')},400)}cbUpdate()}
+document.addEventListener('input',function(e){if(e.target.id==='sBudget'||(e.target.hasAttribute&&e.target.hasAttribute('data-cb')&&$('#setBg').contains(e.target)))cbUpdate()});
+document.addEventListener('change',function(e){if(e.target.hasAttribute&&e.target.hasAttribute('data-cb')&&$('#setBg').contains(e.target))cbClamp(e.target)});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-cbshrink],[data-cbraise],[data-cbsplit]');if(!b||!$('#setBg').contains(b))return;var B=parseAmt($('#sBudget').value)||0,V=cbVals();
+  if(b.hasAttribute('data-cbraise')){$('#sBudget').value=fmtNum(V.sum);cbUpdate();toast('Monthly budget raised to '+fmt(V.sum));return}
+  if(b.hasAttribute('data-cbshrink')){var f=B/V.sum,tot=0,ins=$$('#cbList [data-cb]').filter(function(i){return parseAmt(i.value)>0});
+    ins.forEach(function(i){var nv=Math.floor(parseAmt(i.value)*f/1000)*1000;i.value=nv?fmtNum(nv):'';tot+=nv});
+    if(ins.length&&tot<B){var big=ins.sort(function(a,c){return parseAmt(c.value)-parseAmt(a.value)})[0];big.value=fmtNum(parseAmt(big.value)+(B-tot))}
+    cbUpdate();toast('All categories shrunk to fit '+fmt(B));return}
+  if(b.hasAttribute('data-cbsplit')){var left=B-V.sum,empty=$$('#cbList [data-cb]').filter(function(i){return !(parseAmt(i.value)>0)});if(left<=0||!empty.length)return;
+    var cur=curP(),ms=[prevP(cur),prevP(prevP(cur)),prevP(prevP(prevP(cur)))],by={},T=0;
+    ms.forEach(function(m){inMonth(m).forEach(function(t){if(t.type==='out'&&val(t)>0&&!['payback','payment','backup'].includes(t.src)){by[t.cat]=(by[t.cat]||0)+val(t)}})});
+    empty.forEach(function(i){T+=by[i.getAttribute('data-cb')]||0});
+    if(!T){toast('No spending in those categories in the last 3 months to go by. Type the amounts yourself, or leave them in Everything else.');return}
+    var given=0,list=empty.map(function(i){return {i:i,v:cbRound(left*(by[i.getAttribute('data-cb')]||0)/T)}}).filter(function(x){return x.v>0});
+    list.forEach(function(x){given+=x.v});if(list.length&&given!==left){list.sort(function(a,c){return c.v-a.v});list[0].v+=left-given}
+    list.forEach(function(x){x.i.value=x.v>0?fmtNum(x.v):''});cbUpdate();toast('Split '+fmt(left)+' over '+list.length+' categor'+(list.length===1?'y':'ies')+' by your last 3 months. Check them, then Save.')}});
 function setPayload(){var cb={};$$('[data-cb]').forEach(function(i){var v=parseAmt(i.value);if(v>0)cb[i.getAttribute('data-cb')]=v});
   return {cur:$('#sCur').value,payday:+$('#sPayday').value||1,budget:parseAmt($('#sBudget').value),catBudgets:cb,myName:$('#sMe').value.trim().slice(0,40),payInfo:$('#sPay').value.trim().slice(0,400),payMethods:readPM(),
     friends:$('#sFriends').value.split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,40)}}
@@ -2431,7 +2474,7 @@ function readCats(){var r={out:[],in:[]};$$('#setBg .crow').forEach(function(row
 function renameCat(a,b){var list=[];S.txs.forEach(function(t){if(t.cat===a){t.cat=b;list.push(t)}});if(list.length){saveLocal();write('saveMany',list)}
   Object.keys(S.rules).forEach(function(k){if(S.rules[k]===a){S.rules[k]=b;write('saveRule',k,b)}});
   S.recurring.forEach(function(r){if(r.cat===a){r.cat=b;write('saveRecurring',r)}});COL[b]=COL[a]||COL[b]}
-function renderCbList(){var cb=S.settings.catBudgets||{};$('#cbList').innerHTML=OUT.map(function(c){return '<div class="cat" style="margin-top:8px"><span>'+esc(c)+'</span><input class="calc" data-cb="'+esc(c)+'" inputmode="decimal" placeholder="No limit" value="'+esc(cb[c]?fmtNum(cb[c]):'')+'"><span></span></div>'}).join('')}
+function renderCbList(){var cb=S.settings.catBudgets||{};$('#cbList').innerHTML=OUT.map(function(c){return '<div class="cat" style="margin-top:8px"><span>'+esc(c)+'</span><input class="calc" data-cb="'+esc(c)+'" inputmode="decimal" placeholder="No limit" value="'+esc(cb[c]?fmtNum(cb[c]):'')+'"><span></span></div>'}).join('');setTimeout(cbUpdate,0)}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-catadd],[data-catdel]');if(!b||!$('#setBg').contains(b))return;
   if(b.hasAttribute('data-catdel')){b.closest('.crow').remove();saveAllSettings(null);return}
   var k=b.getAttribute('data-catadd'),inp=k==='out'?$('#catNewOut'):$('#catNewIn'),n=inp.value.trim().slice(0,24);if(!n){inp.focus();return}
@@ -3832,7 +3875,7 @@ function tryShare(){tryAddSplit();if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||
 function shareDiag(){var el=$('#shareDiag');if(!el)return;var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}
   var app=/^android-app:/.test(document.referrer||'')||sa,h='<div><span>App mode</span><b>'+(sa?'✓ Full app':'✗ Browser mode')+'</b></div>';
   h+=sa?'':'<p class="help" style="margin:4px 0 8px">Stack is opening like a browser tab (you\'ll see an address bar). Android only passes shared receipts to the full app. Fix the app link: see the steps Claude gave you about assetlinks.json and .nojekyll.</p>';
-  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>25 Dec · notification icon</b></div>';
+  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>25 Dec · budget split</b></div>';
   el.innerHTML=h;if(!window.caches){$('#shareLast').textContent='Not available here';return}
   caches.open('stack-share').then(function(c){return c.match('/share-last')}).then(function(r){return r?r.json():null}).then(function(m){$('#shareLast').textContent=m?(dayName(new Date(m.at).toISOString().slice(0,10))+' '+new Date(m.at).toTimeString().slice(0,5)+' · '+(m.files&&m.files.length?m.files.map(function(f){return f.type||'file'}).join(', '):m.text?'text':'empty')):'Nothing has reached Stack yet'}).catch(function(){$('#shareLast').textContent='Could not check'})}
 function checkShareCache(){if(!window.caches)return;caches.open('stack-share').then(function(c){return c.match('/share-meta')}).then(function(r){if(r){SHARE_WAIT=true;tryShare()}}).catch(function(){})}
