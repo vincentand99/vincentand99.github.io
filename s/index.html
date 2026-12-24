@@ -141,6 +141,7 @@ h1{font:800 22px/1.2 Unbounded,Archivo,sans-serif;margin:0;letter-spacing:-.3px}
 .perr{min-height:20px;color:#ff8a9b;font-weight:700;font-size:13.5px;margin:4px 0 10px}
 .ppad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center}.ppad button{height:76px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#f3f4f7;font:700 26px Archivo,sans-serif}.ppad button:active{background:rgba(255,255,255,.18)}
 .pinst{display:block;font-size:11px;color:#8d94a6;font-weight:600;margin-top:2px}
+.ntfask{border-color:rgba(0,180,255,.35)}.ntfrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}.ntfrow:last-child{border-bottom:0}.ntfrow span{flex:1}.ntfrow small{display:block;color:#8d94a6;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -279,6 +280,7 @@ function drawGroup(){var first=me.split(' ')[0],owe=0,wait=0,openB=[],mineN=0,pi
   else h+=ticket('Hi '+esc(first)+'!',mineN?'<span class="bounce">🏅</span> Settled up':'<span class="bounce">👋</span> Welcome',mineN?'Nothing to pay. Legend.':'No bills with you yet','').replace('<i class="blob b3"></i>','<i class="blob b3"></i><span class="spark" style="right:22px;top:58px">✨</span><span class="spark" style="right:64px;top:30px;animation-delay:.8s">✨</span><span class="spark" style="right:110px;bottom:14px;animation-delay:1.5s;font-size:11px">✨</span>');
   h+='<div class="seg">'+(nPay?'<button type="button" data-tab="pay" class="'+(tab==='pay'?'on':'')+'">💸 To pay<span>'+nPay+'</span></button>':'')+
     (IN.length?'<button type="button" data-tab="col" class="'+(tab==='col'?'on':'')+'">🪙 Collect'+(CO.left?'<span style="background:#ffc045;color:#412402">'+CO.left+'</span>':'')+'</button>':'')+'<button type="button" data-tab="lib" class="'+(tab==='lib'?'on':'')+'">📚 Library</button><button type="button" data-tab="sq" class="'+(tab==='sq'?'on':'')+'">👯 Squad</button><button type="button" data-tab="my" class="'+(tab==='my'?'on':'')+'">✍️ Mine</button></div>';
+  h+=ntfCard(false);
   if(tab==='my')return h+drawMineBody()+foot();
   if(tab==='pay'){var allOn=np===openB.length;
     if(openB.length){    h+='<div class="lst '+animCls('pay')+'">'+openB.map(function(b){var on=!!sel[b.id];return '<button type="button" class="lr" data-sel="'+esc(b.id)+'"><span class="ck'+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="t"><b>'+esc(b.emo)+' '+esc(b.title)+'</b><small>'+esc(day(b.date))+'</small></span><span class="v">'+money(mine(b).amt)+'</span></button>'}).join('')+'</div>';
@@ -313,13 +315,42 @@ var IOS=/iphone|ipad|ipod/i.test(navigator.userAgent||'');
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();DEFI=e;if(D)draw()});
 window.addEventListener('appinstalled',function(){DEFI=null;STANDALONE=true;toast('Installed. Find "Splits" on your home screen');if(D)draw()});
 function instBtn(){return !STANDALONE&&(DEFI||IOS)?'<div style="text-align:center;margin-top:18px"><button type="button" class="instb" data-install="1">📲 Install as app</button></div>':''}
-function foot(){return instBtn()+'<div class="foot">'+(KIND==='g'&&SK?'<button type="button" data-pinchange="1">🔐 Change PIN</button> · <button type="button" data-switch="1">Sign out</button><br>':'Not '+esc(me.split(' ')[0])+'? <button type="button" data-switch="1">Switch person</button><br>')+(KIND==='g'?'':'<button type="button" data-mine="1">✍️ Make your own split</button><br>')+'Made with Stack · updates live</div>'}
+function foot(){return instBtn()+'<div class="foot">'+(KIND==='g'&&SK?(D&&D.push?'<button type="button" data-ntf="1">🔔 Notifications'+(fpLocal()?' · on':'')+'</button> · ':'')+'<button type="button" data-pinchange="1">🔐 Change PIN</button> · <button type="button" data-switch="1">Sign out</button><br>':'Not '+esc(me.split(' ')[0])+'? <button type="button" data-switch="1">Switch person</button><br>')+(KIND==='g'?'':'<button type="button" data-mine="1">✍️ Make your own split</button><br>')+'Made with Stack · updates live</div>'}
 
 function settledNow(){var ok=true,any=false;D.bills.forEach(function(b){var p=mine(b);if(!p)return;any=true;if(p.st!=='paid')ok=false});return any&&ok}
 function drawThanks(){var cols=['#ff8a9b','#5fe0c8','#ffd98a','#b79bff','#6ea0ff'],cf='',c=faceCol(me);for(var i=0;i<26;i++)cf+='<i class="cf" style="left:'+(4+i*3.6)+'%;top:'+(i%5)*10+'px;background:'+cols[i%5]+';animation-delay:'+(i%7)*.07+'s"></i>';
   return '<div style="position:relative;text-align:center;padding-top:70px">'+cf+'<div style="width:96px;height:96px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:46px;font-weight:900;background:'+c[0]+';color:'+c[1]+';animation:pop .5s ease-out">✓</div>'+
     '<h1 style="margin-top:20px">'+(D.group&&D.group.trust?'Paid! Thanks, ':'Thanks, ')+esc(me.split(' ')[0])+'!</h1><p class="mute" style="margin:8px 0 0">'+(D.group&&D.group.trust?'Marked as paid. '+esc(D.host)+' can see it already.':'We told '+esc(D.host)+'. It turns green once they confirm.')+'</p>'+(settledNow()?'<div style="margin-top:16px"><span class="badge" style="background:rgba(46,230,160,.14);color:#2ee6a0;font-size:14px;padding:8px 14px">🏅 You\'re settled up</span></div>':'')+'<button type="button" class="go" data-back="1" style="margin-top:34px">Back to the bills</button></div>'}
 
+/* ===== phone notifications for friends (Firebase) ===== */
+var FPK='stack-fpush-'+TOK,FBV='10.12.2',FB_P=null,NTF_ASK='stack-ntf-asked-'+TOK;
+function fpLocal(){try{var o=JSON.parse(localStorage.getItem(FPK)||'null');return o&&low(o.n)===low(me)?o:null}catch(e){return null}}
+function fpSave(o){try{if(o)localStorage.setItem(FPK,JSON.stringify(o));else localStorage.removeItem(FPK)}catch(e){}}
+function pushOk(){return 'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window}
+function isIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)}
+function loadFb(){if(window.firebase&&window.firebase.messaging)return Promise.resolve(window.firebase);if(FB_P)return FB_P;
+  var add=function(src){return new Promise(function(ok,bad){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){bad(new Error('Could not load notifications. Check your internet.'))};document.head.appendChild(s)})};
+  FB_P=add('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-app-compat.js').then(function(){return add('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-messaging-compat.js')}).then(function(){return window.firebase}).catch(function(e){FB_P=null;throw e});return FB_P}
+function fpToken(cfg){return loadFb().then(function(fb){var app=fb.apps&&fb.apps.length?fb.app():fb.initializeApp(cfg.web);
+    return navigator.serviceWorker.getRegistration('./').then(function(reg){return reg||navigator.serviceWorker.register('sw.js',{scope:'./'})}).then(function(reg){return fb.messaging(app).getToken({vapidKey:cfg.vapid,serviceWorkerRegistration:reg})})})}
+function ntfTurnOn(){if(!D||!D.push){toast('Notifications aren\'t set up by '+(D&&D.host||'the host')+' yet');return}
+  if(!pushOk()){toast(isIOS()?'On iPhone: Share → Add to Home Screen, then open it from there.':'This browser can\'t show notifications.');return}
+  Notification.requestPermission().then(function(p){if(p!=='granted'){toast('Notifications weren\'t allowed. You can allow them in your phone settings.');draw();return}
+    busy=true;draw();return fpToken(D.push).then(function(tok){if(!tok)throw new Error('No token');var prefs={pay:1,'new':1,rem:1};return api({ptoken:{token:tok,prefs:prefs}}).then(function(v){D=v;fpSave({n:me,token:tok,prefs:prefs});busy=false;try{localStorage.setItem(NTF_ASK,'1')}catch(e){}draw();toast('Notifications on 🔔')})})})
+  .catch(function(e){busy=false;draw();toast(String(e&&e.message||'Could not turn on notifications').slice(0,120))})}
+function ntfTurnOff(){var L=fpLocal();if(!L)return;busy=true;draw();api({ptoken:{token:L.token,off:1}}).catch(function(){}).then(function(){return loadFb().then(function(fb){try{return fb.messaging().deleteToken()}catch(e){}}).catch(function(){})}).then(function(){busy=false;fpSave(null);draw();toast('Notifications off')})}
+function ntfCard(full){if(KIND!=='g'||!D||!D.push)return '';var L=fpLocal();
+  if(!full){var asked=false;try{asked=!!localStorage.getItem(NTF_ASK)}catch(e){}if(L||asked)return '';
+    return '<div class="card ntfask"><b>🔔 Get a ping when it matters</b><p class="sm mute" style="margin:4px 0 10px">When someone pays you, confirms your payment, or adds a bill you\'re in.</p><div class="mbtns" style="margin:0"><button type="button" class="go2" data-ntfon="1">Turn on</button><button type="button" class="go2" data-ntfskip="1">Not now</button></div></div>'}
+  var pr=(L&&L.prefs)||{pay:1,'new':1,rem:1},h='<div class="top"><button type="button" class="chip" data-ntfback="1">← Back</button></div><h1 style="margin:6px 0 4px">Notifications</h1><p class="mute" style="margin:0 0 16px">On this phone, for '+esc(me)+'. Only about bills you\'re in.</p>';
+  if(!pushOk())h+='<div class="card sm">'+(isIOS()?'On iPhone, notifications only work from the Home Screen app:<br><b>1.</b> Tap Share <b>⬆︎</b> in Safari<br><b>2.</b> Add to Home Screen<br><b>3.</b> Open it from your Home Screen and come back here.':'This browser can\'t show notifications. Try Chrome.')+'</div>';
+  else if(!L)h+=(typeof Notification!=='undefined'&&Notification.permission==='denied'?'<div class="card sm mute">Notifications are blocked for this page in your phone settings. Allow them there first.</div>':'')+'<button type="button" class="go" data-ntfon="1">🔔 Turn on notifications</button>';
+  else{h+='<div class="card"><div class="ntfrow"><span><b>Payments</b><small>Someone paid you, your payment got confirmed</small></span><button type="button" class="mtog'+(pr.pay!==0?' on':'')+'" data-ntfp="pay" aria-pressed="'+(pr.pay!==0)+'">'+(pr.pay!==0?'On':'Off')+'</button></div>'+
+      '<div class="ntfrow"><span><b>New bills</b><small>Bills and splits you\'re in</small></span><button type="button" class="mtog'+(pr['new']!==0?' on':'')+'" data-ntfp="new" aria-pressed="'+(pr['new']!==0)+'">'+(pr['new']!==0?'On':'Off')+'</button></div>'+
+      '<div class="ntfrow"><span><b>Reminders</b><small>Remind taps, weekly nudge if still open</small></span><button type="button" class="mtog'+(pr.rem!==0?' on':'')+'" data-ntfp="rem" aria-pressed="'+(pr.rem!==0)+'">'+(pr.rem!==0?'On':'Off')+'</button></div></div>'+
+      '<button type="button" class="go2" data-ntfoff="1" style="width:100%;margin-top:12px">Turn off on this phone</button>'}
+  return h}
+function ntfPref(k){var L=fpLocal();if(!L)return;L.prefs=L.prefs||{pay:1,'new':1,rem:1};L.prefs[k]=L.prefs[k]===0?1:0;fpSave(L);draw();api({ptoken:{token:L.token,prefs:L.prefs}}).then(function(v){D=v}).catch(function(){toast('Could not save. Check your internet.')})}
 /* ===== friend splits shared in the group (only people in the bill get them) ===== */
 function fsMe(f){var r=null;(f.p||[]).forEach(function(x,i){if(!r&&!x[3]&&low(x[0])===low(me))r={n:x[0],amt:+x[1]||0,paid:!!x[2],i:i}});return r}
 function fsMine(f){return low(f.h)===low(me)}
@@ -435,7 +466,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
   if(d.mcancel){E=null;view=EB==='tab'?'main':'mine';if(EB==='tab')tab='my';draw();return}
   if(d.mopen){mOpen=mOpen===d.mopen?'':d.mopen;mDel='';draw();return}
   if(d.mpaid){var pr=d.mpaid.split('|'),bl=mBill(pr[0]);if(!bl)return;var p=bl.ppl[+pr[1]];p.paid=!p.paid;mySave();draw();fsPush(bl);toast(p.paid?p.n.split(' ')[0]+' paid ✓':'Marked as not paid');return}
-  if(d.msend){var pr2=d.msend.split('|'),b2=mBill(pr2[0]);if(!b2)return;window.open('https://wa.me/?text='+encodeURIComponent(shareText(b2,b2.ppl[+pr2[1]])),'_blank');return}
+  if(d.msend){var pr2=d.msend.split('|'),b2=mBill(pr2[0]);if(!b2)return;if(b2.gt===TOK&&inGroup()&&D.push)api({remind:{s:b2.id,n:b2.ppl[+pr2[1]].n,f:1}}).catch(function(){});window.open('https://wa.me/?text='+encodeURIComponent(shareText(b2,b2.ppl[+pr2[1]])),'_blank');return}
   if(d.mshare){var b3=mBill(d.mshare);if(!b3)return;var txt=shareText(b3,null);if(navigator.share)navigator.share({text:txt}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return}
   if(d.mdel){if(mDel!==d.mdel){mDel=d.mdel;draw();return}var gone=mBill(d.mdel);MY.bills=MY.bills.filter(function(x){return x.id!==d.mdel});mySave();if(gone&&gone.gt===TOK)fsDrop(gone.id);mDel='';mOpen='';draw();toast('Deleted '+(gone?gone.t:''));return}
   if(d.mpayset){if(mPayEdit){var lines=($('#myPayIn').value||'').split('\n');MY.pay=lines.map(function(l){var w=l.trim().split(/\s+/);if(!w[0])return null;var ni=-1;w.forEach(function(x,i){if(ni<0&&/\d{4,}/.test(x))ni=i});if(ni<0)return {l:w[0],n:w.slice(1).join(' '),a:''};return {l:w.slice(0,ni).join(' ')||'Bank',n:w[ni],a:w.slice(ni+1).join(' ')}}).filter(Boolean).slice(0,4);mySave()}mPayEdit=!mPayEdit;draw();return}
@@ -470,6 +501,7 @@ function draw(){var a=$('#app'),h='';
     '<p class="sm" id="joinErr" style="color:#ff8a9b;min-height:18px;margin:8px 0 0"></p><button type="button" class="go" data-join="1">Open my bills</button><button type="button" class="go2 wide" data-mine="1">✍️ Make my own split</button>'+instBtn()+'</div>';
   else if(view==='pick')h=drawPick();
   else if(view==='pin'&&PM)h=drawPin();
+  else if(view==='ntf')h=ntfCard(true);
   else if(view==='thanks')h=drawThanks();
   else if(view==='guest'&&G)h=drawGuest();
   else if(view==='mine')h=drawMine();
@@ -485,14 +517,20 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
   if(d.sel){if(sel[d.sel])delete sel[d.sel];else sel[d.sel]=1;draw();return}
   if(d.filt){filt=d.filt;draw();return}
   if(d.open){openId=openId===d.open?'':d.open;draw();return}
-  if(d.switch){saveSK('');me='';PM=null;try{localStorage.removeItem(WK)}catch(x){}if(KIND==='g'&&D&&!D.locked){D={locked:true,host:D.host,cur:D.cur,pay:[],bills:[],fs:[],pics:D.pics,names:null,group:D.group};load(true)}view='pick';draw();window.scrollTo(0,0);return}
+  if(d.switch){var fl=fpLocal();if(fl&&SK){api({ptoken:{token:fl.token,off:1}}).catch(function(){});fpSave(null)}saveSK('');me='';PM=null;try{localStorage.removeItem(WK)}catch(x){}if(KIND==='g'&&D&&!D.locked){D={locked:true,host:D.host,cur:D.cur,pay:[],bills:[],fs:[],pics:D.pics,names:null,group:D.group};load(true)}view='pick';draw();window.scrollTo(0,0);return}
   if(d.pk){pinKey(d.pk);return}
+  if(d.ntf){view='ntf';draw();window.scrollTo(0,0);return}
+  if(d.ntfback){view='main';draw();return}
+  if(d.ntfon){ntfTurnOn();return}
+  if(d.ntfoff){ntfTurnOff();return}
+  if(d.ntfp){ntfPref(d.ntfp);return}
+  if(d.ntfskip){try{localStorage.setItem(NTF_ASK,'1')}catch(x){}draw();return}
   if(d.pinchange){PM={mode:'old',buf:'',first:'',err:''};view='pin';draw();window.scrollTo(0,0);return}
   if(d.pincancel){PM=null;view='main';draw();return}
   if(d.back){view='main';draw();window.scrollTo(0,0);return}
   if(d.install){if(DEFI){DEFI.prompt();DEFI.userChoice.then(function(){DEFI=null;draw()})}else toast('On iPhone: tap Share ⬆️ at the bottom, then "Add to Home Screen"',5000);return}
   if(d.opay||d.got){var pr=(d.opay||d.got).split('|');act([{s:pr[0],p:pr[1],to:pr[2],ok:d.got?1:0}],d.got?'Marked as paid ✓':'Sent. They\'ll confirm once they see it in their bank.',b);return}
-  if(d.rem){var pr2=d.rem.split('|'),bl=null,q=null;D.bills.forEach(function(x){if(x.id===pr2[0])bl=x});if(!bl)return;bl.ppl.forEach(function(x){if(x.id===pr2[1])q=x});if(!q)return;
+  if(d.rem){var pr2=d.rem.split('|'),bl=null,q=null;D.bills.forEach(function(x){if(x.id===pr2[0])bl=x});if(!bl)return;bl.ppl.forEach(function(x){if(x.id===pr2[1])q=x});if(!q)return;if(D.push&&SK)api({remind:{s:bl.id,p:q.id}}).catch(function(){});
     var amt=0;(q.to||[]).forEach(function(t){if(t[3]===pr2[2])amt=+t[1]||0});var who=q.me?D.host:q.n,url=location.origin+location.pathname+'?'+KIND+'='+TOK+'&w='+encodeURIComponent(who);
     var txt='Hi '+String(who).split(' ')[0]+'! For *'+bl.title+'* ('+day(bl.date)+') you still owe me *'+money(amt)+'*. When it\'s sent, tap "I\'ve paid" here so I can check it:\n'+url;
     window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return}
@@ -513,6 +551,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){hidA
 document.addEventListener('pointerdown',function(){markActive()},true);document.addEventListener('keydown',function(){markActive()},true);
 setInterval(function(){if(KIND==='g'&&SK&&!document.hidden){var la=0;try{la=+localStorage.getItem(LAK)||0}catch(e){}if(la&&Date.now()-la>LOCK_MS)lockNow()}},20000);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.t==='refresh'&&D&&SK&&view==='main')load(true)});
 if(view==='guest')draw();else load();
 </script>
 </body>
