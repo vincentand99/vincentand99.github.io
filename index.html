@@ -3832,7 +3832,7 @@ function tryShare(){tryAddSplit();if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||
 function shareDiag(){var el=$('#shareDiag');if(!el)return;var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}
   var app=/^android-app:/.test(document.referrer||'')||sa,h='<div><span>App mode</span><b>'+(sa?'✓ Full app':'✗ Browser mode')+'</b></div>';
   h+=sa?'':'<p class="help" style="margin:4px 0 8px">Stack is opening like a browser tab (you\'ll see an address bar). Android only passes shared receipts to the full app. Fix the app link: see the steps Claude gave you about assetlinks.json and .nojekyll.</p>';
-  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>25 Dec · notifications fix 4</b></div>';
+  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>25 Dec · notification icon</b></div>';
   el.innerHTML=h;if(!window.caches){$('#shareLast').textContent='Not available here';return}
   caches.open('stack-share').then(function(c){return c.match('/share-last')}).then(function(r){return r?r.json():null}).then(function(m){$('#shareLast').textContent=m?(dayName(new Date(m.at).toISOString().slice(0,10))+' '+new Date(m.at).toTimeString().slice(0,5)+' · '+(m.files&&m.files.length?m.files.map(function(f){return f.type||'file'}).join(', '):m.text?'text':'empty')):'Nothing has reached Stack yet'}).catch(function(){$('#shareLast').textContent='Could not check'})}
 function checkShareCache(){if(!window.caches)return;caches.open('stack-share').then(function(c){return c.match('/share-meta')}).then(function(r){if(r){SHARE_WAIT=true;tryShare()}}).catch(function(){})}
@@ -4069,14 +4069,14 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 function swVersion(){return (window.caches?caches.keys():Promise.resolve([])).then(function(k){var v=k.filter(function(x){return /^stack-v\d+$/.test(x)}).sort().pop();return v?v.replace('stack-',''):'none'})}
 $('#ntfLocal').addEventListener('click',function(){if(!('serviceWorker' in navigator)){toast('This browser can\'t show notifications');return}
   (typeof Notification!=='undefined'&&Notification.permission!=='granted'?Notification.requestPermission():Promise.resolve('granted')).then(function(p){if(p!=='granted')throw new Error('Notifications are not allowed for Stack on this phone.');return navigator.serviceWorker.ready})
-  .then(function(reg){return reg.showNotification('Sample from Stack 👋',{body:'If you can see this, your phone can show Stack notifications.',icon:'/icons/icon-192.png',badge:'/icons/icon-192.png',tag:'sample'})})
+  .then(function(reg){return reg.showNotification('Sample from Stack 👋',{body:'If you can see this, your phone can show Stack notifications.',icon:'/icons/icon-192.png',badge:'/icons/badge-96.png',tag:'sample'})})
   .then(function(){return swVersion()}).then(function(v){toast('Sample sent to your notification bar (helper '+v+'). Pull down from the top to check.')})
   .catch(function(e){toast(String(e&&e.message||e).slice(0,160))})});
 $('#ntfTest').addEventListener('click',function(){busy('Sending…');var L=pushLocal(),go=function(){return run('testPush')};
   (L&&L.token?run('savePushToken',{token:L.token,prefs:L.prefs||{pay:1,'new':1,rem:1}}).then(function(r){if(r&&r.phones)S.pushPhones=r.phones}).then(go):go())
   .catch(function(e){var m=String(e&&e.message||e);if(!/unregistered|404|NOT_FOUND/i.test(m))throw e;busy('Getting a fresh address from Firebase…');return pushRepair().then(go)})
   .then(function(){busy(false);S.pushLast={at:Date.now(),sent:1,err:''};ntfUI();toast('Firebase accepted it ✓ Waiting for it to arrive on this phone…');
-    clearTimeout(PUSH_WAIT);PUSH_WAIT=setTimeout(function(){PUSH_WAIT=null;swVersion().then(function(v){toast(v!=='v6'?'Firebase sent it, but this phone still runs the old helper ('+v+'). Close Stack fully, reopen it, and try again.':'Firebase sent it, but it hasn\'t reached this phone yet. Check that Stack isn\'t battery-restricted (Settings → Apps → Stack → Battery → No restrictions) and try again.')})},12000)})
+    clearTimeout(PUSH_WAIT);PUSH_WAIT=setTimeout(function(){PUSH_WAIT=null;swVersion().then(function(v){toast(!/^v([7-9]|\\d\\d)$/.test(v)?'Firebase sent it, but this phone still runs the old helper ('+v+'). Close Stack fully, reopen it, and try again.':'Firebase sent it, but it hasn\'t reached this phone yet. Check that Stack isn\'t battery-restricted (Settings → Apps → Stack → Battery → No restrictions) and try again.')})},12000)})
   .catch(function(e){busy(false);var m=String(e&&e.message||e);S.pushLast={at:Date.now(),sent:0,err:m};ntfUI();toast(m.slice(0,200))})});
 ntfUI();
 
