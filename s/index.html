@@ -118,6 +118,23 @@ h1{font:800 22px/1.2 Unbounded,Archivo,sans-serif;margin:0;letter-spacing:-.3px}
 .bar2{height:8px;border-radius:8px;background:rgba(0,0,0,.15);overflow:hidden;margin-top:10px}.bar2 i{display:block;height:100%;transition:width .3s}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f3f4f7;color:#06070b;padding:10px 16px;border-radius:14px;font-weight:700;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.go2{height:44px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f3f4f7;font:800 13.5px Archivo,sans-serif;cursor:pointer}.go2.wide{width:100%;height:50px;margin-top:10px}
+.fi{width:100%;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f3f4f7;padding:0 13px;font:500 15px Archivo,sans-serif}textarea.fi{height:auto;padding:10px 13px;line-height:1.5}
+.lab{display:block;font-size:12.5px;font-weight:700;color:#8d94a6;margin:14px 0 6px}
+.emos{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.emos button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-size:18px}.emos button.on{border-color:#00b4ff;background:rgba(0,180,255,.18)}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}.pc{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;border-radius:99px;background:rgba(255,255,255,.08);font-size:13px;font-weight:700}.pc button{background:none;border:0;color:#8d94a6;font-size:12px;padding:0 4px}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sugs button{padding:5px 10px;border-radius:99px;border:1px dashed rgba(255,255,255,.22);background:none;color:#cfd3dd;font-size:12.5px;font-weight:700}
+.addrow{display:flex;gap:8px;margin-top:8px;align-items:center}.addrow .go2{flex:none}
+.mseg{margin-top:2px}.mseg button{flex:1;padding:8px 6px;font-size:13px}
+.arow{display:flex;align-items:center;gap:10px;margin-top:8px}.arow span{flex:1;font-weight:700;font-size:14px}.arow .fi{max-width:150px;text-align:right}
+.itm{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}.ix{width:36px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,.06);color:#8d94a6;flex:none}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.who button{padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:none;color:#8d94a6;font-size:12.5px;font-weight:700}.who button.on{background:#2f4bff;border-color:#2f4bff;color:#fff}
+.mprev{display:flex;justify-content:space-between;padding:3px 0}.mprev b{font-size:17px}
+.mdet{padding:4px 12px 12px}.mrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}.mrow .t{flex:1;font-weight:700;font-size:14px}.mrow .t small{display:block;color:#8d94a6;font-weight:500}
+.mtog{padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:none;color:#cfd3dd;font-weight:800;font-size:12.5px}.mtog.on{background:rgba(46,230,160,.16);border-color:rgba(46,230,160,.5);color:#2ee6a0}
+.msend{width:34px;height:34px;border-radius:50%;border:0;background:rgba(37,211,102,.16);font-size:15px}
+.mbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mbtns .go2{flex:1;min-width:30%}.mdanger{color:#ff8a9b}
+.lnk{background:none;border:0;color:#00d1ff;font-weight:800;font-size:13px}
 </style>
 </head>
 <body>
@@ -129,7 +146,7 @@ var API = 'https://script.google.com/macros/s/AKfycbwQFqU4Y0eQR8bYTCxHTSymmx5-qS
 /* ========================================================================== */
 
 var FACE_COL=[['#ff8a9b','#4b1528'],['#b79bff','#26215c'],['#5fe0c8','#04342c'],['#ffd98a','#412402'],['#6ea0ff','#042c53'],['#9fe1cb','#085041'],['#f0997b','#4a1b0c']];
-(function(){try{var k='stack-split-last';if(/[?&](g|b)=/.test(location.search))localStorage.setItem(k,location.search);else{var l=localStorage.getItem(k);if(l&&history.replaceState)history.replaceState(null,'',location.pathname+l)}}catch(e){}})();
+(function(){try{var k='stack-split-last';if(/[#&]m=/.test(location.hash))return;if(/[?&](g|b)=/.test(location.search))localStorage.setItem(k,location.search);else{var l=localStorage.getItem(k);if(l&&history.replaceState)history.replaceState(null,'',location.pathname+l)}}catch(e){}})();
 var Q={};location.search.slice(1).split('&').forEach(function(kv){if(!kv)return;var i=kv.indexOf('=');var k=decodeURIComponent(i<0?kv:kv.slice(0,i)),v=i<0?'':kv.slice(i+1);try{v=decodeURIComponent(v.replace(/\+/g,' '))}catch(e){}Q[k]=v});
 var TOK=Q.g||Q.b||'',KIND=Q.g?'g':'b',WK='stack-who-'+TOK,D=null,me='',view='load',sel={},pmI=0,filt='all',openId='',busy=false,errMsg='';
 try{me=localStorage.getItem(WK)||''}catch(e){}
@@ -138,7 +155,7 @@ if(Q.w){me=Q.w;try{localStorage.setItem(WK,me)}catch(e){}}
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function low(s){return String(s||'').trim().toLowerCase()}
-function money(v){var c=(D&&D.cur)||'IDR';try{return new Intl.NumberFormat(c==='IDR'?'id-ID':'en-US',{style:'currency',currency:c,maximumFractionDigits:c==='IDR'||c==='JPY'||c==='KRW'||c==='VND'?0:2}).format(+v||0)}catch(e){return c+' '+Math.round(+v||0)}}
+function money(v){var c=(D&&D.cur)||(typeof G!=='undefined'&&G&&G.c)||'IDR';try{return new Intl.NumberFormat(c==='IDR'?'id-ID':'en-US',{style:'currency',currency:c,maximumFractionDigits:c==='IDR'||c==='JPY'||c==='KRW'||c==='VND'?0:2}).format(+v||0)}catch(e){return c+' '+Math.round(+v||0)}}
 function faceCol(n){var h=0;String(n||'').split('').forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0});return FACE_COL[h%FACE_COL.length]}
 function initials(n){var w=String(n||'?').trim().split(/\s+/);return ((w[0]||'?')[0]+(w[1]?w[1][0]:(w[0]||'').slice(1,2))).toUpperCase()}
 function picOf(n){var k=low(n);return D&&D.pics&&D.pics[k]||''}
@@ -231,7 +248,8 @@ function drawGroup(){var first=me.split(' ')[0],owe=0,wait=0,openB=[],mineN=0,pi
   else if(wait>0)h+=ticket('Hi '+esc(first)+', all sent',money(wait),'waiting for '+esc(D.host)+' to confirm','');
   else h+=ticket('Hi '+esc(first)+'!',mineN?'<span class="bounce">🏅</span> Settled up':'<span class="bounce">👋</span> Welcome',mineN?'Nothing to pay. Legend.':'No bills with you yet','').replace('<i class="blob b3"></i>','<i class="blob b3"></i><span class="spark" style="right:22px;top:58px">✨</span><span class="spark" style="right:64px;top:30px;animation-delay:.8s">✨</span><span class="spark" style="right:110px;bottom:14px;animation-delay:1.5s;font-size:11px">✨</span>');
   h+='<div class="seg">'+(nPay?'<button type="button" data-tab="pay" class="'+(tab==='pay'?'on':'')+'">💸 To pay<span>'+nPay+'</span></button>':'')+
-    (IN.length?'<button type="button" data-tab="col" class="'+(tab==='col'?'on':'')+'">🪙 Collect'+(CO.left?'<span style="background:#ffc045;color:#412402">'+CO.left+'</span>':'')+'</button>':'')+'<button type="button" data-tab="lib" class="'+(tab==='lib'?'on':'')+'">📚 Library</button><button type="button" data-tab="sq" class="'+(tab==='sq'?'on':'')+'">👯 Squad</button></div>';
+    (IN.length?'<button type="button" data-tab="col" class="'+(tab==='col'?'on':'')+'">🪙 Collect'+(CO.left?'<span style="background:#ffc045;color:#412402">'+CO.left+'</span>':'')+'</button>':'')+'<button type="button" data-tab="lib" class="'+(tab==='lib'?'on':'')+'">📚 Library</button><button type="button" data-tab="sq" class="'+(tab==='sq'?'on':'')+'">👯 Squad</button><button type="button" data-tab="my" class="'+(tab==='my'?'on':'')+'">✍️ Mine</button></div>';
+  if(tab==='my')return h+drawMineBody()+foot();
   if(tab==='pay'){var allOn=np===openB.length;
     if(openB.length){    h+='<div class="lst '+animCls('pay')+'">'+openB.map(function(b){var on=!!sel[b.id];return '<button type="button" class="lr" data-sel="'+esc(b.id)+'"><span class="ck'+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="t"><b>'+esc(b.emo)+' '+esc(b.title)+'</b><small>'+esc(day(b.date))+'</small></span><span class="v">'+money(mine(b).amt)+'</span></button>'}).join('')+'</div>';
     h+=payRow()+'<div class="paybar">'+(allOn||openB.length===1?'':'<button type="button" class="go2" data-paysel="1"'+(np?'':' disabled')+'>'+(np?'Paid ticked<br>'+money(pick):'Tick a bill')+'</button>')+'<button type="button" class="go" data-payall="1">I\'ve paid all · '+money(owe)+'</button></div>'}
@@ -264,21 +282,142 @@ var IOS=/iphone|ipad|ipod/i.test(navigator.userAgent||'');
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();DEFI=e;if(D)draw()});
 window.addEventListener('appinstalled',function(){DEFI=null;STANDALONE=true;toast('Installed. Find "Splits" on your home screen');if(D)draw()});
 function instBtn(){return !STANDALONE&&(DEFI||IOS)?'<div style="text-align:center;margin-top:18px"><button type="button" class="instb" data-install="1">📲 Install as app</button></div>':''}
-function foot(){return instBtn()+'<div class="foot">Not '+esc(me.split(' ')[0])+'? <button type="button" data-switch="1">Switch person</button><br>Made with Stack · updates live</div>'}
+function foot(){return instBtn()+'<div class="foot">Not '+esc(me.split(' ')[0])+'? <button type="button" data-switch="1">Switch person</button><br>'+(KIND==='g'?'':'<button type="button" data-mine="1">✍️ Make your own split</button><br>')+'Made with Stack · updates live</div>'}
 
 function settledNow(){var ok=true,any=false;D.bills.forEach(function(b){var p=mine(b);if(!p)return;any=true;if(p.st!=='paid')ok=false});return any&&ok}
 function drawThanks(){var cols=['#ff8a9b','#5fe0c8','#ffd98a','#b79bff','#6ea0ff'],cf='',c=faceCol(me);for(var i=0;i<26;i++)cf+='<i class="cf" style="left:'+(4+i*3.6)+'%;top:'+(i%5)*10+'px;background:'+cols[i%5]+';animation-delay:'+(i%7)*.07+'s"></i>';
   return '<div style="position:relative;text-align:center;padding-top:70px">'+cf+'<div style="width:96px;height:96px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:46px;font-weight:900;background:'+c[0]+';color:'+c[1]+';animation:pop .5s ease-out">✓</div>'+
     '<h1 style="margin-top:20px">'+(D.group&&D.group.trust?'Paid! Thanks, ':'Thanks, ')+esc(me.split(' ')[0])+'!</h1><p class="mute" style="margin:8px 0 0">'+(D.group&&D.group.trust?'Marked as paid. '+esc(D.host)+' can see it already.':'We told '+esc(D.host)+'. It turns green once they confirm.')+'</p>'+(settledNow()?'<div style="margin-top:16px"><span class="badge" style="background:rgba(46,230,160,.14);color:#2ee6a0;font-size:14px;padding:8px 14px">🏅 You\'re settled up</span></div>':'')+'<button type="button" class="go" data-back="1" style="margin-top:34px">Back to the bills</button></div>'}
 
+/* ===== My splits: splits a friend makes herself, saved only on her phone ===== */
+var MYK='stack-mysplits',MY={me:'',pay:[],ppl:[],bills:[]},E=null,EB='mine',mOpen='',mDel='',G=null,GW='',mPayEdit=false;
+try{var _m=JSON.parse(localStorage.getItem(MYK)||'null');if(_m&&_m.bills){MY=_m;MY.pay=MY.pay||[];MY.ppl=MY.ppl||[]}}catch(e){}
+function mySave(){try{localStorage.setItem(MYK,JSON.stringify(MY))}catch(e){toast('Could not save on this phone. Storage may be full.')}}
+function num(v){var s=String(v==null?'':v).replace(/[^\d]/g,'');return s?+s:0}
+function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(s){s=String(s||'').replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function myName(){return MY.me||me||''}
+function mid(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+var EMO=['🧾','🍣','🍜','🍕','☕','🍻','🎬','🏖','🚗','🛒','🎂','🎮'];
+function calcE(e){var n=e.ppl.length,sh=[],T=0,i,meI=-1;for(i=0;i<n;i++){sh.push(0);if(e.ppl[i].me)meI=i}
+  if(e.mode==='eq'){T=num(e.total);for(i=0;i<n;i++)sh[i]=n?Math.round(T/n):0}
+  else if(e.mode==='amt'){for(i=0;i<n;i++){sh[i]=num(e.ppl[i].amt);T+=sh[i]}}
+  else{var sub=[];for(i=0;i<n;i++)sub.push(0);e.items.forEach(function(it){var p=num(it.p),w=(it.w||[]).filter(function(k){return k<n});if(!w.length)w=e.ppl.map(function(_,k){return k});w.forEach(function(k){sub[k]+=p/w.length})});
+    var f=(1+(parseFloat(e.svc)||0)/100)*(1+(parseFloat(e.tax)||0)/100),raw=0;for(i=0;i<n;i++){raw+=sub[i]*f;sh[i]=Math.round(sub[i]*f)}T=Math.round(raw)}
+  if(e.mode!=='amt'&&meI>=0){var o=0;for(i=0;i<n;i++)if(i!==meI)o+=sh[i];sh[meI]=T-o}
+  return {T:T,sh:sh}}
+function owedToMe(){var o=0;MY.bills.forEach(function(b){b.ppl.forEach(function(p){if(!p.me&&!p.paid)o+=p.amt})});return o}
+function myHead(){return '<div class="top"><span class="chip">✍️ My splits'+(myName()?' · '+esc(myName().split(' ')[0]):'')+'</span></div>'}
+function drawMineBody(){var sv=me;try{if(!me)me=myName();return drawMineBody2()}finally{me=sv}}
+function drawMineBody2(){var h='';
+  if(!myName())return h+'<div class="card"><p style="margin:0 0 8px"><b>What\'s your name?</b></p><p class="sm mute" style="margin:0 0 10px">Your friends see this on the splits you send them.</p><input class="fi" id="myNameIn" placeholder="Your name" autocomplete="given-name"><button type="button" class="go" data-mname="1" style="margin-top:10px">Continue</button></div>';
+  var ow=owedToMe(),open=MY.bills.filter(function(b){return b.ppl.some(function(p){return !p.me&&!p.paid})}).length;
+  h+=ticket('Hi '+esc(myName().split(' ')[0])+(ow?', friends owe you':''),ow?money(ow):'<span class="bounce">✍️</span> Your splits',ow?open+' split'+(open>1?'s':'')+' waiting':(MY.bills.length?'Everyone paid you back 🎉':'Paid for the group? Split it here.'),'');
+  h+='<button type="button" class="go" data-mnew="1">+ New split</button>';
+  if(MY.bills.length){h+='<div class="sec" style="margin-top:16px"><b>Your splits</b><span class="sm mute">Tap one to tick who paid</span></div><div class="lst">';
+    MY.bills.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.at-a.at}).forEach(function(b){var op=mOpen===b.id,left=b.ppl.filter(function(p){return !p.me&&!p.paid}),col=tileCol(b.t);
+      h+='<button type="button" class="bc'+(op?' op':'')+'" data-mopen="'+esc(b.id)+'"><span class="tile" style="background:'+hexA(col[0],.3)+';box-shadow:inset 0 0 0 1px '+hexA(col[0],.45)+'">'+esc(b.e||'🧾')+'</span><span class="t"><b>'+esc(b.t)+'</b><small>'+esc(day(b.d))+' · '+b.ppl.length+' people</small></span><span class="v"><b>'+money(b.T)+'</b>'+(left.length?'<span class="pill p-wait">'+left.length+' to pay</span>':'<span class="pill p-paid">All paid ✓</span>')+'</span></button>';
+      if(op){h+='<div class="bdet mdet">'+b.ppl.map(function(p,i){return '<div class="mrow">'+face(p.n,26)+'<span class="t">'+esc(p.me?p.n+' (you)':p.n)+'<small>'+money(p.amt)+'</small></span>'+(p.me?'<span class="pill p-paid">Your share</span>':'<button type="button" class="mtog'+(p.paid?' on':'')+'" data-mpaid="'+esc(b.id)+'|'+i+'" aria-pressed="'+(!!p.paid)+'">'+(p.paid?'✓ Paid':'Not yet')+'</button>'+(p.paid?'':'<button type="button" class="msend" data-msend="'+esc(b.id)+'|'+i+'" aria-label="Send to '+esc(p.n)+' on WhatsApp">💬</button>'))+'</div>'}).join('')+
+        (b.mode==='it'&&b.items&&b.items.length?'<p class="sm mute" style="margin:10px 0 4px">'+b.items.length+' item'+(b.items.length>1?'s':'')+((b.svc||b.tax)?' · service '+(b.svc||0)+'% · tax '+(b.tax||0)+'%':'')+'</p>':'')+
+        '<div class="mbtns"><button type="button" class="go2" data-mshare="'+esc(b.id)+'">🔗 Share link</button><button type="button" class="go2" data-medit="'+esc(b.id)+'">✏️ Edit</button><button type="button" class="go2 mdanger" data-mdel="'+esc(b.id)+'">'+(mDel===b.id?'Tap again to delete':'🗑 Delete')+'</button></div></div>'}});
+    h+='</div>'}
+  h+='<div class="sec" style="margin-top:18px"><b>Pay me at</b><button type="button" class="lnk" data-mpayset="1">'+(mPayEdit?'Done':'Edit')+'</button></div>';
+  if(mPayEdit)h+='<div class="card"><p class="sm mute" style="margin:0 0 8px">Shown on your share links so friends know where to send it. One per line, like: <b>BCA 1234567890 Michelle</b></p><textarea class="fi" id="myPayIn" rows="3" placeholder="BCA 1234567890 Michelle&#10;GoPay 0812…">'+esc(MY.pay.map(function(x){return [x.l,x.n,x.a].filter(Boolean).join(' ')}).join('\n'))+'</textarea></div>';
+  else h+='<div class="card sm">'+(MY.pay.length?MY.pay.map(function(x){return '<div>'+esc(x.l)+' · <b>'+esc(x.n)+'</b>'+(x.a?' · '+esc(x.a):'')+'</div>'}).join(''):'<span class="mute">Not set yet. Add your bank or e-wallet so friends can pay you.</span>')+'</div>';
+  h+='<div class="card sm mute" style="margin-top:14px">📱 Your splits are saved on this phone only, not on anyone\'s server. Clearing the browser or changing phones erases them, so keep a backup.<div class="mbtns" style="margin-top:10px"><button type="button" class="go2" data-mbak="1">⬇️ Backup</button><button type="button" class="go2" data-mres="1">⬆️ Restore</button></div><input type="file" id="myRes" accept=".json,application/json" style="display:none"></div>';
+  return h}
+function drawMine(){return myHead()+drawMineBody()+'<div class="foot">'+(TOK?'<button type="button" data-back="1">← Back to the group</button>':'Got a group link? <button type="button" data-tojoin="1">Open it</button>')+'</div>'}
+function newE(b){if(b)return JSON.parse(JSON.stringify({id:b.id,t:b.t,e:b.e,d:b.d,mode:b.mode,total:b.mode==='eq'?String(b.T):'',ppl:b.ppl.map(function(p){return {n:p.n,me:!!p.me,amt:String(p.amt),paid:!!p.paid}}),items:b.items||[],svc:b.svc||'',tax:b.tax||'',at:b.at}));
+  var t=new Date();return {id:'',t:'',e:'🧾',d:t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2),mode:'eq',total:'',ppl:[{n:myName(),me:true,amt:''}],items:[{n:'',p:'',w:[]}],svc:'',tax:'',at:0}}
+function suggestNames(){var have={},out=[];E.ppl.forEach(function(p){have[low(p.n)]=1});var add=function(n){var k=low(n);if(k&&!have[k]&&k!==low(myName())){have[k]=1;out.push(n)}};MY.ppl.forEach(add);if(D)names().forEach(add);return out.slice(0,14)}
+function prevHtml(){var r=calcE(E);return '<div class="mprev"><span>Total</span><b>'+money(r.T)+'</b></div>'+E.ppl.map(function(p,i){return '<div class="mprev sm"><span>'+esc(p.me?p.n+' (you)':p.n)+'</span><span>'+money(r.sh[i]||0)+'</span></div>'}).join('')}
+function drawEdit(){var e=E,h='<div class="top"><button type="button" class="chip" data-mcancel="1">← Cancel</button></div><h1 style="margin:6px 0 14px">'+(e.id?'Edit split':'New split')+'</h1>';
+  h+='<label class="lab">What for</label><div class="emos">'+EMO.map(function(x){return '<button type="button" class="'+(e.e===x?'on':'')+'" data-memo="'+x+'" aria-label="Icon '+x+'">'+x+'</button>'}).join('')+'</div><input class="fi" data-ef="t" value="'+esc(e.t)+'" placeholder="Sushi Tei, Villa Bali…" maxlength="60">';
+  h+='<label class="lab">Date</label><input class="fi" type="date" data-ef="d" value="'+esc(e.d)+'">';
+  h+='<label class="lab">Who\'s in</label><div class="pchips">'+e.ppl.map(function(p,i){return '<span class="pc">'+face(p.n,22)+esc(p.me?p.n+' (you)':p.n)+(p.me?'':'<button type="button" data-mrm="'+i+'" aria-label="Remove '+esc(p.n)+'">✕</button>')+'</span>'}).join('')+'</div>';
+  var sg=suggestNames();if(sg.length)h+='<div class="sugs">'+sg.map(function(n){return '<button type="button" data-madd="'+esc(n)+'">+ '+esc(n)+'</button>'}).join('')+'</div>';
+  h+='<div class="addrow"><input class="fi" id="mNew" placeholder="Add anyone by name" maxlength="40"><button type="button" class="go2" data-maddnew="1">Add</button></div>';
+  h+='<label class="lab">How to split</label><div class="filt mseg">'+[['eq','Equal'],['amt','Amounts'],['it','Item by item']].map(function(m){return '<button type="button" data-mmode="'+m[0]+'" class="'+(e.mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div>';
+  if(e.mode==='eq')h+='<label class="lab">Total bill</label><input class="fi" inputmode="numeric" data-ef="total" value="'+esc(e.total)+'" placeholder="612.000">';
+  else if(e.mode==='amt')h+='<p class="sm mute" style="margin:8px 0">Type what each person owes.</p>'+e.ppl.map(function(p,i){return '<div class="arow">'+face(p.n,24)+'<span>'+esc(p.me?p.n+' (you)':p.n)+'</span><input class="fi" inputmode="numeric" data-pamt="'+i+'" value="'+esc(p.amt)+'" placeholder="0"></div>'}).join('');
+  else{h+=e.items.map(function(it,i){return '<div class="itm"><div class="addrow"><input class="fi" data-in="'+i+'" value="'+esc(it.n)+'" placeholder="Item"><input class="fi" inputmode="numeric" data-ip="'+i+'" value="'+esc(it.p)+'" placeholder="Price" style="max-width:120px"><button type="button" class="ix" data-irm="'+i+'" aria-label="Remove item">✕</button></div><div class="who">'+
+      e.ppl.map(function(p,k){var on=(it.w||[]).indexOf(k)>=0;return '<button type="button" class="'+(on?'on':'')+'" data-iw="'+i+'|'+k+'" aria-pressed="'+on+'">'+esc(p.me?'Me':p.n.split(' ')[0])+'</button>'}).join('')+'</div>'+(it.w&&it.w.length?'':'<p class="sm mute" style="margin:2px 0 0">No one picked = shared by everyone</p>')+'</div>'}).join('');
+    h+='<button type="button" class="go2" data-iadd="1" style="width:100%;margin-top:6px">+ Add item</button><div class="addrow" style="margin-top:10px"><label class="lab" style="margin:0;flex:1">Service %<input class="fi" inputmode="decimal" data-ef="svc" value="'+esc(e.svc)+'" placeholder="5"></label><label class="lab" style="margin:0;flex:1">Tax %<input class="fi" inputmode="decimal" data-ef="tax" value="'+esc(e.tax)+'" placeholder="10"></label></div>'}
+  h+='<div class="card" id="mPrev" style="margin-top:14px">'+prevHtml()+'</div><p class="sm" id="mErr" style="color:#ff8a9b;min-height:18px;margin:6px 0 0"></p><button type="button" class="go" data-msave="1">Save split</button>';
+  return h}
+function saveE(){var e=E,r=calcE(e),err='';if(!e.t.trim())err='Give it a name, like "Sushi Tei".';else if(e.ppl.length<2)err='Add at least one friend.';else if(!(r.T>0))err=e.mode==='eq'?'Type the total bill.':e.mode==='amt'?'Type what each person owes.':'Add items with prices.';
+  else if(e.mode==='it'&&e.items.some(function(it){return it.n&&!num(it.p)}))err='Some items have no price.';
+  if(err){$('#mErr').textContent=err;return}
+  var old=null;MY.bills.forEach(function(b){if(b.id===e.id)old=b});var paidOf=function(n){var v=false;if(old)old.ppl.forEach(function(p){if(low(p.n)===low(n))v=!!p.paid});return v};
+  var b={id:e.id||mid(),t:e.t.trim().slice(0,60),e:e.e||'🧾',d:e.d,mode:e.mode,T:r.T,ppl:e.ppl.map(function(p,i){return {n:p.n,me:!!p.me,amt:r.sh[i]||0,paid:p.me?true:paidOf(p.n)}}),items:e.mode==='it'?e.items.filter(function(it){return it.n||num(it.p)}).map(function(it){return {n:it.n||'Item',p:num(it.p),w:it.w||[]}}):[],svc:e.mode==='it'?e.svc:'',tax:e.mode==='it'?e.tax:'',at:e.at||Date.now()};
+  MY.bills=MY.bills.filter(function(x){return x.id!==b.id});MY.bills.push(b);
+  e.ppl.forEach(function(p){if(!p.me&&!MY.ppl.some(function(n){return low(n)===low(p.n)}))MY.ppl.unshift(p.n)});MY.ppl=MY.ppl.slice(0,40);mySave();mOpen=b.id;E=null;view=EB==='tab'?'main':'mine';tab=EB==='tab'?'my':tab;draw();window.scrollTo(0,0);toast('Saved on this phone ✓ Share it from the list.')}
+function payloadOf(b){return {v:1,h:myName(),t:b.t,e:b.e,d:b.d,c:(D&&D.cur)||'IDR',T:b.T,m:b.mode,p:b.ppl.map(function(p){return [p.n,p.amt,p.paid?1:0,p.me?1:0]}),i:(b.items||[]).map(function(it){return [it.n,it.p,it.w]}),x:[b.svc||'',b.tax||''],pay:MY.pay.map(function(x){return [x.l,x.n,x.a]})}}
+function linkOf(b,who){return location.origin+location.pathname.replace(/[^\/]*$/,'')+'#m='+b64e(payloadOf(b))+(who?'&w='+encodeURIComponent(who):'')}
+function shareText(b,p){var first=String(p?p.n:'').split(' ')[0];return (p?'Hi '+first+'! ':'')+'*'+b.t+'* ('+day(b.d)+')'+(p?': your share is *'+money(p.amt)+'*.':' is split, see your share here:')+(MY.pay.length?' Pay me at '+MY.pay[0].l+' '+MY.pay[0].n+'.':'')+'\n'+linkOf(b,p?p.n:'')}
+function mBill(id){var r=null;MY.bills.forEach(function(b){if(b.id===id)r=b});return r}
+function drawGuest(){var sv=me;try{if(GW)me=GW;return drawGuest2()}finally{me=sv}}
+function drawGuest2(){var g=G,host=g.h||'Your friend',hf=esc(String(host).split(' ')[0]),P=g.p.map(function(a,i){return {n:a[0],amt:+a[1]||0,paid:!!a[2],me:!!a[3],i:i}}),you=null;
+  P.forEach(function(p){if(!p.me&&low(p.n)===low(GW))you=p});
+  var h='<div class="top"><span class="chip">'+esc(g.e||'🧾')+' '+hf+'\'s split</span></div>';
+  if(!you){h+='<h1 style="text-align:center;margin:10px 0 4px">'+esc(g.t)+'</h1><p class="mute" style="text-align:center;margin:0 0 18px">'+esc(day(g.d))+' · '+money(g.T)+' · from '+esc(host)+'</p><div class="sec"><b>Which one are you?</b></div><div class="lst">'+P.filter(function(p){return !p.me}).map(function(p){return '<button type="button" class="lr" data-gwho="'+esc(p.n)+'">'+face(p.n,32)+'<span class="t"><b>'+esc(p.n)+'</b></span><span class="v">'+money(p.amt)+'</span></button>'}).join('')+'</div>';return h+gFoot()}
+  var first=esc(you.n.split(' ')[0]);
+  h+=you.paid?ticket('Hi '+first+', all good','<span class="bounce">🏅</span> Paid',hf+' ticked you off for '+esc(g.t),''):ticket('Hi '+first+', you owe '+hf,money(you.amt),esc(g.t)+' · '+esc(day(g.d)),'');
+  if(g.m==='it'&&g.i&&g.i.length){var its=g.i.filter(function(it){var w=it[2]||[];return !w.length||w.indexOf(you.i)>=0});if(its.length)h+='<div class="card"><p class="sm mute" style="margin:0 0 6px">Your items</p>'+its.map(function(it){var w=it[2]||[],n=w.length||P.length;return '<div class="it"><span>'+esc(it[0])+(n>1?' <span class="mute">÷'+n+'</span>':'')+'</span><span>'+money(Math.round(it[1]/n))+'</span></div>'}).join('')+((g.x[0]||g.x[1])?'<div class="it mute"><span>+ service '+esc(g.x[0]||0)+'% · tax '+esc(g.x[1]||0)+'%</span><span></span></div>':'')+'<div class="it"><b>Your share</b><b>'+money(you.amt)+'</b></div></div>'}
+  if(!you.paid){h+='<div class="sec"><b>Pay '+hf+' at</b></div>';h+=(g.pay&&g.pay.length)?'<div class="lst">'+g.pay.map(function(x){return '<div class="lr"><span class="t"><b>'+esc(x[0])+' · '+esc(x[1])+'</b><small>'+esc(x[2]||host)+'</small></span><button type="button" class="go2" data-copy="'+esc(x[1])+'" style="flex:none">Copy</button></div>'}).join('')+'</div>':'<div class="card mute sm">Ask '+hf+' where to send it.</div>';
+    h+='<p class="sm mute" style="text-align:center;margin:10px 0">Paid? Tell '+hf+' so they can tick you off.</p>'}
+  h+='<div class="sec"><b>Everyone</b><span class="sm mute">'+money(g.T)+' total</span></div><div class="lst">'+P.map(function(p){return '<div class="lr">'+face(p.n,28,p.paid?'#2ee6a0':'')+'<span class="t"><b>'+esc(p.n)+(p.me?' <span class="mute sm">paid the bill</span>':'')+'</b></span><span class="v">'+money(p.amt)+(p.paid&&!p.me?'<span class="pill p-paid">✓</span>':'')+'</span></div>'}).join('')+'</div>';
+  h+='<button type="button" class="go2" data-gstack="1" style="width:100%;margin-top:14px">➕ Add to my Stack</button>';
+  return h+gFoot()}
+function gFoot(){return '<div class="foot">Not '+(GW?esc(GW.split(' ')[0]):'you')+'? <button type="button" data-gswitch="1">Pick again</button><br><button type="button" data-mine="1">✍️ Make your own split</button></div>'}
+function stackUrl(){return location.origin+'/?a=addsplit#'+location.hash.slice(1).replace(/&w=[^&]*/,'')+'&w='+encodeURIComponent(GW)}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+  if(d.mine){if(view==='guest'){G=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}}if(D&&KIND==='g'){view='main';tab='my'}else view='mine';draw();window.scrollTo(0,0);return}
+  if(d.tojoin){view='join';draw();return}
+  if(d.mname){var v=($('#myNameIn').value||'').trim().slice(0,40);if(!v){toast('Type your name');return}MY.me=v;mySave();draw();return}
+  if(d.mnew){EB=view==='main'?'tab':'mine';E=newE(null);view='myedit';draw();window.scrollTo(0,0);return}
+  if(d.medit){var bb=mBill(d.medit);if(!bb)return;EB=view==='main'?'tab':'mine';E=newE(bb);view='myedit';draw();window.scrollTo(0,0);return}
+  if(d.mcancel){E=null;view=EB==='tab'?'main':'mine';if(EB==='tab')tab='my';draw();return}
+  if(d.mopen){mOpen=mOpen===d.mopen?'':d.mopen;mDel='';draw();return}
+  if(d.mpaid){var pr=d.mpaid.split('|'),bl=mBill(pr[0]);if(!bl)return;var p=bl.ppl[+pr[1]];p.paid=!p.paid;mySave();draw();toast(p.paid?p.n.split(' ')[0]+' paid ✓':'Marked as not paid');return}
+  if(d.msend){var pr2=d.msend.split('|'),b2=mBill(pr2[0]);if(!b2)return;window.open('https://wa.me/?text='+encodeURIComponent(shareText(b2,b2.ppl[+pr2[1]])),'_blank');return}
+  if(d.mshare){var b3=mBill(d.mshare);if(!b3)return;var txt=shareText(b3,null);if(navigator.share)navigator.share({text:txt}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return}
+  if(d.mdel){if(mDel!==d.mdel){mDel=d.mdel;draw();return}var gone=mBill(d.mdel);MY.bills=MY.bills.filter(function(x){return x.id!==d.mdel});mySave();mDel='';mOpen='';draw();toast('Deleted '+(gone?gone.t:''));return}
+  if(d.mpayset){if(mPayEdit){var lines=($('#myPayIn').value||'').split('\n');MY.pay=lines.map(function(l){var w=l.trim().split(/\s+/);if(!w[0])return null;var ni=-1;w.forEach(function(x,i){if(ni<0&&/\d{4,}/.test(x))ni=i});if(ni<0)return {l:w[0],n:w.slice(1).join(' '),a:''};return {l:w.slice(0,ni).join(' ')||'Bank',n:w[ni],a:w.slice(ni+1).join(' ')}}).filter(Boolean).slice(0,4);mySave()}mPayEdit=!mPayEdit;draw();return}
+  if(d.mbak){var blob=new Blob([JSON.stringify({stackMySplits:1,at:new Date().toISOString(),data:MY})],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='my-splits-backup.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500);toast('Backup saved. Keep it in WhatsApp or Drive.');return}
+  if(d.mres){$('#myRes').click();return}
+  if(d.memo){E.e=d.memo;draw();return}
+  if(d.madd){E.ppl.push({n:d.madd,me:false,amt:''});draw();return}
+  if(d.maddnew){var nv=($('#mNew').value||'').trim().slice(0,40);if(!nv)return;if(E.ppl.some(function(p){return low(p.n)===low(nv)})){toast(nv+' is already in');return}E.ppl.push({n:nv,me:false,amt:''});draw();setTimeout(function(){var el=$('#mNew');if(el)el.focus()},30);return}
+  if(d.mrm){var k=+d.mrm;E.ppl.splice(k,1);E.items.forEach(function(it){it.w=(it.w||[]).filter(function(x){return x!==k}).map(function(x){return x>k?x-1:x})});draw();return}
+  if(d.mmode){E.mode=d.mmode;if(E.mode==='it'&&!E.items.length)E.items.push({n:'',p:'',w:[]});draw();return}
+  if(d.iadd){E.items.push({n:'',p:'',w:[]});draw();return}
+  if(d.irm){E.items.splice(+d.irm,1);draw();return}
+  if(d.iw){var q=d.iw.split('|'),it=E.items[+q[0]],kk=+q[1],w=it.w||[];it.w=w.indexOf(kk)>=0?w.filter(function(x){return x!==kk}):w.concat([kk]);draw();return}
+  if(d.msave){saveE();return}
+  if(d.gwho){GW=d.gwho;try{localStorage.setItem('stack-guest-name',GW)}catch(x){}draw();window.scrollTo(0,0);return}
+  if(d.gswitch){GW='';draw();return}
+  if(d.gstack){location.href=stackUrl();return}});
+document.addEventListener('input',function(e){var t=e.target;if(view!=='myedit'||!E)return;var d=t.dataset;
+  if(d.ef)E[d.ef]=t.value;else if(d.pamt)E.ppl[+d.pamt].amt=t.value;else if(d.in!=null)E.items[+d.in].n=t.value;else if(d.ip!=null)E.items[+d.ip].p=t.value;else return;
+  var pv=$('#mPrev');if(pv)pv.innerHTML=prevHtml();var er=$('#mErr');if(er)er.textContent=''});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='mNew'){e.preventDefault();var b=document.querySelector('[data-maddnew]');if(b)b.click()}});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='myRes'){var f=e.target.files[0];e.target.value='';if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),dta=o&&o.stackMySplits?o.data:null;if(!dta||!dta.bills)throw 0;
+    var have={};MY.bills.forEach(function(b){have[b.id]=1});var n=0;dta.bills.forEach(function(b){if(!have[b.id]){MY.bills.push(b);n++}});if(!MY.me&&dta.me)MY.me=dta.me;if(!MY.pay.length&&dta.pay)MY.pay=dta.pay;(dta.ppl||[]).forEach(function(p){if(MY.ppl.indexOf(p)<0)MY.ppl.push(p)});mySave();draw();toast('Restored '+n+' split'+(n===1?'':'s'))}catch(x){toast('That isn\'t a My splits backup file')}};r.readAsText(f)}});
+(function(){var m=location.hash.match(/[#&]m=([A-Za-z0-9_-]+)/);if(!m)return;try{G=b64d(m[1]);if(!G||!G.p)throw 0;G.x=G.x||['',''];var w=location.hash.match(/[#&]w=([^&]+)/);GW=w?decodeURIComponent(w[1]):'';if(!GW)try{GW=localStorage.getItem('stack-guest-name')||''}catch(x){}
+    if(GW&&!G.p.some(function(a){return !a[3]&&low(a[0])===low(GW)}))GW='';view='guest'}catch(e){G=null}})();
+
 function draw(){var a=$('#app'),h='';
   if(view==='load')h='<div class="sk" style="height:34px;width:60%;margin:0 auto 18px"></div><div class="sk" style="height:150px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:56px"></div>';
   else if(view==='error')h='<div style="text-align:center;padding-top:80px"><div style="font-size:44px">'+(errMsg==='setup'?'🛠':'😕')+'</div><h1 style="margin-top:12px">'+(errMsg==='setup'?'Almost ready':'Hmm')+'</h1><p class="mute">'+(errMsg==='setup'?'This link page still needs its one-time setup. If you\'re the host, paste your Web app URL into s/index.html.':esc(errMsg))+'</p>'+(errMsg==='setup'?'':'<button type="button" class="go" data-retry="1" style="margin-top:20px">Try again</button>')+'</div>';
   else if(view==='join')h='<div style="text-align:center;padding-top:60px"><img src="/icons/icon-192.png" alt="" width="72" height="72" style="border-radius:20px"><h1 style="margin-top:16px">Splits</h1><p class="mute" style="margin:6px 0 22px">Paste the group link your friend sent you. You only need to do this once.</p>'+
     '<input id="joinIn" type="url" inputmode="url" placeholder="https://vincentand99.github.io/s/?g=…" autocomplete="off" style="width:100%;height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f3f4f7;padding:0 14px;font:500 14px Archivo,sans-serif">'+
-    '<p class="sm" id="joinErr" style="color:#ff8a9b;min-height:18px;margin:8px 0 0"></p><button type="button" class="go" data-join="1">Open my bills</button>'+instBtn()+'</div>';
+    '<p class="sm" id="joinErr" style="color:#ff8a9b;min-height:18px;margin:8px 0 0"></p><button type="button" class="go" data-join="1">Open my bills</button><button type="button" class="go2 wide" data-mine="1">✍️ Make my own split</button>'+instBtn()+'</div>';
   else if(view==='pick')h=drawPick();
   else if(view==='thanks')h=drawThanks();
+  else if(view==='guest'&&G)h=drawGuest();
+  else if(view==='mine')h=drawMine();
+  else if(view==='myedit'&&E)h=drawEdit();
   else h=KIND==='g'?drawGroup():drawBill();
   a.innerHTML=h}
 
@@ -309,9 +448,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
 document.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.pmsel){pmI=+e.target.value;draw()}});
 function act(claims,msg,btn){if(busy)return;busy=true;if(btn){btn.disabled=true;btn.textContent='…'}
   api({claim:claims}).then(function(v){busy=false;D=v;draw();toast(msg,2600)}).catch(function(x){busy=false;if(btn){btn.disabled=false;btn.textContent='Try again'}toast(String(x&&x.message||'Could not send. Try again.').slice(0,80))})}
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&D&&view!=='thanks')load(true)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&D&&view!=='thanks'&&view!=='myedit'&&view!=='guest')load(true)});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});
-load();
+if(view==='guest')draw();else load();
 </script>
 </body>
 </html>
