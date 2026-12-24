@@ -1,6 +1,6 @@
 /* Stack offline helper: keeps the app screen available without internet.
    Your money data is never cached here; it syncs with your Google Sheet. */
-var CACHE = 'stack-v5';
+var CACHE = 'stack-v6';
 var SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -57,8 +57,11 @@ self.addEventListener('fetch', function (e) {
 self.addEventListener('push', function (e) {
   var d = {};
   try { var j = e.data ? e.data.json() : {}; d = j.data || j.notification || j; } catch (x) { d = { title: 'Stack', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Stack', { body: d.body || '', icon: d.icon || '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || '/?a=split' } }));
+  var tell = function (msg) { return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) { l.forEach(function (c) { try { c.postMessage(msg); } catch (x) {} }); }); };
+  e.waitUntil(self.registration.showNotification(d.title || 'Stack', { body: d.body || '', icon: d.icon || '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || '/?a=split' } })
+    .then(function () { return tell({ t: 'push-shown', title: d.title || '' }); }, function (err) { return tell({ t: 'push-error', err: String(err && err.message || err) }); }));
 });
+/* version 6: tells the open app when a notification arrives */
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var url = (e.notification.data && e.notification.data.url) || '/?a=split';
