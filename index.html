@@ -2923,7 +2923,8 @@ if(HOSTED&&'serviceWorker' in navigator&&location.protocol==='https:'){window.ad
 function checkHash(){if(!HOSTED)return;var h=location.hash||'';if(h.indexOf('#connect=')===0){var c=parseConn(h);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(c){setTimeout(function(){showConnect();useConn(c,true)},50)}else showConnect('That connection link is broken. Make a fresh one from your Sheet.')}}
 checkHash();window.addEventListener('hashchange',checkHash);
 
-(function(){var q='';try{q=new URLSearchParams(location.search).get('a')||''}catch(e){}if(!q)return;try{history.replaceState(null,'',location.pathname)}catch(e){}
+(function(){var q='';try{q=new URLSearchParams(location.search).get('a')||''}catch(e){}if(!q)return;var hs=location.hash;try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(q==='addsplit'){ADD_SPLIT=hs.slice(1);return}
   if(q==='share'){SHARE_WAIT=true;SHARE_ASKED=true;return}
   setTimeout(function(){if(pinMode||!$('#conn').classList.contains('hide'))return;if(q==='voice')openVoice();else if(q==='qr')$('#aQR').click();else if(q==='add')openForm({});else if(q==='stats')setTab('stats')},500)})();
 
@@ -3775,17 +3776,27 @@ function whenUnlocked(fn){if(pinMode==='unlock')AFTER_UNLOCK.push(fn);else fn()}
 function runAfterUnlock(){var L=AFTER_UNLOCK;AFTER_UNLOCK=[];L.forEach(function(f){try{f()}catch(e){}});setTimeout(tryShare,300)}
 /* a receipt shared from another app waits until Stack is unlocked and your data is loaded */
 var SHARE_WAIT=false,DATA_OK=false,SHARE_BUSY=false,SHARE_ASKED=false;
-function tryShare(){if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||!$('#conn').classList.contains('hide')||!(DATA_OK||(S.txs&&S.txs.length)))return;
+/* a split a friend made in her own Splits page, opened with "Add to my Stack" */
+function tryAddSplit(){if(!ADD_SPLIT)return;if(pinMode||!$('#conn').classList.contains('hide')||!(DATA_OK||(S.txs&&S.txs.length)))return;var raw=ADD_SPLIT;ADD_SPLIT='';
+  try{var m=raw.match(/(?:^|&)m=([A-Za-z0-9_-]+)/),w=raw.match(/(?:^|&)w=([^&]+)/),s2=m[1].replace(/-/g,'+').replace(/_/g,'/');while(s2.length%4)s2+='=';var g=JSON.parse(decodeURIComponent(escape(atob(s2)))),who=w?decodeURIComponent(w[1]):'';
+    var mine=-1,host=-1;g.p.forEach(function(p,i){if(p[3])host=i;else if(mine<0&&who&&p[0].toLowerCase()===who.toLowerCase())mine=i});if(host<0)throw 0;
+    var ppl=g.p.map(function(p,i){return i===mine?newPerson(S.settings.myName||'Me',true):newPerson(String(p[0]).slice(0,40))});if(mine<0)ppl.unshift(newPerson(S.settings.myName||'Me',true));var off=mine<0?1:0;
+    var d={mode:'items',people:ppl,items:g.p.map(function(p,i){return {n:'Share · '+(i===mine?'me':p[0]),p:String(+p[1]||0),q:1,w:[i+off]}}),sub:'',disc:{v:'',u:'rp'},tax:'',svc:'',admin:'',deliv:'',other:'',feeMode:'equal',round:'0',cat:guessCat(g.t||'','out')||'Food',acct:lastAcct('out')||acctByKind('Bank'),log:true,payers:[{id:ppl[host+off].id,amt:''}],mePaid:{},othPaid:{}};
+    closeSheets();openSplit({title:String(g.t||'Split bill').slice(0,60),date:/^\d{4}-\d{2}-\d{2}$/.test(g.d||'')?g.d:today(),data:JSON.stringify(d)});
+    $('#spDel').classList.add('hide');$('#spHead').textContent=String(g.h||'Friend').split(' ')[0]+'\'s split';toast(String(g.h||'Your friend').split(' ')[0]+' paid this one. Check it and tap Save.')}
+  catch(e){toast('Could not read that split link')}}
+var ADD_SPLIT=ADD_SPLIT||'';
+function tryShare(){tryAddSplit();if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||!$('#conn').classList.contains('hide')||!(DATA_OK||(S.txs&&S.txs.length)))return;
   SHARE_WAIT=false;SHARE_BUSY=true;toast('Opening what you shared…');setTimeout(function(){SHARE_BUSY=false;readShared()},200)}
 function shareDiag(){var el=$('#shareDiag');if(!el)return;var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}
   var app=/^android-app:/.test(document.referrer||'')||sa,h='<div><span>App mode</span><b>'+(sa?'✓ Full app':'✗ Browser mode')+'</b></div>';
   h+=sa?'':'<p class="help" style="margin:4px 0 8px">Stack is opening like a browser tab (you\'ll see an address bar). Android only passes shared receipts to the full app. Fix the app link: see the steps Claude gave you about assetlinks.json and .nojekyll.</p>';
-  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>22 Dec · card sync</b></div>';
+  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>24 Dec · friend splits</b></div>';
   el.innerHTML=h;if(!window.caches){$('#shareLast').textContent='Not available here';return}
   caches.open('stack-share').then(function(c){return c.match('/share-last')}).then(function(r){return r?r.json():null}).then(function(m){$('#shareLast').textContent=m?(dayName(new Date(m.at).toISOString().slice(0,10))+' '+new Date(m.at).toTimeString().slice(0,5)+' · '+(m.files&&m.files.length?m.files.map(function(f){return f.type||'file'}).join(', '):m.text?'text':'empty')):'Nothing has reached Stack yet'}).catch(function(){$('#shareLast').textContent='Could not check'})}
 function checkShareCache(){if(!window.caches)return;caches.open('stack-share').then(function(c){return c.match('/share-meta')}).then(function(r){if(r){SHARE_WAIT=true;tryShare()}}).catch(function(){})}
 setTimeout(checkShareCache,600);
-setTimeout(function(){var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}if(SHARE_ASKED&&!sa)toast('Stack opened in browser mode, so the receipt didn\'t come through. See Settings → Sharing check.')},2500);setInterval(function(){if(SHARE_WAIT)tryShare()},1500);
+setTimeout(function(){var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}if(SHARE_ASKED&&!sa)toast('Stack opened in browser mode, so the receipt didn\'t come through. See Settings → Sharing check.')},2500);setInterval(function(){if(SHARE_WAIT||ADD_SPLIT)tryShare()},1500);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(checkShareCache,400)});
 function bioId(){try{return localStorage.getItem(BIO_K)||''}catch(e){return ''}}
 function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a}
