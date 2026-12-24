@@ -735,6 +735,8 @@ body.light .ztravel{background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#0c
 .hhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.hhead h2{margin:0}.hhead .chip{font-size:12px;padding:5px 10px}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.setrow small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
 .tog{min-width:62px}
+.pinrst{margin-left:6px;padding:2px 8px!important;border-radius:99px;border:1px solid var(--line)!important;background:none;color:var(--out)!important;font-size:12px!important;width:auto!important;height:auto!important}
+.gmvbtn{width:100%;margin:4px 0 8px}.gmvbar{padding:12px;border-radius:16px;background:rgba(var(--fg),.05);border:1px solid var(--line);margin:4px 0 10px}.gmvbar select{width:100%;margin:8px 0}.grpbill .gck{flex:0 0 22px!important;width:22px!important;min-width:0!important}.grpbill.sel{outline:2px solid var(--brand);outline-offset:-2px}.gck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:13px;color:#fff}.grpbill.sel .gck{background:var(--brand);border-color:var(--brand)}
 .cred[data-ctc]{cursor:pointer}.cred[data-ctc] .ctop b:after{content:" ›";color:var(--mute)}
 .sisec{margin:16px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--line)}.sisec b{font-size:14px}.sisec small{display:block;color:var(--mute);font-size:12px}
 .sitot{display:flex;justify-content:space-between;margin-top:6px}.sitot b{font-size:15px}
@@ -1312,6 +1314,7 @@ body.compact .spc2{padding:8px 12px;margin-top:6px;border-radius:14px}body.compa
     <div class="emopick" id="grpEmo"></div>
     <h3 class="h3">Who's in it</h3>
     <div class="people" id="grpPeople"></div>
+    <div id="grpPins"></div>
     <h3 class="h3">Photos</h3>
     <p class="help" style="margin-top:0">Tap someone to add their photo. It shows on the split link, your Split tab and shared images.</p>
     <div class="gpics" id="grpPics"></div>
@@ -1564,7 +1567,7 @@ window.addEventListener('online',function(){flush()});
 function load(){document.body.classList.add('syncing');return run('getAll').then(function(d){
     S.txs=d.txs||[];S.accounts=(d.accounts||[]).sort(function(a,b){return (a.order||0)-(b.order||0)});S.recurring=d.recurring||[];S.rules=d.rules||{};
     var st=d.settings||{};S.settings={cur:st.cur||'IDR',budget:+st.budget||0,catBudgets:(st.catBudgets&&typeof st.catBudgets==='object')?st.catBudgets:{},myName:String(st.myName||''),payInfo:String(st.payInfo||''),friends:Array.isArray(st.friends)?st.friends:[],cats:(st.cats&&typeof st.cats==='object')?st.cats:null,pinHash:String(st.pinHash||''),theme:st.theme||'',accent:st.accent||'',clip:!!st.clip,roll:st.roll!==false,checkin:st.checkin||'',goalInfo:(st.goalInfo&&typeof st.goalInfo==='object')?st.goalInfo:{},payday:+st.payday||1,home:(st.home&&typeof st.home==='object')?st.home:null,cardInfo:(st.cardInfo&&typeof st.cardInfo==='object')?st.cardInfo:{},payMethods:Array.isArray(st.payMethods)?st.payMethods:[],splitGroups:Array.isArray(st.splitGroups)?st.splitGroups:[],moved:(st.moved&&typeof st.moved==='object')?st.moved:{}};S.settings.pics={};Object.keys(st).forEach(function(k){if(k.indexOf('pic:')===0&&typeof st[k]==='string'&&st[k].indexOf('data:image/')===0)S.settings.pics[k.slice(4)]=st[k]});
-    S.goals=d.goals||[];S.splits=d.splits||[];S.trips=d.trips||[];S.receipts=d.receipts||{};S.assets=d.assets||[];S.claims=d.claims||[];S.places=d.places||[];S.recapOn=!!d.recapOn;S.backupOn=!!d.backupOn;S.archYears=d.archYears||[];
+    S.goals=d.goals||[];S.splits=d.splits||[];S.trips=d.trips||[];S.receipts=d.receipts||{};S.assets=d.assets||[];S.claims=d.claims||[];S.places=d.places||[];S.fsplits=d.fsplits||[];S.gpins=d.gpins||{};S.recapOn=!!d.recapOn;S.backupOn=!!d.backupOn;S.archYears=d.archYears||[];
     S.appUrl=d.appUrl||'';S.sheetUrl=d.sheetUrl||'';S.ai=!!d.ai;online=true;applyPending();syncCicilan();applyCats();syncPin();syncTheme();bootEnd();saveLocal();render();syncStatus();setTimeout(clipAuto,600);DATA_OK=true;setTimeout(tryShare,300);setTimeout(autoTrust,400);setTimeout(runRepeats,700);if(outbox.length)flush();
     if(d.recurringAdded)toast(d.recurringAdded+' monthly item(s) added automatically');
   }).catch(function(e){online=false;bootEnd();render();if(outbox.length)syncStatus();else setStatus(S.txs.length?'Offline · showing your saved copy':'Not connected: '+errMsg(e))})}
@@ -1742,7 +1745,8 @@ var tTimer=null,undoFn=null;
 function toast(msg,undo){$('#toastT').textContent=msg;undoFn=undo||null;$('#toastU').classList.toggle('hide',!undo);$('#toast').classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(function(){$('#toast').classList.remove('show')},undo?6000:3400)}
 $('#toastU').addEventListener('click',function(){if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('show')});
 function busy(msg){$('#busy').classList.toggle('show',!!msg);if(msg)$('#busyT').textContent=msg}
-function closeSheets(){stopScan();$$('.sbg.open').forEach(function(x){x.classList.remove('open')})}
+function closeSheets(){stopScan();var wasGrp=!!$('#grpBg.open');$$('.sbg.open').forEach(function(x){x.classList.remove('open')});if(wasGrp)GRP_RET='';else if(GRP_RET)setTimeout(grpBack,30)}
+var GRP_RET='';function grpBack(){if(!GRP_RET||$('.sbg.open'))return;var g=groupById(GRP_RET);if(!g){GRP_RET='';return}var keep=GRP_RET,y=GRP_Y;openGroup(keep);GRP_RET=keep;setTimeout(function(){var sh=$('#grpBg .sheet');if(sh)sh.scrollTop=y},20)}var GRP_Y=0;
 function openSheet(id){closeSheets();$(id).classList.add('open')}
 function opts(list,sel){return list.map(function(v){return '<option'+(v===sel?' selected':'')+'>'+esc(v)+'</option>'}).join('')}
 function acctOpts(sel,noneLabel){var h=noneLabel?'<option value="">'+esc(noneLabel)+'</option>':'';S.accounts.forEach(function(a){h+='<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+'</option>'});return h}
@@ -3548,20 +3552,29 @@ $('#spGroups').addEventListener('click',function(e){var b=e.target.closest('[dat
 
 /* group sheet */
 var GR=null,grpDelArm=false,GEMO=['🍽','🍣','🍕','☕','🏸','🎳','🏝','✈️','🎬','🎉','🏠','🚗'];
-function openGroup(id){var g=id?groupById(id):null;grpDelArm=false;GR=g?JSON.parse(JSON.stringify(g)):{id:'',name:'',emo:'🍽',members:[],tok:''};GR.members=GR.members||[];
+var GRM={on:false,sel:{}},grpPinArm='';
+function openGroup(id){var g=id?groupById(id):null;grpDelArm=false;if(!GR||GR.id!==id)GRM={on:false,sel:{}};GR=g?JSON.parse(JSON.stringify(g)):{id:'',name:'',emo:'🍽',members:[],tok:''};GR.members=GR.members||[];
   $('#grpHead').textContent=g?'Edit group':'New group';$('#grpName').value=GR.name||'';$('#grpNew').value='';$('#grpDel').classList.toggle('hide',!g);$('#grpDel').textContent='Delete';
   renderGroup();openSheet('#grpBg');if(!g)setTimeout(function(){$('#grpName').focus()},60)}
 function renderGroup(){var low=GR.members.map(function(m){return m.toLowerCase()});
   $('#grpEmo').innerHTML=GEMO.map(function(e){return '<button type="button" data-gemo="'+e+'" class="'+(e===GR.emo?'on':'')+'" aria-label="Group emoji '+e+'">'+e+'</button>'}).join('');
-  $('#grpPeople').innerHTML=GR.members.length?GR.members.map(function(m,i){return '<span class="pchip">'+esc(m)+'<button type="button" data-gdel="'+i+'" aria-label="Remove">×</button></span>'}).join(''):'<span class="help" style="margin:0">Add the friends in this group.</span>';
+  var gp=(S.gpins||{})[GR.id]||{};
+  $('#grpPeople').innerHTML=GR.members.length?GR.members.map(function(m,i){return '<span class="pchip">'+(gp[String(m).trim().toLowerCase()]?'🔒 ':'')+esc(m)+'<button type="button" data-gdel="'+i+'" aria-label="Remove">×</button></span>'}).join(''):'<span class="help" style="margin:0">Add the friends in this group.</span>';
+  var pinned=GR.members.filter(function(m){return gp[String(m).trim().toLowerCase()]});
+  $('#grpPins').innerHTML=GR.id?('<p class="help" style="margin:8px 0 6px">'+(pinned.length?'🔒 = has a PIN for the group page. If someone forgets it (or someone else took their name), reset it and they make a new one next time.':'Each friend makes their own 4-digit PIN the first time they open the group page.')+'</p>'+
+    pinned.map(function(m){return '<span class="pchip">🔒 '+esc(m)+' <button type="button" class="pinrst" data-gpinrst="'+esc(m)+'">Reset PIN</button></span>'}).join('')):'';
   $('#grpFriends').innerHTML=(S.settings.friends||[]).filter(function(f){return low.indexOf(String(f).toLowerCase())<0}).slice(0,16).map(function(f){return '<button type="button" data-gadd="'+esc(f)+'">+ '+esc(f)+'</button>'}).join('');
   $('#grpPics').innerHTML=[meName()].concat(GR.members).map(function(n,i){var has=!!picOf(n);return '<div class="gpic"><button type="button" data-gpic="'+esc(n)+'" aria-label="Photo for '+esc(n)+'">'+face(n,52)+'<span class="gcam">'+(has?'✎':'📷')+'</span></button><small>'+esc(i?n.split(' ')[0]:'You')+'</small>'+(has?'<button type="button" class="gpx" data-gpicdel="'+esc(n)+'" aria-label="Remove photo">Remove</button>':'')+'</div>'}).join('');
   var saved=GR.id?groupById(GR.id):null;$('#grpLinkBox').classList.toggle('hide',!saved);if(!saved)return;
   $('#grpLink').value=groupLink(saved);$('#grpTrust').checked=!!GR.trust;
   var mine=[],past=[];(S.splits||[]).slice().sort(spByDate).forEach(function(rec){var d=spData(rec);if(d.group===GR.id)mine.push(rec);else if(!d.group&&d.people.some(function(p){return !p.me&&low.indexOf(String(p.n).toLowerCase())>=0}))past.push(rec)});
-  var row=function(rec,attr,tail){var d=spData(rec);return '<button type="button" class="grpbill" '+attr+'="'+esc(rec.id)+'"><b style="font-size:18px">'+catEmo(d.cat||guessCat(rec.title,'out'))+'</b><span><b>'+esc(rec.title)+'</b><small>'+esc(dayName(rec.date))+' · '+esc(fmt(rec.total))+'</small></span>'+tail+'</button>'};
-  $('#grpBills').innerHTML=(mine.length?mine.map(function(rec){var o=splitOwed(rec);return row(rec,'data-gopen',o.owed>0.5?'<em>'+esc(shortAmt(o.owed))+' left</em>':'<em class="in">Settled</em>')}).join(''):'<p class="help">No bills yet. Pick this group when you make a split.</p>')+
-    (past.length?'<h3 class="h3">Past splits with these friends</h3><p class="help" style="margin-top:0">Tap one to add it to the group\'s library.</p>'+past.slice(0,20).map(function(rec){return row(rec,'data-gpast','<em class="add">+ Add</em>')}).join(''):'')}
+  var row=function(rec,attr,tail){var d=spData(rec),mv=GRM.on&&attr==='data-gopen';return '<button type="button" class="grpbill'+(mv?' mvm':'')+(mv&&GRM.sel[rec.id]?' sel':'')+'" '+attr+'="'+esc(rec.id)+'"'+(mv?' aria-pressed="'+!!GRM.sel[rec.id]+'"':'')+'>'+(mv?'<span class="gck">'+(GRM.sel[rec.id]?'✓':'')+'</span>':'')+'<b style="font-size:18px">'+catEmo(d.cat||guessCat(rec.title,'out'))+'</b><span><b>'+esc(rec.title)+'</b><small>'+esc(dayName(rec.date))+' · '+esc(fmt(rec.total))+'</small></span>'+tail+'</button>'};
+  var others=groups().filter(function(x){return x.id!==GR.id}),nSel=Object.keys(GRM.sel).filter(function(k){return GRM.sel[k]}).length;
+  var mvBar=mine.length?(GRM.on?'<div class="gmvbar"><b>Move '+nSel+' bill'+(nSel===1?'':'s')+' to</b><select id="grpMvTo" aria-label="Move to group">'+others.map(function(x){return '<option value="'+esc(x.id)+'">'+esc((x.emo||'🍽')+' '+x.name)+'</option>'}).join('')+'<option value="none">No group (take out)</option></select><div class="frow"><button type="button" class="btn ghost" data-gmvall="1">Select all</button><button type="button" class="btn ghost" data-gmv="1">Cancel</button><button type="button" class="btn pri" data-gmvgo="1">Move</button></div>'+(others.length?'':'<p class="help">Make the other group first, then move bills into it.</p>')+'</div>':'<button type="button" class="btn ghost gmvbtn" data-gmv="1">↪ Move bills to another group</button>'):'';
+  var fsl=(S.fsplits||[]).filter(function(r){if(r.group!==GR.id)return false;try{var o=JSON.parse(r.data);return (o.p||[]).some(function(x){return !x[3]&&String(x[0]).toLowerCase()===meName().toLowerCase()})}catch(e){return false}});
+  var fsH=fsl.length?'<h3 class="h3">Friends\' splits you\'re in</h3>'+fsl.map(function(r){var o=JSON.parse(r.data),mineR=(o.p||[]).filter(function(x){return !x[3]&&String(x[0]).toLowerCase()===meName().toLowerCase()})[0];return '<button type="button" class="grpbill" data-gfs="'+esc(r.id)+'"><b style="font-size:18px">'+esc(o.e||'🧾')+'</b><span><b>'+esc(o.t)+'</b><small>'+esc(dayName(o.d))+' · '+esc(String(o.h).split(' ')[0])+' paid · your share '+esc(fmt(+mineR[1]||0))+'</small></span><em class="'+(mineR[2]?'in':'')+'">'+(mineR[2]?'Paid':'Add to Stack')+'</em></button>'}).join(''):'';
+  $('#grpBills').innerHTML=mvBar+(mine.length?mine.map(function(rec){var o=splitOwed(rec);return row(rec,'data-gopen',o.owed>0.5?'<em>'+esc(shortAmt(o.owed))+' left</em>':'<em class="in">Settled</em>')}).join(''):'<p class="help">No bills yet. Pick this group when you make a split.</p>')+
+    (past.length?'<h3 class="h3">Past splits with these friends</h3><p class="help" style="margin-top:0">Tap one to add it to the group\'s library.</p>'+past.slice(0,20).map(function(rec){return row(rec,'data-gpast','<em class="add">+ Add</em>')}).join(''):'')+fsH}
 function gAdd(n){n=String(n||'').trim().slice(0,30);if(!n)return;if(GR.members.some(function(m){return m.toLowerCase()===n.toLowerCase()})){toast(n+' is already in');return}GR.members.push(n);$('#grpNew').value='';renderGroup()}
 function saveGroup(silent){var name=$('#grpName').value.trim().slice(0,40);if(!name){toast('Give the group a name');$('#grpName').focus();return null}if(!GR.members.length){toast('Add at least one friend');return null}
   GR.name=name;var isNew=!GR.id;if(isNew){GR.id=newId('g');GR.tok=newTok();GR.created=Date.now()}
@@ -3573,7 +3586,15 @@ $('#grpBg').addEventListener('click',function(e){var b=e.target.closest('button'
   if(d.gemo){GR.emo=d.gemo;renderGroup()}
   else if(d.gdel!==undefined){GR.members.splice(+d.gdel,1);renderGroup()}
   else if(d.gadd)gAdd(d.gadd);
-  else if(d.gopen){closeSheets();openInvoice(d.gopen)}
+  else if(d.gopen){if(GRM.on){GRM.sel[d.gopen]=!GRM.sel[d.gopen];renderGroup();return}var sh=$('#grpBg .sheet');GRP_Y=sh?sh.scrollTop:0;var gid=GR.id;closeSheets();GRP_RET=gid;openInvoice(d.gopen)}
+  else if(d.gmv){GRM.on=!GRM.on;GRM.sel={};renderGroup()}
+  else if(d.gmvall){var all=(S.splits||[]).filter(function(r){return spData(r).group===GR.id});GRM.sel={};all.forEach(function(r){GRM.sel[r.id]=true});renderGroup()}
+  else if(d.gmvgo){var to=$('#grpMvTo').value,ids=Object.keys(GRM.sel).filter(function(k){return GRM.sel[k]});if(!ids.length){toast('Tick the bills to move');return}
+    ids.forEach(function(id){var rec=splitById(id);if(rec)setSplitGroup(rec,to==='none'?'':to)});var tg=to==='none'?null:groupById(to);GRM={on:false,sel:{}};render();renderGroup();buzz();
+    toast('Moved '+ids.length+' bill'+(ids.length>1?'s':'')+(tg?' to '+tg.name:' out of this group'))}
+  else if(d.gpinrst){var nm=d.gpinrst,k=String(nm).trim().toLowerCase();if(grpPinArm!==nm){grpPinArm=nm;b.textContent='Tap again to reset';setTimeout(function(){if(grpPinArm===nm){grpPinArm='';renderGroup()}},4000);return}grpPinArm='';
+    write('resetGroupPin',{g:GR.id,n:nm});if(S.gpins&&S.gpins[GR.id])delete S.gpins[GR.id][k];saveLocal();renderGroup();buzz();toast(nm.split(' ')[0]+'\'s PIN is reset. They make a new one next time they open the page.')}
+  else if(d.gfs){var f=(S.fsplits||[]).filter(function(r){return r.id===d.gfs})[0];if(!f)return;try{var o=JSON.parse(f.data);var enc=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');ADD_SPLIT='m='+enc+'&w='+encodeURIComponent(meName());GRP_RET='';tryAddSplit()}catch(x){toast('Could not open that split')}}
   else if(d.gpast){var rec=splitById(d.gpast);if(rec){setSplitGroup(rec,GR.id);render();renderGroup();toast('Added to '+GR.name)}}});
 var PICFOR='';
 function setPic(n,url){var k=String(n).trim().toLowerCase(),o={};S.settings.pics=S.settings.pics||{};if(url)S.settings.pics[k]=url;else delete S.settings.pics[k];o['pic:'+k]=url||'';saveLocal();write('saveSettings',o);render();if(GR)renderGroup()}
@@ -3791,7 +3812,7 @@ function tryShare(){tryAddSplit();if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||
 function shareDiag(){var el=$('#shareDiag');if(!el)return;var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}
   var app=/^android-app:/.test(document.referrer||'')||sa,h='<div><span>App mode</span><b>'+(sa?'✓ Full app':'✗ Browser mode')+'</b></div>';
   h+=sa?'':'<p class="help" style="margin:4px 0 8px">Stack is opening like a browser tab (you\'ll see an address bar). Android only passes shared receipts to the full app. Fix the app link: see the steps Claude gave you about assetlinks.json and .nojekyll.</p>';
-  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>24 Dec · friend splits</b></div>';
+  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>24 Dec · group PINs</b></div>';
   el.innerHTML=h;if(!window.caches){$('#shareLast').textContent='Not available here';return}
   caches.open('stack-share').then(function(c){return c.match('/share-last')}).then(function(r){return r?r.json():null}).then(function(m){$('#shareLast').textContent=m?(dayName(new Date(m.at).toISOString().slice(0,10))+' '+new Date(m.at).toTimeString().slice(0,5)+' · '+(m.files&&m.files.length?m.files.map(function(f){return f.type||'file'}).join(', '):m.text?'text':'empty')):'Nothing has reached Stack yet'}).catch(function(){$('#shareLast').textContent='Could not check'})}
 function checkShareCache(){if(!window.caches)return;caches.open('stack-share').then(function(c){return c.match('/share-meta')}).then(function(r){if(r){SHARE_WAIT=true;tryShare()}}).catch(function(){})}
