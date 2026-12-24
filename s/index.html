@@ -31,8 +31,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 h1{font:800 22px/1.2 Unbounded,Archivo,sans-serif;margin:0;letter-spacing:-.3px}
 .tk{border-radius:24px;padding:18px 18px 16px;position:relative;margin-bottom:14px;overflow:hidden;box-shadow:0 18px 40px -22px var(--glow,rgba(0,0,0,.6))}
 .tk>*{position:relative;z-index:1}
-.tk .blob{position:absolute;z-index:0;border-radius:50%;background:rgba(255,255,255,.28);pointer-events:none;animation:drift 9s ease-in-out infinite alternate}
-.tk .b1{width:150px;height:150px;right:-40px;top:-60px}.tk .b2{width:90px;height:90px;left:-30px;bottom:-45px;background:rgba(255,255,255,.18);animation-duration:12s}
+.tk .blob{position:absolute;z-index:0;border-radius:50%;background:rgba(255,255,255,.2);pointer-events:none;animation:drift 9s ease-in-out infinite alternate}
+.tk .b1{width:150px;height:150px;right:-40px;top:-60px}.tk .b2{width:90px;height:90px;left:-30px;bottom:-45px;background:rgba(255,255,255,.1);animation-duration:12s}
 .tk .b3{width:14px;height:14px;right:70px;bottom:18px;background:rgba(255,255,255,.45);animation-duration:6s}
 @keyframes drift{to{transform:translate(-14px,10px) scale(1.06)}}
 .bounce{display:inline-block;animation:bnc 1.6s ease-in-out infinite}@keyframes bnc{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-5px) rotate(6deg)}}
@@ -50,7 +50,7 @@ h1{font:800 22px/1.2 Unbounded,Archivo,sans-serif;margin:0;letter-spacing:-.3px}
 .seg button span{min-width:16px;height:16px;font-size:10px;padding:0 4px;margin-left:3px;vertical-align:1px}
 .empty{text-align:center;padding:28px 10px}.empty div{font-size:38px}.empty p{margin:6px 0 0}
 
-.tk .lab{font-size:13px;font-weight:600;opacity:.78;margin:0}
+.tk .lab{color:inherit;font-size:14px;font-weight:800;opacity:1;margin:0;position:relative;z-index:2}
 .tk .big{font:800 30px/1.1 Unbounded,Archivo,sans-serif;margin:4px 0 0;letter-spacing:-.8px}
 .tk .row{display:flex;justify-content:space-between;align-items:center}
 .tear{position:relative;border-top:2px dashed rgba(0,0,0,.18);margin:16px -18px 12px}
@@ -120,7 +120,7 @@ h1{font:800 22px/1.2 Unbounded,Archivo,sans-serif;margin:0;letter-spacing:-.3px}
 .toast.on{opacity:1}
 .go2{height:44px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f3f4f7;font:800 13.5px Archivo,sans-serif;cursor:pointer}.go2.wide{width:100%;height:50px;margin-top:10px}
 .fi{width:100%;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f3f4f7;padding:0 13px;font:500 15px Archivo,sans-serif}textarea.fi{height:auto;padding:10px 13px;line-height:1.5}
-.lab{display:block;font-size:12.5px;font-weight:700;color:#8d94a6;margin:14px 0 6px}
+.flab{display:block;font-size:12.5px;font-weight:700;color:#8d94a6;margin:14px 0 6px}
 .emos{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.emos button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-size:18px}.emos button.on{border-color:#00b4ff;background:rgba(0,180,255,.18)}
 .pchips{display:flex;flex-wrap:wrap;gap:6px}.pc{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;border-radius:99px;background:rgba(255,255,255,.08);font-size:13px;font-weight:700}.pc button{background:none;border:0;color:#8d94a6;font-size:12px;padding:0 4px}
 .sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sugs button{padding:5px 10px;border-radius:99px;border:1px dashed rgba(255,255,255,.22);background:none;color:#cfd3dd;font-size:12.5px;font-weight:700}
@@ -135,6 +135,12 @@ h1{font:800 22px/1.2 Unbounded,Archivo,sans-serif;margin:0;letter-spacing:-.3px}
 .msend{width:34px;height:34px;border-radius:50%;border:0;background:rgba(37,211,102,.16);font-size:15px}
 .mbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mbtns .go2{flex:1;min-width:30%}.mdanger{color:#ff8a9b}
 .lnk{background:none;border:0;color:#00d1ff;font-weight:800;font-size:13px}
+.pinbox{text-align:center;margin-top:18px}.pinav{display:flex;justify-content:center;margin-bottom:12px}.pinbox h1{margin:0}.pinbox>p.mute{margin:6px 0 0}
+.pdots{display:flex;justify-content:center;gap:14px;margin:26px 0 6px}.pdots i{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.4)}.pdots i.on{background:#fff;border-color:#fff}
+.pdots.shake{animation:pshake .35s}@keyframes pshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.perr{min-height:20px;color:#ff8a9b;font-weight:700;font-size:13.5px;margin:4px 0 10px}
+.ppad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center}.ppad button{height:76px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#f3f4f7;font:700 26px Archivo,sans-serif}.ppad button:active{background:rgba(255,255,255,.18)}
+.pinst{display:block;font-size:11px;color:#8d94a6;font-weight:600;margin-top:2px}
 </style>
 </head>
 <body>
@@ -150,6 +156,12 @@ var FACE_COL=[['#ff8a9b','#4b1528'],['#b79bff','#26215c'],['#5fe0c8','#04342c'],
 var Q={};location.search.slice(1).split('&').forEach(function(kv){if(!kv)return;var i=kv.indexOf('=');var k=decodeURIComponent(i<0?kv:kv.slice(0,i)),v=i<0?'':kv.slice(i+1);try{v=decodeURIComponent(v.replace(/\+/g,' '))}catch(e){}Q[k]=v});
 var TOK=Q.g||Q.b||'',KIND=Q.g?'g':'b',WK='stack-who-'+TOK,D=null,me='',view='load',sel={},pmI=0,filt='all',openId='',busy=false,errMsg='';
 try{me=localStorage.getItem(WK)||''}catch(e){}
+/* group page sign-in: own 4-digit PIN per person; asks again after 3 minutes away */
+var SKK='stack-sk-'+TOK,LAK='stack-la-'+TOK,LOCK_MS=180000,SK='',PM=null,hidAt=0,laT=0;
+try{var _sk=JSON.parse(localStorage.getItem(SKK)||'null'),_la=+localStorage.getItem(LAK)||0;if(_sk&&_sk.sk&&low(_sk.n)===low(me)&&Date.now()-_la<LOCK_MS)SK=_sk.sk;else localStorage.removeItem(SKK)}catch(e){}
+function saveSK(sk){SK=sk||'';try{if(SK)localStorage.setItem(SKK,JSON.stringify({n:me,sk:SK}));else localStorage.removeItem(SKK)}catch(e){}markActive(true)}
+function markActive(force){var t=Date.now();if(!force&&t-laT<5000)return;laT=t;try{localStorage.setItem(LAK,String(t))}catch(e){}}
+function lockNow(){if(KIND!=='g'||!SK)return;saveSK('');D=D?{locked:true,need:'enter',host:D.host,cur:D.cur,pay:[],bills:[],fs:[],pics:D.pics,names:(D.squad||[]).map(function(x){return [x.n,1]}),group:D.group}:D;PM={mode:'enter',buf:'',err:''};view='pin';draw()}
 if(Q.w){me=Q.w;try{localStorage.setItem(WK,me)}catch(e){}}
 
 function $(s){return document.querySelector(s)}
@@ -165,19 +177,37 @@ function toast(t,ms){var el=$('#toast');el.textContent=t;el.classList.add('on');
 function eff(p){if(p.st==='owe'||p.st==='wait')return p.st;var L=(p.to||[]).filter(function(t){return t[2]!==1});if(!L.length)return 'paid';return L.some(function(t){return t[2]===2})?'wait':'owe'}
 function ringOf(st){return st==='paid'?'#2ee6a0':st==='wait'?'#ffc045':''}
 
-function api(extra){var body={pub:1};body[KIND]=TOK;for(var k in extra)body[k]=extra[k];
+function api(extra){var body={pub:1};body[KIND]=TOK;if(KIND==='g'&&me){body.who=me;if(SK&&!(extra&&extra.pin))body.sk=SK}for(var k in extra)body[k]=extra[k];
   return fetch(API,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.err||'Something went wrong');return j.v})}
 function load(quiet){if(!/^https:\/\/script\.google\.com\//.test(API)){view='error';errMsg='setup';draw();return}
   if(!TOK){view='join';draw();return}
   if(!quiet){view='load';draw()}
-  api({}).then(function(v){D=v;afterData()}).catch(function(e){if(quiet)return;view='error';errMsg=String(e&&e.message||e);if(/fetch|network|load/i.test(errMsg))errMsg='Could not load the bills. Check your internet and try again.';draw()})}
+  api({}).then(function(v){D=v;if(v.locked){gotLocked();return}if(v.sk)saveSK(v.sk);afterData()}).catch(function(e){if(quiet)return;view='error';errMsg=String(e&&e.message||e);if(/fetch|network|load/i.test(errMsg))errMsg='Could not load the bills. Check your internet and try again.';draw()})}
 function names(){var out=[],seen={};function add(n){var k=low(n);if(k&&!seen[k]){seen[k]=1;out.push(n)}}
+  if(D.names){D.names.forEach(function(x){add(x[0])});if(D.locked)return out}
   if(D.group)(D.group.members||[]).forEach(add);D.bills.forEach(function(b){b.ppl.forEach(function(p){if(!p.me)add(p.n)})});return out}
 function mine(b){var m=null;b.ppl.forEach(function(p){if(!p.me&&low(p.n)===low(me))m=p});return m}
-function afterData(){var ok=me&&names().some(function(n){return low(n)===low(me)});
+function afterData(){setTimeout(fsAdopt,50);var ok=me&&names().some(function(n){return low(n)===low(me)});
   if(!ok){me='';view='pick'}else if(view!=='thanks')view='main';
   sel={};D.bills.forEach(function(b){var p=mine(b);if(p&&p.st==='owe')sel[b.id]=1});draw()}
-function pickMe(n){me=n;try{localStorage.setItem(WK,n)}catch(e){}view='main';afterData();window.scrollTo(0,0)}
+function pickMe(n){me=n;try{localStorage.setItem(WK,n)}catch(e){}if(KIND==='g'){saveSK('');var has=(D.names||[]).some(function(x){return low(x[0])===low(n)&&x[1]});PM={mode:has?'enter':'set',buf:'',first:'',err:''};view='pin';draw();window.scrollTo(0,0);return}view='main';afterData();window.scrollTo(0,0)}
+function gotLocked(){if(me&&D.need){PM={mode:D.need==='set'?'set':'enter',buf:'',first:'',err:''};view='pin'}else{view='pick'}draw()}
+function pinTitle(){var f=esc(String(me).split(' ')[0]);return {set:['Hi '+f+'! Make a PIN','4 digits only you know. You\'ll use it to open your bills.'],confirm:['Type it again','Just to be sure.'],enter:['Hi '+f+'!','Enter your PIN'],old:['Change PIN','Enter your current PIN'],nw:['New PIN','Pick 4 new digits'],nw2:['Type the new PIN again','Just to be sure.']}[PM.mode]}
+function drawPin(){var t=pinTitle(),dots='';for(var i=0;i<4;i++)dots+='<i class="'+(i<PM.buf.length?'on':'')+'"></i>';
+  var keys=['1','2','3','4','5','6','7','8','9','','0','⌫'];
+  return topChip()+'<div class="pinbox"><div class="pinav">'+face(me,64)+'</div><h1>'+t[0]+'</h1><p class="mute">'+t[1]+'</p><div class="pdots'+(PM.err?' shake':'')+'" aria-hidden="true">'+dots+'</div><p class="perr" aria-live="polite">'+esc(PM.err||'')+'</p>'+
+    '<div class="ppad">'+keys.map(function(k){return k?'<button type="button" data-pk="'+k+'" aria-label="'+(k==='⌫'?'Delete':k)+'"'+(busy?' disabled':'')+'>'+k+'</button>':'<span></span>'}).join('')+'</div>'+
+    '<div class="foot">'+(PM.mode==='old'||PM.mode==='nw'||PM.mode==='nw2'?'<button type="button" data-pincancel="1">Cancel</button>':'Not '+esc(String(me).split(' ')[0])+'? <button type="button" data-switch="1">Switch person</button>'+(PM.mode==='enter'?'<br><span class="mute sm">Forgot your PIN? Ask '+esc(D.host||'the host')+' to reset it.</span>':''))+'</div></div>'}
+function pinKey(k){if(busy||!PM)return;PM.err='';if(k==='⌫'){PM.buf=PM.buf.slice(0,-1);draw();return}if(PM.buf.length>=4)return;PM.buf+=k;draw();if(PM.buf.length<4)return;var v=PM.buf;
+  setTimeout(function(){
+    if(PM.mode==='set'){PM.first=v;PM.buf='';PM.mode='confirm';draw();return}
+    if(PM.mode==='confirm'){if(v!==PM.first){PM.mode='set';PM.buf='';PM.first='';PM.err='Those didn\'t match. Try again.';draw();return}pinSend({pin:v});return}
+    if(PM.mode==='enter'){pinSend({pin:v});return}
+    if(PM.mode==='old'){PM.old=v;PM.buf='';PM.mode='nw';draw();return}
+    if(PM.mode==='nw'){PM.first=v;PM.buf='';PM.mode='nw2';draw();return}
+    if(PM.mode==='nw2'){if(v!==PM.first){PM.mode='nw';PM.buf='';PM.err='Those didn\'t match. Try again.';draw();return}pinSend({pin:PM.old,newpin:v},true)}},120)}
+function pinSend(x,change){busy=true;draw();api(x).then(function(v){busy=false;D=v;if(v.locked){PM.buf='';PM.err='That didn\'t work. Try again.';draw();return}saveSK(v.sk);PM=null;view='main';afterData();window.scrollTo(0,0);toast(change?'PIN changed ✓':'Welcome, '+String(me).split(' ')[0]+' 👋')})
+  .catch(function(e){busy=false;PM.buf='';PM.err=String(e&&e.message||'Could not check the PIN. Check your internet.').slice(0,90);if(change&&/Wrong PIN/.test(PM.err)){PM.mode='old'}draw()})}
 
 /* ---------- screens ---------- */
 function topChip(){if(D.group)return '<div class="top"><span class="chip">'+esc(D.group.emo)+' '+esc(D.group.name)+' · with '+esc(D.host)+'</span></div>';
@@ -204,11 +234,11 @@ function itemsOf(p){return (p.it||[]).map(function(x){return '<div class="it"><s
 var TILE=['#ff8a9b','#b79bff','#5fe0c8','#ffd98a','#6ea0ff','#f0997b','#9fe1cb','#f4c0d1'];
 function tileCol(t){var h=7;String(t||'').split('').forEach(function(c){h=(h*131+c.charCodeAt(0))>>>0});return [TILE[h%TILE.length]]}
 function hexA(h,a){h=String(h).replace('#','');var n=parseInt(h.length===3?h.replace(/(.)/g,'$1$1'):h,16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
-function ticket(lab,amt,sub,inner){var c=faceCol(me);return '<div class="tk" style="background:linear-gradient(140deg,'+c[0]+','+hexA(c[0],.78)+');color:'+c[1]+';--glow:'+hexA(c[0],.55)+'"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><div class="row"><p class="lab">'+lab+'</p>'+face(me,34)+'</div><p class="big">'+amt+'</p>'+(sub?'<p class="lab" style="margin-top:4px">'+sub+'</p>':'')+(inner?'<div class="tear" style="border-color:'+c[1]+'33"></div>'+inner:'')+'</div>'}
+function ticket(lab,amt,sub,inner){var c=faceCol(me);return '<div class="tk" style="background:linear-gradient(140deg,'+c[0]+','+hexA(c[0],.92)+');color:'+c[1]+';--glow:'+hexA(c[0],.55)+'"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><div class="row"><p class="lab">'+lab+'</p>'+face(me,34)+'</div><p class="big">'+amt+'</p>'+(sub?'<p class="lab" style="margin-top:4px">'+sub+'</p>':'')+(inner?'<div class="tear" style="border-color:'+c[1]+'33"></div>'+inner:'')+'</div>'}
 
 function drawPick(){var ns=names();
-  return topChip()+'<div style="text-align:center;margin-top:26px"><h1>Who are you?</h1><p class="mute" style="margin:6px 0 0">Tap your name. This phone will remember it.</p></div><div class="who">'+
-    ns.map(function(n){return '<button type="button" data-me="'+esc(n)+'">'+face(n,48)+'<span>'+esc(n)+'</span></button>'}).join('')+'</div>'+
+  return topChip()+'<div style="text-align:center;margin-top:26px"><h1>Who are you?</h1><p class="mute" style="margin:6px 0 0">'+(KIND==='g'?'Tap your name, then use your own PIN. Bills stay private to the people in them.':'Tap your name. This phone will remember it.')+'</p></div><div class="who">'+
+    ns.map(function(n){var has=(D.names||[]).some(function(x){return low(x[0])===low(n)&&x[1]});return '<button type="button" data-me="'+esc(n)+'">'+face(n,48)+'<span>'+esc(n)+'</span>'+(KIND==='g'?'<small class="pinst">'+(has?'🔒 PIN set':'New · make a PIN')+'</small>':'')+'</button>'}).join('')+'</div>'+
     (ns.length?'':'<p class="mute" style="text-align:center">No one has been added yet.</p>')+instBtn()}
 
 function drawBill(){var b=D.bills[0],p=mine(b),h=topChip();if(!p)return drawPick();var first=me.split(' ')[0],IN=incoming(b,p);
@@ -232,7 +262,7 @@ function statsOf(){var spent=0,big=null,emo={},fast={},mineTot=0;
   var fav='',fc=0;Object.keys(emo).forEach(function(k){if(emo[k]>fc){fc=emo[k];fav=k}});
   var fn='',fv=1e9;Object.keys(fast).forEach(function(n){var a=fast[n],v=a.reduce(function(x,y){return x+y},0)/a.length;if(v<fv){fv=v;fn=n}});
   return {spent:spent,big:big,fav:fav,fc:fc,fn:fn,fv:fv,mine:mineTot}}
-function squad(){var m={};names().forEach(function(n){m[low(n)]={n:n,open:0,bills:0}});
+function squad(){if(D.squad)return D.squad.slice().sort(function(a,b){return a.open-b.open||String(a.n).localeCompare(b.n)});var m={};names().forEach(function(n){m[low(n)]={n:n,open:0,bills:0}});
   D.bills.forEach(function(b){b.ppl.forEach(function(p){if(p.me)return;var k=low(p.n);if(!m[k])m[k]={n:p.n,open:0,bills:0};m[k].bills++;if(p.st==='owe'||p.st==='wait')m[k].open+=p.amt;m[k].open+=othOf(p)})});
   return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.open-b.open||a.n.localeCompare(b.n)})}
 var tab='',ANIMK='';
@@ -260,7 +290,8 @@ function drawGroup(){var first=me.split(' ')[0],owe=0,wait=0,openB=[],mineN=0,pi
     h+='<div class="filt" style="justify-content:center;margin-bottom:10px">'+[['all','All'],['open','Open'],['done','Settled']].map(function(f){return '<button type="button" data-filt="'+f[0]+'" class="'+(filt===f[0]?'on':'')+'">'+f[1]+'</button>'}).join('')+'</div>';
     var list=myBills().filter(function(b){var p=mine(b),done=eff(p)==='paid'&&!incoming(b,p).some(function(x){return x.st!==1});return filt==='all'||(filt==='open'?!done:done)});
     var lastM='',k=0,cur=String(new Date().getFullYear())+'-'+('0'+(new Date().getMonth()+1)).slice(-2);
-    h+=list.length?'<div class="'+animCls('lib'+filt)+'">'+list.map(function(b){var p=mine(b),st=eff(p),IN=incoming(b,p),col=tileCol(b.title),op=openId===b.id,mk=String(b.date).slice(0,7),hd='';
+    list=list.concat(fsLib()).sort(function(a,b){var x=a.__f?a.__f.d:a.date,y=b.__f?b.__f.d:b.date;return x===y?0:(x<y?1:-1)});
+    h+=list.length?'<div class="'+animCls('lib'+filt)+'">'+list.map(function(b){if(b.__f){var mk0=String(b.__f.d).slice(0,7),hd0='';if(mk0!==lastM){lastM=mk0;var md0=new Date(mk0+'-01T12:00:00');hd0='<div class="mon" style="--i:'+(k++)+'">'+(mk0===cur?'This month':esc(md0.toLocaleDateString('en-GB',{month:'long',year:'numeric'})))+'</div>'}return hd0+fsRow(b.__f,k++)}var p=mine(b),st=eff(p),IN=incoming(b,p),col=tileCol(b.title),op=openId===b.id,mk=String(b.date).slice(0,7),hd='';
       if(mk!==lastM){lastM=mk;var md=new Date(mk+'-01T12:00:00');hd='<div class="mon" style="--i:'+(k++)+'">'+(mk===cur?'This month':esc(md.toLocaleDateString('en-GB',{month:'long',year:'numeric'})))+'</div>'}
       var pill=IN.length&&IN.some(function(x){return x.st!==1})?'<span class="pill p-wait">Collecting</span>':p.payer&&!(p.amt>0)&&st==='paid'?'<span class="pill p-paid">You paid 🙌</span>':st==='paid'?'<span class="pill p-paid">✓ Paid</span>':st==='wait'?'<span class="pill p-wait">Confirming</span>':'<span class="pill p-owe">To pay</span>';
       var who=b.ppl.slice(0,4).map(function(q){return face(q.me?D.host:q.n,20)}).join('')+(b.ppl.length>4?'<span style="margin-left:4px">+'+(b.ppl.length-4)+'</span>':'');
@@ -282,13 +313,36 @@ var IOS=/iphone|ipad|ipod/i.test(navigator.userAgent||'');
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();DEFI=e;if(D)draw()});
 window.addEventListener('appinstalled',function(){DEFI=null;STANDALONE=true;toast('Installed. Find "Splits" on your home screen');if(D)draw()});
 function instBtn(){return !STANDALONE&&(DEFI||IOS)?'<div style="text-align:center;margin-top:18px"><button type="button" class="instb" data-install="1">📲 Install as app</button></div>':''}
-function foot(){return instBtn()+'<div class="foot">Not '+esc(me.split(' ')[0])+'? <button type="button" data-switch="1">Switch person</button><br>'+(KIND==='g'?'':'<button type="button" data-mine="1">✍️ Make your own split</button><br>')+'Made with Stack · updates live</div>'}
+function foot(){return instBtn()+'<div class="foot">'+(KIND==='g'&&SK?'<button type="button" data-pinchange="1">🔐 Change PIN</button> · <button type="button" data-switch="1">Sign out</button><br>':'Not '+esc(me.split(' ')[0])+'? <button type="button" data-switch="1">Switch person</button><br>')+(KIND==='g'?'':'<button type="button" data-mine="1">✍️ Make your own split</button><br>')+'Made with Stack · updates live</div>'}
 
 function settledNow(){var ok=true,any=false;D.bills.forEach(function(b){var p=mine(b);if(!p)return;any=true;if(p.st!=='paid')ok=false});return any&&ok}
 function drawThanks(){var cols=['#ff8a9b','#5fe0c8','#ffd98a','#b79bff','#6ea0ff'],cf='',c=faceCol(me);for(var i=0;i<26;i++)cf+='<i class="cf" style="left:'+(4+i*3.6)+'%;top:'+(i%5)*10+'px;background:'+cols[i%5]+';animation-delay:'+(i%7)*.07+'s"></i>';
   return '<div style="position:relative;text-align:center;padding-top:70px">'+cf+'<div style="width:96px;height:96px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:46px;font-weight:900;background:'+c[0]+';color:'+c[1]+';animation:pop .5s ease-out">✓</div>'+
     '<h1 style="margin-top:20px">'+(D.group&&D.group.trust?'Paid! Thanks, ':'Thanks, ')+esc(me.split(' ')[0])+'!</h1><p class="mute" style="margin:8px 0 0">'+(D.group&&D.group.trust?'Marked as paid. '+esc(D.host)+' can see it already.':'We told '+esc(D.host)+'. It turns green once they confirm.')+'</p>'+(settledNow()?'<div style="margin-top:16px"><span class="badge" style="background:rgba(46,230,160,.14);color:#2ee6a0;font-size:14px;padding:8px 14px">🏅 You\'re settled up</span></div>':'')+'<button type="button" class="go" data-back="1" style="margin-top:34px">Back to the bills</button></div>'}
 
+/* ===== friend splits shared in the group (only people in the bill get them) ===== */
+function fsMe(f){var r=null;(f.p||[]).forEach(function(x,i){if(!r&&!x[3]&&low(x[0])===low(me))r={n:x[0],amt:+x[1]||0,paid:!!x[2],i:i}});return r}
+function fsMine(f){return low(f.h)===low(me)}
+function fsDone(f){if(fsMine(f))return !(f.p||[]).some(function(x){return !x[3]&&!x[2]});var r=fsMe(f);return !r||r.paid}
+function fsLib(){if(!D||!D.fs)return [];return D.fs.filter(function(f){var d=fsDone(f);return filt==='all'||(filt==='open'?!d:d)}).map(function(f){return {__f:f}})}
+function fsRow(f,k){var col=tileCol(f.t),op=openId==='f:'+f.id,mineB=fsMine(f),r=fsMe(f),left=(f.p||[]).filter(function(x){return !x[3]&&!x[2]}).length,
+    pill=mineB?(left?'<span class="pill p-wait">Collecting</span>':'<span class="pill p-paid">You paid 🙌</span>'):(r&&r.paid?'<span class="pill p-paid">✓ Paid</span>':'<span class="pill p-owe">To '+esc(String(f.h).split(' ')[0])+'</span>'),
+    who=(f.p||[]).slice(0,4).map(function(x){return face(x[0],20)}).join('')+((f.p||[]).length>4?'<span style="margin-left:4px">+'+(f.p.length-4)+'</span>':'');
+  var h='<button type="button" class="bc'+(op?' op':'')+'" data-fopen="'+esc(f.id)+'" style="--i:'+k+'"><span class="tile" style="background:'+hexA(col[0],.3)+';box-shadow:inset 0 0 0 1px '+hexA(col[0],.45)+'">'+esc(f.e||'🧾')+'</span><span class="t"><b>'+esc(f.t)+'</b><small>'+esc(day(f.d))+' · by '+esc(mineB?'you':String(f.h).split(' ')[0])+'<span class="stack">'+who+'</span></small></span><span class="v"><b>'+money(mineB?f.T:(r?r.amt:0))+'</b>'+pill+'</span></button>';
+  if(!op)return h;
+  h+='<div class="bdet">'+(mineB?'<p class="sm mute" style="margin:6px 0">You made this split. Tick who paid in ✍️ Mine.</p>':'<p class="sm mute" style="margin:6px 0">'+esc(f.h)+' paid the bill and keeps track of it.</p>');
+  if(!mineB&&r&&f.m==='it'&&f.i&&f.i.length){var n0=(f.p||[]).length;f.i.forEach(function(it){var w=it[2]||[];if(w.length&&w.indexOf(r.i)<0)return;var n=w.length||n0;h+='<div class="it"><span>'+esc(it[0])+(n>1?' <span class="mute">÷'+n+'</span>':'')+'</span><span>'+money(Math.round(it[1]/n))+'</span></div>'});if((f.x||[])[0]||(f.x||[])[1])h+='<div class="it mute"><span>+ service '+esc(f.x[0]||0)+'% · tax '+esc(f.x[1]||0)+'%</span><span></span></div>'}
+  if(!mineB&&r&&!r.paid&&f.pay&&f.pay.length)h+='<p class="sm mute" style="margin:10px 0 4px">Pay '+esc(String(f.h).split(' ')[0])+' at</p>'+f.pay.map(function(x){return '<div class="it"><span>'+esc(x[0])+' · <b>'+esc(x[1])+'</b>'+(x[2]?' <span class="mute">'+esc(x[2])+'</span>':'')+'</span><button type="button" class="lnk" data-copy="'+esc(x[1])+'">Copy</button></div>'}).join('');
+  h+='<div class="it mute"><span>Whole bill</span><span>'+money(f.T)+'</span></div>'+(f.p||[]).map(function(x){return '<div class="it"><span>'+face(x[0],20)+' '+esc(x[0])+(x[3]?' <span class="mute">paid the bill</span>':'')+'</span><span>'+money(+x[1]||0)+(x[3]?'':x[2]?' <span class="pill p-paid">✓</span>':'')+'</span></div>'}).join('')+
+    (mineB?'<button type="button" class="go2" data-mine="1" style="width:100%;margin-top:10px">✍️ Open in Mine</button>':'')+'</div>';
+  return h}
+function fsPayload(b){var o=payloadOf(b);o.id=b.id;return o}
+function inGroup(){return KIND==='g'&&D&&D.group&&me}
+function fsPush(b){if(!inGroup()||b.gt!==TOK)return;api({fput:fsPayload(b)}).then(function(v){D=v;if(view==='main'||view==='mine')draw()}).catch(function(x){toast('Saved on your phone, but the group didn\'t get it yet: '+String(x&&x.message||'no internet').slice(0,60))})}
+function fsDrop(id){if(!inGroup())return;api({fdel:id}).then(function(v){D=v;if(view==='main')draw()}).catch(function(){})}
+function fsAdopt(){if(!inGroup())return;if(!MY.me){MY.me=me;mySave()}var mem={};names().forEach(function(n){mem[low(n)]=1});var on={};(D.fs||[]).forEach(function(f){if(fsMine(f))on[f.id]=1});
+  MY.bills.forEach(function(b){if(!b.gt&&b.ppl.some(function(p){return !p.me&&mem[low(p.n)]})){b.gt=TOK;on[b.id]=0}});mySave();
+  MY.bills.forEach(function(b){if(b.gt===TOK&&!on[b.id])fsPush(b)})}
 /* ===== My splits: splits a friend makes herself, saved only on her phone ===== */
 var MYK='stack-mysplits',MY={me:'',pay:[],ppl:[],bills:[]},E=null,EB='mine',mOpen='',mDel='',G=null,GW='',mPayEdit=false;
 try{var _m=JSON.parse(localStorage.getItem(MYK)||'null');if(_m&&_m.bills){MY=_m;MY.pay=MY.pay||[];MY.ppl=MY.ppl||[]}}catch(e){}
@@ -316,7 +370,7 @@ function drawMineBody2(){var h='';
   h+='<button type="button" class="go" data-mnew="1">+ New split</button>';
   if(MY.bills.length){h+='<div class="sec" style="margin-top:16px"><b>Your splits</b><span class="sm mute">Tap one to tick who paid</span></div><div class="lst">';
     MY.bills.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.at-a.at}).forEach(function(b){var op=mOpen===b.id,left=b.ppl.filter(function(p){return !p.me&&!p.paid}),col=tileCol(b.t);
-      h+='<button type="button" class="bc'+(op?' op':'')+'" data-mopen="'+esc(b.id)+'"><span class="tile" style="background:'+hexA(col[0],.3)+';box-shadow:inset 0 0 0 1px '+hexA(col[0],.45)+'">'+esc(b.e||'🧾')+'</span><span class="t"><b>'+esc(b.t)+'</b><small>'+esc(day(b.d))+' · '+b.ppl.length+' people</small></span><span class="v"><b>'+money(b.T)+'</b>'+(left.length?'<span class="pill p-wait">'+left.length+' to pay</span>':'<span class="pill p-paid">All paid ✓</span>')+'</span></button>';
+      h+='<button type="button" class="bc'+(op?' op':'')+'" data-mopen="'+esc(b.id)+'"><span class="tile" style="background:'+hexA(col[0],.3)+';box-shadow:inset 0 0 0 1px '+hexA(col[0],.45)+'">'+esc(b.e||'🧾')+'</span><span class="t"><b>'+esc(b.t)+'</b><small>'+esc(day(b.d))+' · '+b.ppl.length+' people'+(b.gt&&b.gt===TOK&&inGroup()?' · in '+esc(D.group.name)+' 📚':'')+'</small></span><span class="v"><b>'+money(b.T)+'</b>'+(left.length?'<span class="pill p-wait">'+left.length+' to pay</span>':'<span class="pill p-paid">All paid ✓</span>')+'</span></button>';
       if(op){h+='<div class="bdet mdet">'+b.ppl.map(function(p,i){return '<div class="mrow">'+face(p.n,26)+'<span class="t">'+esc(p.me?p.n+' (you)':p.n)+'<small>'+money(p.amt)+'</small></span>'+(p.me?'<span class="pill p-paid">Your share</span>':'<button type="button" class="mtog'+(p.paid?' on':'')+'" data-mpaid="'+esc(b.id)+'|'+i+'" aria-pressed="'+(!!p.paid)+'">'+(p.paid?'✓ Paid':'Not yet')+'</button>'+(p.paid?'':'<button type="button" class="msend" data-msend="'+esc(b.id)+'|'+i+'" aria-label="Send to '+esc(p.n)+' on WhatsApp">💬</button>'))+'</div>'}).join('')+
         (b.mode==='it'&&b.items&&b.items.length?'<p class="sm mute" style="margin:10px 0 4px">'+b.items.length+' item'+(b.items.length>1?'s':'')+((b.svc||b.tax)?' · service '+(b.svc||0)+'% · tax '+(b.tax||0)+'%':'')+'</p>':'')+
         '<div class="mbtns"><button type="button" class="go2" data-mshare="'+esc(b.id)+'">🔗 Share link</button><button type="button" class="go2" data-medit="'+esc(b.id)+'">✏️ Edit</button><button type="button" class="go2 mdanger" data-mdel="'+esc(b.id)+'">'+(mDel===b.id?'Tap again to delete':'🗑 Delete')+'</button></div></div>'}});
@@ -332,17 +386,17 @@ function newE(b){if(b)return JSON.parse(JSON.stringify({id:b.id,t:b.t,e:b.e,d:b.
 function suggestNames(){var have={},out=[];E.ppl.forEach(function(p){have[low(p.n)]=1});var add=function(n){var k=low(n);if(k&&!have[k]&&k!==low(myName())){have[k]=1;out.push(n)}};MY.ppl.forEach(add);if(D)names().forEach(add);return out.slice(0,14)}
 function prevHtml(){var r=calcE(E);return '<div class="mprev"><span>Total</span><b>'+money(r.T)+'</b></div>'+E.ppl.map(function(p,i){return '<div class="mprev sm"><span>'+esc(p.me?p.n+' (you)':p.n)+'</span><span>'+money(r.sh[i]||0)+'</span></div>'}).join('')}
 function drawEdit(){var e=E,h='<div class="top"><button type="button" class="chip" data-mcancel="1">← Cancel</button></div><h1 style="margin:6px 0 14px">'+(e.id?'Edit split':'New split')+'</h1>';
-  h+='<label class="lab">What for</label><div class="emos">'+EMO.map(function(x){return '<button type="button" class="'+(e.e===x?'on':'')+'" data-memo="'+x+'" aria-label="Icon '+x+'">'+x+'</button>'}).join('')+'</div><input class="fi" data-ef="t" value="'+esc(e.t)+'" placeholder="Sushi Tei, Villa Bali…" maxlength="60">';
-  h+='<label class="lab">Date</label><input class="fi" type="date" data-ef="d" value="'+esc(e.d)+'">';
-  h+='<label class="lab">Who\'s in</label><div class="pchips">'+e.ppl.map(function(p,i){return '<span class="pc">'+face(p.n,22)+esc(p.me?p.n+' (you)':p.n)+(p.me?'':'<button type="button" data-mrm="'+i+'" aria-label="Remove '+esc(p.n)+'">✕</button>')+'</span>'}).join('')+'</div>';
+  h+='<label class="flab">What for</label><div class="emos">'+EMO.map(function(x){return '<button type="button" class="'+(e.e===x?'on':'')+'" data-memo="'+x+'" aria-label="Icon '+x+'">'+x+'</button>'}).join('')+'</div><input class="fi" data-ef="t" value="'+esc(e.t)+'" placeholder="Sushi Tei, Villa Bali…" maxlength="60">';
+  h+='<label class="flab">Date</label><input class="fi" type="date" data-ef="d" value="'+esc(e.d)+'">';
+  h+='<label class="flab">Who\'s in</label><div class="pchips">'+e.ppl.map(function(p,i){return '<span class="pc">'+face(p.n,22)+esc(p.me?p.n+' (you)':p.n)+(p.me?'':'<button type="button" data-mrm="'+i+'" aria-label="Remove '+esc(p.n)+'">✕</button>')+'</span>'}).join('')+'</div>';
   var sg=suggestNames();if(sg.length)h+='<div class="sugs">'+sg.map(function(n){return '<button type="button" data-madd="'+esc(n)+'">+ '+esc(n)+'</button>'}).join('')+'</div>';
   h+='<div class="addrow"><input class="fi" id="mNew" placeholder="Add anyone by name" maxlength="40"><button type="button" class="go2" data-maddnew="1">Add</button></div>';
-  h+='<label class="lab">How to split</label><div class="filt mseg">'+[['eq','Equal'],['amt','Amounts'],['it','Item by item']].map(function(m){return '<button type="button" data-mmode="'+m[0]+'" class="'+(e.mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div>';
-  if(e.mode==='eq')h+='<label class="lab">Total bill</label><input class="fi" inputmode="numeric" data-ef="total" value="'+esc(e.total)+'" placeholder="612.000">';
+  h+='<label class="flab">How to split</label><div class="filt mseg">'+[['eq','Equal'],['amt','Amounts'],['it','Item by item']].map(function(m){return '<button type="button" data-mmode="'+m[0]+'" class="'+(e.mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div>';
+  if(e.mode==='eq')h+='<label class="flab">Total bill</label><input class="fi" inputmode="numeric" data-ef="total" value="'+esc(e.total)+'" placeholder="612.000">';
   else if(e.mode==='amt')h+='<p class="sm mute" style="margin:8px 0">Type what each person owes.</p>'+e.ppl.map(function(p,i){return '<div class="arow">'+face(p.n,24)+'<span>'+esc(p.me?p.n+' (you)':p.n)+'</span><input class="fi" inputmode="numeric" data-pamt="'+i+'" value="'+esc(p.amt)+'" placeholder="0"></div>'}).join('');
   else{h+=e.items.map(function(it,i){return '<div class="itm"><div class="addrow"><input class="fi" data-in="'+i+'" value="'+esc(it.n)+'" placeholder="Item"><input class="fi" inputmode="numeric" data-ip="'+i+'" value="'+esc(it.p)+'" placeholder="Price" style="max-width:120px"><button type="button" class="ix" data-irm="'+i+'" aria-label="Remove item">✕</button></div><div class="who">'+
       e.ppl.map(function(p,k){var on=(it.w||[]).indexOf(k)>=0;return '<button type="button" class="'+(on?'on':'')+'" data-iw="'+i+'|'+k+'" aria-pressed="'+on+'">'+esc(p.me?'Me':p.n.split(' ')[0])+'</button>'}).join('')+'</div>'+(it.w&&it.w.length?'':'<p class="sm mute" style="margin:2px 0 0">No one picked = shared by everyone</p>')+'</div>'}).join('');
-    h+='<button type="button" class="go2" data-iadd="1" style="width:100%;margin-top:6px">+ Add item</button><div class="addrow" style="margin-top:10px"><label class="lab" style="margin:0;flex:1">Service %<input class="fi" inputmode="decimal" data-ef="svc" value="'+esc(e.svc)+'" placeholder="5"></label><label class="lab" style="margin:0;flex:1">Tax %<input class="fi" inputmode="decimal" data-ef="tax" value="'+esc(e.tax)+'" placeholder="10"></label></div>'}
+    h+='<button type="button" class="go2" data-iadd="1" style="width:100%;margin-top:6px">+ Add item</button><div class="addrow" style="margin-top:10px"><label class="flab" style="margin:0;flex:1">Service %<input class="fi" inputmode="decimal" data-ef="svc" value="'+esc(e.svc)+'" placeholder="5"></label><label class="flab" style="margin:0;flex:1">Tax %<input class="fi" inputmode="decimal" data-ef="tax" value="'+esc(e.tax)+'" placeholder="10"></label></div>'}
   h+='<div class="card" id="mPrev" style="margin-top:14px">'+prevHtml()+'</div><p class="sm" id="mErr" style="color:#ff8a9b;min-height:18px;margin:6px 0 0"></p><button type="button" class="go" data-msave="1">Save split</button>';
   return h}
 function saveE(){var e=E,r=calcE(e),err='';if(!e.t.trim())err='Give it a name, like "Sushi Tei".';else if(e.ppl.length<2)err='Add at least one friend.';else if(!(r.T>0))err=e.mode==='eq'?'Type the total bill.':e.mode==='amt'?'Type what each person owes.':'Add items with prices.';
@@ -350,7 +404,7 @@ function saveE(){var e=E,r=calcE(e),err='';if(!e.t.trim())err='Give it a name, l
   if(err){$('#mErr').textContent=err;return}
   var old=null;MY.bills.forEach(function(b){if(b.id===e.id)old=b});var paidOf=function(n){var v=false;if(old)old.ppl.forEach(function(p){if(low(p.n)===low(n))v=!!p.paid});return v};
   var b={id:e.id||mid(),t:e.t.trim().slice(0,60),e:e.e||'🧾',d:e.d,mode:e.mode,T:r.T,ppl:e.ppl.map(function(p,i){return {n:p.n,me:!!p.me,amt:r.sh[i]||0,paid:p.me?true:paidOf(p.n)}}),items:e.mode==='it'?e.items.filter(function(it){return it.n||num(it.p)}).map(function(it){return {n:it.n||'Item',p:num(it.p),w:it.w||[]}}):[],svc:e.mode==='it'?e.svc:'',tax:e.mode==='it'?e.tax:'',at:e.at||Date.now()};
-  MY.bills=MY.bills.filter(function(x){return x.id!==b.id});MY.bills.push(b);
+  b.gt=(old&&old.gt)||(EB==='tab'&&inGroup()?TOK:'');MY.bills=MY.bills.filter(function(x){return x.id!==b.id});MY.bills.push(b);fsPush(b);
   e.ppl.forEach(function(p){if(!p.me&&!MY.ppl.some(function(n){return low(n)===low(p.n)}))MY.ppl.unshift(p.n)});MY.ppl=MY.ppl.slice(0,40);mySave();mOpen=b.id;E=null;view=EB==='tab'?'main':'mine';tab=EB==='tab'?'my':tab;draw();window.scrollTo(0,0);toast('Saved on this phone ✓ Share it from the list.')}
 function payloadOf(b){return {v:1,h:myName(),t:b.t,e:b.e,d:b.d,c:(D&&D.cur)||'IDR',T:b.T,m:b.mode,p:b.ppl.map(function(p){return [p.n,p.amt,p.paid?1:0,p.me?1:0]}),i:(b.items||[]).map(function(it){return [it.n,it.p,it.w]}),x:[b.svc||'',b.tax||''],pay:MY.pay.map(function(x){return [x.l,x.n,x.a]})}}
 function linkOf(b,who){return location.origin+location.pathname.replace(/[^\/]*$/,'')+'#m='+b64e(payloadOf(b))+(who?'&w='+encodeURIComponent(who):'')}
@@ -372,6 +426,7 @@ function drawGuest2(){var g=G,host=g.h||'Your friend',hf=esc(String(host).split(
 function gFoot(){return '<div class="foot">Not '+(GW?esc(GW.split(' ')[0]):'you')+'? <button type="button" data-gswitch="1">Pick again</button><br><button type="button" data-mine="1">✍️ Make your own split</button></div>'}
 function stackUrl(){return location.origin+'/?a=addsplit#'+location.hash.slice(1).replace(/&w=[^&]*/,'')+'&w='+encodeURIComponent(GW)}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+  if(d.fopen){openId=openId==='f:'+d.fopen?'':'f:'+d.fopen;draw();return}
   if(d.mine){if(view==='guest'){G=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}}if(D&&KIND==='g'){view='main';tab='my'}else view='mine';draw();window.scrollTo(0,0);return}
   if(d.tojoin){view='join';draw();return}
   if(d.mname){var v=($('#myNameIn').value||'').trim().slice(0,40);if(!v){toast('Type your name');return}MY.me=v;mySave();draw();return}
@@ -379,10 +434,10 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
   if(d.medit){var bb=mBill(d.medit);if(!bb)return;EB=view==='main'?'tab':'mine';E=newE(bb);view='myedit';draw();window.scrollTo(0,0);return}
   if(d.mcancel){E=null;view=EB==='tab'?'main':'mine';if(EB==='tab')tab='my';draw();return}
   if(d.mopen){mOpen=mOpen===d.mopen?'':d.mopen;mDel='';draw();return}
-  if(d.mpaid){var pr=d.mpaid.split('|'),bl=mBill(pr[0]);if(!bl)return;var p=bl.ppl[+pr[1]];p.paid=!p.paid;mySave();draw();toast(p.paid?p.n.split(' ')[0]+' paid ✓':'Marked as not paid');return}
+  if(d.mpaid){var pr=d.mpaid.split('|'),bl=mBill(pr[0]);if(!bl)return;var p=bl.ppl[+pr[1]];p.paid=!p.paid;mySave();draw();fsPush(bl);toast(p.paid?p.n.split(' ')[0]+' paid ✓':'Marked as not paid');return}
   if(d.msend){var pr2=d.msend.split('|'),b2=mBill(pr2[0]);if(!b2)return;window.open('https://wa.me/?text='+encodeURIComponent(shareText(b2,b2.ppl[+pr2[1]])),'_blank');return}
   if(d.mshare){var b3=mBill(d.mshare);if(!b3)return;var txt=shareText(b3,null);if(navigator.share)navigator.share({text:txt}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return}
-  if(d.mdel){if(mDel!==d.mdel){mDel=d.mdel;draw();return}var gone=mBill(d.mdel);MY.bills=MY.bills.filter(function(x){return x.id!==d.mdel});mySave();mDel='';mOpen='';draw();toast('Deleted '+(gone?gone.t:''));return}
+  if(d.mdel){if(mDel!==d.mdel){mDel=d.mdel;draw();return}var gone=mBill(d.mdel);MY.bills=MY.bills.filter(function(x){return x.id!==d.mdel});mySave();if(gone&&gone.gt===TOK)fsDrop(gone.id);mDel='';mOpen='';draw();toast('Deleted '+(gone?gone.t:''));return}
   if(d.mpayset){if(mPayEdit){var lines=($('#myPayIn').value||'').split('\n');MY.pay=lines.map(function(l){var w=l.trim().split(/\s+/);if(!w[0])return null;var ni=-1;w.forEach(function(x,i){if(ni<0&&/\d{4,}/.test(x))ni=i});if(ni<0)return {l:w[0],n:w.slice(1).join(' '),a:''};return {l:w.slice(0,ni).join(' ')||'Bank',n:w[ni],a:w.slice(ni+1).join(' ')}}).filter(Boolean).slice(0,4);mySave()}mPayEdit=!mPayEdit;draw();return}
   if(d.mbak){var blob=new Blob([JSON.stringify({stackMySplits:1,at:new Date().toISOString(),data:MY})],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='my-splits-backup.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500);toast('Backup saved. Keep it in WhatsApp or Drive.');return}
   if(d.mres){$('#myRes').click();return}
@@ -414,6 +469,7 @@ function draw(){var a=$('#app'),h='';
     '<input id="joinIn" type="url" inputmode="url" placeholder="https://vincentand99.github.io/s/?g=…" autocomplete="off" style="width:100%;height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f3f4f7;padding:0 14px;font:500 14px Archivo,sans-serif">'+
     '<p class="sm" id="joinErr" style="color:#ff8a9b;min-height:18px;margin:8px 0 0"></p><button type="button" class="go" data-join="1">Open my bills</button><button type="button" class="go2 wide" data-mine="1">✍️ Make my own split</button>'+instBtn()+'</div>';
   else if(view==='pick')h=drawPick();
+  else if(view==='pin'&&PM)h=drawPin();
   else if(view==='thanks')h=drawThanks();
   else if(view==='guest'&&G)h=drawGuest();
   else if(view==='mine')h=drawMine();
@@ -429,7 +485,10 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
   if(d.sel){if(sel[d.sel])delete sel[d.sel];else sel[d.sel]=1;draw();return}
   if(d.filt){filt=d.filt;draw();return}
   if(d.open){openId=openId===d.open?'':d.open;draw();return}
-  if(d.switch){me='';try{localStorage.removeItem(WK)}catch(x){}view='pick';draw();window.scrollTo(0,0);return}
+  if(d.switch){saveSK('');me='';PM=null;try{localStorage.removeItem(WK)}catch(x){}if(KIND==='g'&&D&&!D.locked){D={locked:true,host:D.host,cur:D.cur,pay:[],bills:[],fs:[],pics:D.pics,names:null,group:D.group};load(true)}view='pick';draw();window.scrollTo(0,0);return}
+  if(d.pk){pinKey(d.pk);return}
+  if(d.pinchange){PM={mode:'old',buf:'',first:'',err:''};view='pin';draw();window.scrollTo(0,0);return}
+  if(d.pincancel){PM=null;view='main';draw();return}
   if(d.back){view='main';draw();window.scrollTo(0,0);return}
   if(d.install){if(DEFI){DEFI.prompt();DEFI.userChoice.then(function(){DEFI=null;draw()})}else toast('On iPhone: tap Share ⬆️ at the bottom, then "Add to Home Screen"',5000);return}
   if(d.opay||d.got){var pr=(d.opay||d.got).split('|');act([{s:pr[0],p:pr[1],to:pr[2],ok:d.got?1:0}],d.got?'Marked as paid ✓':'Sent. They\'ll confirm once they see it in their bank.',b);return}
@@ -448,7 +507,11 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
 document.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.pmsel){pmI=+e.target.value;draw()}});
 function act(claims,msg,btn){if(busy)return;busy=true;if(btn){btn.disabled=true;btn.textContent='…'}
   api({claim:claims}).then(function(v){busy=false;D=v;draw();toast(msg,2600)}).catch(function(x){busy=false;if(btn){btn.disabled=false;btn.textContent='Try again'}toast(String(x&&x.message||'Could not send. Try again.').slice(0,80))})}
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&D&&view!=='thanks'&&view!=='myedit'&&view!=='guest')load(true)});
+document.addEventListener('visibilitychange',function(){if(document.hidden){hidAt=Date.now();markActive(true);return}
+  if(KIND==='g'&&SK&&hidAt&&Date.now()-hidAt>LOCK_MS){lockNow();return}
+  if(D&&view!=='thanks'&&view!=='myedit'&&view!=='guest'&&view!=='pin'&&view!=='pick')load(true)});
+document.addEventListener('pointerdown',function(){markActive()},true);document.addEventListener('keydown',function(){markActive()},true);
+setInterval(function(){if(KIND==='g'&&SK&&!document.hidden){var la=0;try{la=+localStorage.getItem(LAK)||0}catch(e){}if(la&&Date.now()-la>LOCK_MS)lockNow()}},20000);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});
 if(view==='guest')draw();else load();
 </script>
