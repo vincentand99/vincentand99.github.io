@@ -1,6 +1,6 @@
 /* Splits app helper: lets your friends install the split page like an app.
    Bills always load fresh from the Sheet; only the page itself is kept for when there's no internet. */
-var CACHE = 'splits-v2';
+var CACHE = 'splits-v3';
 var SHELL = ['/s/', '/s/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -32,7 +32,7 @@ self.addEventListener('fetch', function (e) {
 self.addEventListener('push', function (e) {
   var d = {};
   try { var j = e.data ? e.data.json() : {}; d = j.data || j.notification || j; } catch (x) { d = { title: 'Splits', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Splits', { body: d.body || '', icon: d.icon || '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || '/s/' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'Splits', { body: d.body || '', icon: d.icon || '/icons/icon-192.png', badge: '/icons/badge-96.png', tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || '/s/' } }));
 });
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
