@@ -1,6 +1,6 @@
 /* Stack offline helper: keeps the app screen available without internet.
    Your money data is never cached here; it syncs with your Google Sheet. */
-var CACHE = 'stack-v4';
+var CACHE = 'stack-v5';
 var SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -50,5 +50,20 @@ self.addEventListener('fetch', function (e) {
       if (res.ok || res.type === 'opaque') { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
       return res;
     });
+  }));
+});
+
+/* Phone notifications (sent by your Apps Script through Firebase) */
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { var j = e.data ? e.data.json() : {}; d = j.data || j.notification || j; } catch (x) { d = { title: 'Stack', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Stack', { body: d.body || '', icon: d.icon || '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || '/?a=split' } }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || '/?a=split';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) { var c = list[i]; if (new URL(c.url).pathname.indexOf('/s/') !== 0 && 'focus' in c) return c.navigate(url).then(function (w) { return (w || c).focus(); }).catch(function () { return self.clients.openWindow(url); }); }
+    return self.clients.openWindow(url);
   }));
 });
