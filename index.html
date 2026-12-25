@@ -743,6 +743,7 @@ body.light .ztravel{background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#0c
 .cbmax{display:block;font-size:11.5px;color:var(--mute);font-weight:500}.cbelse{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .cbshake{animation:pshake2 .35s}@keyframes pshake2{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .celse .cat span:first-child{font-style:italic}
+.rtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rreset{color:var(--out)!important}.rmform select,.rmform input{width:100%;margin:4px 0}.rmchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.rmchips .chip.on{background:var(--brand);color:#fff;border-color:transparent}
 .gmvbtn{width:100%;margin:4px 0 8px}.gmvbar{padding:12px;border-radius:16px;background:rgba(var(--fg),.05);border:1px solid var(--line);margin:4px 0 10px}.gmvbar select{width:100%;margin:8px 0}.grpbill .gck{flex:0 0 22px!important;width:22px!important;min-width:0!important}.grpbill.sel{outline:2px solid var(--brand);outline-offset:-2px}.gck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:13px;color:#fff}.grpbill.sel .gck{background:var(--brand);border-color:var(--brand)}
 .cred[data-ctc]{cursor:pointer}.cred[data-ctc] .ctop b:after{content:" ›";color:var(--mute)}
 .sisec{margin:16px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--line)}.sisec b{font-size:14px}.sisec small{display:block;color:var(--mute);font-size:12px}
@@ -1725,11 +1726,11 @@ function renderAccounts(){var h='',list=S.accounts.filter(function(a){return !is
 function renderCats(mt,prev,out,pm){var by={},pb={},cb=S.settings.catBudgets||{},rt=rollTable(month);
   mt.forEach(function(t){if(t.type==='out')by[t.cat]=(by[t.cat]||0)+val(t)});
   prev.forEach(function(t){if(t.type==='out')pb[t.cat]=(pb[t.cat]||0)+val(t)});
-  Object.keys(cb).forEach(function(c){if(+cb[c]>0&&!has(by,c))by[c]=0});
+  Object.keys(cb).forEach(function(c){if(+cb[c]>0&&!has(by,c))by[c]=0});Object.keys(rt).forEach(function(c){if(rt[c][month]&&rt[c][month].bud>0&&!has(by,c))by[c]=0});
   var cs=Object.keys(by).map(function(c){return [c,by[c]]}).sort(function(a,b){return b[1]-a[1]});
   var cmx=cs.length?Math.max(cs[0][1],1):1,h='';renderDonut(cs.filter(function(e){return e[1]>0}),out);
-  cs.forEach(function(e){var c=e[0],v=e[1],rr=rt[c]&&rt[c][month],bud=rr?Math.max(0,rr.eff):(+cb[c]||0),hasB=+cb[c]>0,w=bud?Math.min(100,v/bud*100):(hasB?100:v/cmx*100),colr=catCol(c),sub=[];
-    if(hasB){var pc=bud?Math.round(v/bud*100):(v>0?999:100);if(pc>=100)colr='var(--out)';sub.push('<span class="'+(pc>=100?'over':pc>=80?'warn':'')+'">'+(bud?pc+'% of '+esc(fmt(bud)):'budget used up by last month')+'</span>');if(rr&&rr.owed>0)sub.push('<span class="over">−'+esc(fmt(rr.owed))+' owed from '+esc(monthShort(pm))+'</span>')}
+  cs.forEach(function(e){var c=e[0],v=e[1],rr=rt[c]&&rt[c][month],bud=rr?Math.max(0,rr.eff):(+cb[c]||0),hasB=+cb[c]>0||!!(rr&&rr.bud>0),w=bud?Math.min(100,v/bud*100):(hasB?100:v/cmx*100),colr=catCol(c),sub=[];
+    if(hasB){var pc=bud?Math.round(v/bud*100):(v>0?999:100);if(pc>=100)colr='var(--out)';sub.push('<span class="'+(pc>=100?'over':pc>=80?'warn':'')+'">'+(bud?pc+'% of '+esc(fmt(bud)):'budget used up by last month')+'</span>');if(rr&&rr.owed>0)sub.push('<span class="over">−'+esc(fmt(rr.owed))+' owed from '+esc(monthShort(pm))+'</span>');if(rr&&rr.moved)sub.push('<span class="'+(rr.moved>0?'a-in':'a-out')+'">'+(rr.moved>0?'+':'−')+esc(fmt(Math.abs(rr.moved)))+' moved '+(rr.moved>0?'in':'out')+'</span>')}
     var pv=pb[c]||0;if(pv>0){var d=v-pv;sub.push((d>0?'↑ ':d<0?'↓ ':'')+esc(fmt(Math.abs(d)))+' vs '+monthShort(pm))}else if(v>0)sub.push('new vs '+monthShort(pm));
     h+='<div class="catw" data-catf="'+esc(c)+'"><div class="cat"><span>'+esc(c)+'</span><div class="bar"><i style="width:'+w+'%;background:'+colr+';color:'+colr+'"></i></div><span class="num">'+esc(fmt(v))+'</span></div>'+(sub.length?'<div class="sub">'+sub.join(' · ')+'</div>':'')+'</div>'});
   var eb=elseBudget();if(eb>0){var es=0;Object.keys(by).forEach(function(c){if(!(+cb[c]>0))es+=by[c]});var ep=Math.round(es/eb*100),ec=ep>=100?'var(--out)':'var(--mute)';
@@ -2848,9 +2849,11 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-insq
 /* ---------- budget carry-over ---------- */
 function rollTable(m){var cb=S.settings.catBudgets||{},cats=Object.keys(cb).filter(function(c){return +cb[c]>0}),res={};if(!cats.length)return res;
   var first='9999';S.txs.forEach(function(t){if(typeof t.date==='string'&&t.date<first)first=t.date});var start=first==='9999'?m:periodOf(first);if(start<addMonth(m,-12))start=addMonth(m,-12);
+  var rs=S.settings.rollReset||'',bo=S.settings.boost||{};if(rs&&addMonth(rs,-1)<start)start=addMonth(rs,-1);
+  Object.keys(bo).forEach(function(mm){if(mm>=start&&mm<=m)Object.keys(bo[mm]||{}).forEach(function(c){if(cats.indexOf(c)<0&&+bo[mm][c])cats.push(c)})});
   var owed={},on=S.settings.roll!==false;cats.forEach(function(c){owed[c]=0});
-  for(var mm=start;mm<=m;mm=addMonth(mm,1)){var sp={};inMonth(mm).forEach(function(t){if(t.type==='out')sp[t.cat]=(sp[t.cat]||0)+val(t)});
-    cats.forEach(function(c){var bud=+cb[c],ow=on?owed[c]:0,eff=bud-ow,spent=sp[c]||0;res[c]=res[c]||{};res[c][mm]={bud:bud,owed:ow,eff:eff,spent:spent,left:Math.max(0,eff-spent),over:Math.max(0,spent-eff)};owed[c]=on?Math.max(0,spent-eff):0})}
+  for(var mm=start;mm<=m;mm=addMonth(mm,1)){var sp={};if(rs&&mm===rs)Object.keys(owed).forEach(function(c){owed[c]=0});inMonth(mm).forEach(function(t){if(t.type==='out')sp[t.cat]=(sp[t.cat]||0)+val(t)});
+    cats.forEach(function(c){var base=+cb[c]||0,mv=+((bo[mm]||{})[c])||0,bud=base+mv;if(!base&&!mv&&!owed[c])return;var ow=on&&base>0?owed[c]:0,eff=bud-ow,spent=sp[c]||0;res[c]=res[c]||{};res[c][mm]={bud:bud,base:base,moved:mv,owed:ow,eff:eff,spent:spent,left:Math.max(0,eff-spent),over:Math.max(0,spent-eff)};owed[c]=on&&base>0?Math.max(0,spent-eff):0})}
   return res}
 function effBudget(c,m){var r=rollTable(m);return r[c]&&r[c][m]?r[c][m]:null}
 function rollOwedNow(){var m=curP(),r=rollTable(m),L=[];Object.keys(r).forEach(function(c){var x=r[c][m];if(x&&x.owed>0)L.push([c,x.owed])});return L.sort(function(a,b){return b[1]-a[1]})}
@@ -2860,12 +2863,58 @@ function renderRoll(){var el=$('#rollPanel'),cb=S.settings.catBudgets||{};if(!Ob
   $('#rollTxt').textContent=monthShort(pm)+' results';
   if(!hasPm){el.querySelector('#roll').innerHTML='<p class="empty">Carry-over starts after your first full month with budgets. Unused budget becomes savings, overspending is taken from the next month.</p>';return}
   if(owed.length){h+='<div class="rgroup"><b class="a-out">Owed from '+esc(monthShort(pm))+'</b><small>Taken off '+esc(monthShort(m))+'\'s budget for that category</small>'+owed.map(function(x){var e=r[x[0]][m];return '<div class="sl"><span>'+esc(x[0])+'</span><span class="num a-out">−'+esc(fmt(x[1]))+'</span></div><div class="rsub">'+esc(monthShort(m))+' budget '+esc(fmt(e.bud))+' → you can spend <b>'+esc(fmt(Math.max(0,e.eff)))+'</b></div>'}).join('')+'</div>'}
-  if(saved.length){saved.sort(function(a,b){return b[1]-a[1]});h+='<div class="rgroup"><b class="a-in">🎉 Saved from budget in '+esc(monthShort(pm))+'</b><small>Not added to '+esc(monthShort(m))+'. Lock it in by moving it to a goal.</small>'+saved.map(function(x){return '<div class="sl"><span>'+esc(x[0])+'</span><span class="num a-in">'+esc(fmt(x[1]))+'</span></div>'}).join('')+
+  if(saved.length){saved.sort(function(a,b){return b[1]-a[1]});h+='<div class="rgroup"><b class="a-in">🎉 Saved from budget in '+esc(monthShort(pm))+'</b><small>Not added to '+esc(monthShort(m))+' by itself. Move it to a category that needs more, or lock it in a goal.</small>'+saved.map(function(x){return '<div class="sl"><span>'+esc(x[0])+'</span><span class="num a-in">'+esc(fmt(x[1]))+'</span></div>'}).join('')+
     '<div class="sl" style="border-top:1px solid var(--line);margin-top:4px;padding-top:8px"><b>Total</b><b class="num a-in">'+esc(fmt(ts))+'</b></div>'+
-    (mv?'<p class="help" style="margin:8px 0 0">✓ Moved to '+esc((goalById(mv)||{name:'a goal'}).name)+'</p>':'<button type="button" class="btn pri" id="rollMove" style="margin-top:10px;width:100%">Move '+esc(fmt(ts))+' to a goal</button>')+'</div>'}
+    (function(){var used=rollUsed(pm),rest=Math.max(0,ts-used),mvList=rollMovesFrom(pm);
+      return (mvList.length?mvList.map(function(x){return '<p class="help" style="margin:6px 0 0">✓ '+esc(fmt(x[1]))+' moved to <b>'+esc(x[0])+'</b> for '+esc(monthShort(x[2]))+' <button type="button" class="lnkbtn rmundo" data-rmundo="'+esc(x[2]+'|'+x[0]+'|'+pm)+'">Undo</button></p>'}).join(''):'')+
+      (mv?'<p class="help" style="margin:8px 0 0">✓ Moved to '+esc((goalById(mv)||{name:'a goal'}).name)+'</p>':rest>0&&!RM?'<div class="frow" style="margin-top:10px"><button type="button" class="btn pri" data-rmcat="'+esc(pm)+'">Move to a category</button><button type="button" class="btn ghost" id="rollMove">Move '+esc(fmt(rest))+' to a goal</button></div>':'')})()+'</div>'}
   if(!owed.length&&!saved.length)h='<p class="empty">No leftovers or overspending from '+esc(monthShort(pm))+'.</p>';
-  el.querySelector('#roll').innerHTML=h;rollSaved={m:pm,v:ts}}
+  h+=rollExtras(m,pm,r,ts,owed.length,mv);
+  el.querySelector('#roll').innerHTML=h;rollSaved={m:pm,v:Math.max(0,ts-rollUsed(pm))}}
 var rollSaved=null;
+/* carry-over extras: reset, leftovers to a category, shift this month's unused room */
+function rollUsed(pm){var u=(S.settings.rollUsed||{})[pm];return +u||0}
+function rollMovesFrom(pm){var L=[],src=(S.settings.rollSrc||{})[pm]||{};Object.keys(src).forEach(function(k){var p=k.split('|');if(+src[k]>0)L.push([p[1],+src[k],p[0]])});return L}
+function saveRollSet(o){Object.keys(o).forEach(function(k){S.settings[k]=o[k]});saveLocal();write('saveSettings',o);render()}
+function addBoost(bo,m,c,v){bo=JSON.parse(JSON.stringify(bo||{}));bo[m]=bo[m]||{};bo[m][c]=Math.round(((+bo[m][c]||0)+v));if(!bo[m][c])delete bo[m][c];if(!Object.keys(bo[m]).length)delete bo[m];return bo}
+var RM=null,rollResetArm=false;
+function rollExtras(m,pm,r,ts,hasOwed,mv){var h='',bo=(S.settings.boost||{})[m]||{},shifts=Object.keys(bo).filter(function(c){return +bo[c]});
+  if(RM&&RM.kind==='left'&&RM.m===m){var rest=Math.max(0,ts-rollUsed(pm));h+=rollForm('Move '+fmt(rest)+' of '+monthShort(pm)+'\'s leftovers to…','for '+monthShort(m)+' only',null,rest)}
+  else if(RM&&RM.kind==='shift'&&RM.m===m){var room=[];Object.keys(r).forEach(function(c){var x=r[c][m];if(x&&x.base>0&&x.left>0)room.push([c,x.left])});
+    h+=room.length?rollForm('Move unused budget in '+monthShort(m),'from one category to another',room,0):'<div class="rgroup"><p class="help" style="margin:0">No category has budget left this month to move.</p><button type="button" class="btn ghost" data-rmcancel="1" style="margin-top:8px">Close</button></div>'}
+  if(shifts.length){h+='<div class="rgroup"><b>Moved budget in '+esc(monthShort(m))+'</b><small>Only for this month</small>'+shifts.map(function(c){var v=+bo[c];return '<div class="sl"><span>'+esc(c)+'</span><span class="num '+(v>0?'a-in':'a-out')+'">'+(v>0?'+':'−')+esc(fmt(Math.abs(v)))+'</span></div>'}).join('')+'<button type="button" class="lnkbtn" data-rmclear="'+esc(m)+'">Undo all moves this month</button></div>'}
+  h+='<div class="rtools">'+(RM?'':'<button type="button" class="btn ghost" data-rmshift="'+esc(m)+'">⇄ Move unused budget between categories</button>')+(hasOwed||S.settings.rollReset?'<button type="button" class="btn ghost rreset" data-rreset="1">'+(rollResetArm?'Tap again to reset':'↺ Reset carry-over')+'</button>':'')+'</div>';
+  if(S.settings.rollReset)h+='<p class="help" style="margin:6px 0 0">Carry-over counted from '+esc(monthShort(S.settings.rollReset))+' (reset).</p>';
+  return h}
+function rollForm(title,sub,from,max){var tgt=OUT.filter(function(c){return !from||c!==(RM.from||'')});
+  return '<div class="rgroup rmform"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small>'+
+    (from?'<label class="lbl" for="rmFrom">From</label><select id="rmFrom">'+from.map(function(x){return '<option value="'+esc(x[0])+'"'+(RM.from===x[0]?' selected':'')+'>'+esc(x[0])+' · '+esc(fmt(x[1]))+' left</option>'}).join('')+'</select>':'')+
+    '<label class="lbl">To</label><div class="rmchips">'+tgt.map(function(c){return '<button type="button" class="chip'+(RM.to===c?' on':'')+'" data-rmto="'+esc(c)+'" aria-pressed="'+(RM.to===c)+'">'+catEmo(c)+' '+esc(c)+'</button>'}).join('')+'</div>'+
+    '<label class="lbl" for="rmAmt">Amount</label><input class="calc" id="rmAmt" inputmode="decimal" value="'+esc(RM.amt||'')+'" placeholder="'+esc(fmtNum(max||(from&&from[0]?from[0][1]:0)))+'">'+
+    '<p class="help" id="rmPrev" style="margin:6px 0 0"></p><div class="frow" style="margin-top:8px"><button type="button" class="btn ghost" data-rmcancel="1">Cancel</button><button type="button" class="btn pri" data-rmgo="1">Move</button></div></div>'}
+function rmMax(){var m=RM.m,r=rollTable(m);if(RM.kind==='left'){var pm=addMonth(m,-1),ts=0;Object.keys(r).forEach(function(c){var p=r[c][pm];if(p&&p.left>0&&p.spent+p.left>0)ts+=p.left});return Math.max(0,ts-rollUsed(pm))}
+  var f=$('#rmFrom')?$('#rmFrom').value:RM.from,x=r[f]&&r[f][m];return x?x.left:0}
+function rmPreview(){var el=$('#rmPrev');if(!el||!RM)return;var amt=parseAmt($('#rmAmt').value)||rmMax(),r=rollTable(RM.m),to=RM.to;if(!to){el.textContent='Pick a category to move it to.';return}
+  var x=r[to]&&r[to][RM.m],cur=x?x.eff:0;el.textContent=to+' in '+monthShort(RM.m)+': '+fmt(Math.max(0,cur))+' → '+fmt(Math.max(0,cur)+Math.min(amt,rmMax()))}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-rmcat],[data-rmshift],[data-rmto],[data-rmcancel],[data-rmgo],[data-rreset],[data-rmundo],[data-rmclear]');if(!b||!$('#rollPanel').contains(b))return;var d=b.dataset;
+  if(d.rmcat){RM={kind:'left',m:month,to:'',amt:''};renderRoll();setTimeout(rmPreview,0);return}
+  if(d.rmshift){RM={kind:'shift',m:month,to:'',amt:'',from:''};renderRoll();setTimeout(function(){if($('#rmFrom'))RM.from=$('#rmFrom').value;rmPreview()},0);return}
+  if(d.rmto){RM.to=d.rmto;RM.amt=$('#rmAmt')?$('#rmAmt').value:RM.amt;if($('#rmFrom'))RM.from=$('#rmFrom').value;renderRoll();setTimeout(rmPreview,0);return}
+  if(d.rmcancel){RM=null;renderRoll();return}
+  if(d.rmgo){var mx=rmMax(),amt=parseAmt($('#rmAmt').value)||mx;if(!RM.to){toast('Pick a category to move it to');return}if(!(mx>0)){toast('Nothing left to move');return}
+    if(amt>mx){amt=mx;toast('Only '+fmt(mx)+' available, moved that')}var m=RM.m,bo=addBoost(S.settings.boost,m,RM.to,amt),o={boost:bo};
+    if(RM.kind==='left'){var pm=addMonth(m,-1),ru=JSON.parse(JSON.stringify(S.settings.rollUsed||{})),src=JSON.parse(JSON.stringify(S.settings.rollSrc||{}));ru[pm]=(+ru[pm]||0)+amt;src[pm]=src[pm]||{};src[pm][m+'|'+RM.to]=(+src[pm][m+'|'+RM.to]||0)+amt;o.rollUsed=ru;o.rollSrc=src}
+    else{var f=$('#rmFrom').value;if(f===RM.to){toast('Pick a different category');return}o.boost=addBoost(bo,m,f,-amt)}
+    var msg=fmt(amt)+' moved to '+RM.to+' for '+monthShort(m);RM=null;saveRollSet(o);buzz();toast(msg);return}
+  if(d.rreset){if(!rollResetArm){rollResetArm=true;renderRoll();setTimeout(function(){rollResetArm=false;try{renderRoll()}catch(x){}},4000);return}
+    rollResetArm=false;var old=S.settings.rollReset||'';saveRollSet({rollReset:curP()});buzz();toast('Carry-over reset. Starting fresh from '+monthShort(curP())+'.',function(){saveRollSet({rollReset:old})});return}
+  if(d.rmundo){var p=d.rmundo.split('|'),mm=p[0],c=p[1],pm2=p[2],src2=JSON.parse(JSON.stringify(S.settings.rollSrc||{})),v=+((src2[pm2]||{})[mm+'|'+c])||0;if(!v)return;
+    delete src2[pm2][mm+'|'+c];var ru2=JSON.parse(JSON.stringify(S.settings.rollUsed||{}));ru2[pm2]=Math.max(0,(+ru2[pm2]||0)-v);saveRollSet({boost:addBoost(S.settings.boost,mm,c,-v),rollUsed:ru2,rollSrc:src2});toast('Move undone');return}
+  if(d.rmclear){var mm2=d.rmclear,bo2=JSON.parse(JSON.stringify(S.settings.boost||{}));delete bo2[mm2];var src3=JSON.parse(JSON.stringify(S.settings.rollSrc||{})),ru3=JSON.parse(JSON.stringify(S.settings.rollUsed||{}));
+    Object.keys(src3).forEach(function(pk){Object.keys(src3[pk]).forEach(function(k){if(k.indexOf(mm2+'|')===0){ru3[pk]=Math.max(0,(+ru3[pk]||0)-(+src3[pk][k]||0));delete src3[pk][k]}})});
+    saveRollSet({boost:bo2,rollUsed:ru3,rollSrc:src3});toast('All moves in '+monthShort(mm2)+' undone');return}});
+document.addEventListener('input',function(e){if(e.target.id==='rmAmt'&&RM){RM.amt=e.target.value;rmPreview()}});
+document.addEventListener('change',function(e){if(e.target.id==='rmFrom'&&RM){RM.from=e.target.value;RM.to=RM.to===RM.from?'':RM.to;renderRoll();setTimeout(rmPreview,0)}});
 document.addEventListener('click',function(e){if(!e.target.closest('#rollMove'))return;var gs=(S.goals||[]).filter(function(g){return !g.done});
   if(!gs.length){toast('Create a savings goal first in the Goals tab');setTab('goals');return}
   $('#rgList').innerHTML=gs.map(function(g){return '<button type="button" class="rec" data-rgoal="'+esc(g.id)+'"><span><b>'+esc(g.name)+'</b><small>'+esc(fmt(g.saved))+' of '+esc(fmt(g.target))+'</small></span><span class="num a-in">+'+esc(fmt(rollSaved.v))+'</span></button>'}).join('');
@@ -3890,7 +3939,7 @@ function tryShare(){tryAddSplit();if(!SHARE_WAIT||SHARE_BUSY)return;if(pinMode||
 function shareDiag(){var el=$('#shareDiag');if(!el)return;var sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}
   var app=/^android-app:/.test(document.referrer||'')||sa,h='<div><span>App mode</span><b>'+(sa?'✓ Full app':'✗ Browser mode')+'</b></div>';
   h+=sa?'':'<p class="help" style="margin:4px 0 8px">Stack is opening like a browser tab (you\'ll see an address bar). Android only passes shared receipts to the full app. Fix the app link: see the steps Claude gave you about assetlinks.json and .nojekyll.</p>';
-  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>25 Dec · card payments fix</b></div>';
+  h+='<div><span>Offline helper</span><b>'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ Running':'✗ Not running yet')+'</b></div><div><span>Last share received</span><b id="shareLast">Checking…</b></div><div><span>Stack version</span><b>25 Dec · carry-over tools</b></div>';
   el.innerHTML=h;if(!window.caches){$('#shareLast').textContent='Not available here';return}
   caches.open('stack-share').then(function(c){return c.match('/share-last')}).then(function(r){return r?r.json():null}).then(function(m){$('#shareLast').textContent=m?(dayName(new Date(m.at).toISOString().slice(0,10))+' '+new Date(m.at).toTimeString().slice(0,5)+' · '+(m.files&&m.files.length?m.files.map(function(f){return f.type||'file'}).join(', '):m.text?'text':'empty')):'Nothing has reached Stack yet'}).catch(function(){$('#shareLast').textContent='Could not check'})}
 function checkShareCache(){if(!window.caches)return;caches.open('stack-share').then(function(c){return c.match('/share-meta')}).then(function(r){if(r){SHARE_WAIT=true;tryShare()}}).catch(function(){})}
